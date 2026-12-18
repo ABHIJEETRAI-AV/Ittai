@@ -1,0 +1,18 @@
+# Performance budget for ittai.
+# An empty string means "not measured". Leave a value empty until a real
+# measurement exists. Never fill these with guesses.
+# - Host idle PSS: MiB from /proc/<pid>/smaps_rollup, never RSS alone.
+# - Latency: milliseconds from a monotonic clock over repeated real runs,
+#   with the machine state noted.
+# - Tool cold start: milliseconds from process spawn to window ready.
+
+host_idle_pss_mib = ""
+launcher_toggle_latency_ms = ""
+tool_cold_start_ms = ""
+
+[binary_sizes_bytes]
+ittai-dashboard = ""
+ittai-tools-core = ""
+
+[install_size_bytes]
+total = ""

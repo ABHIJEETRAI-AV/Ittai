@@ -55,6 +55,18 @@ The earlier run recorded in `PROJECT_HANDOFF/DECISIONS.md` D-019 measured
 variation on this laptop is about 4 percent at 5,000 entries. The slow query in
 both runs is `zzzz`, which runs the edit-distance fallback on every tool.
 
+## Performance budget and measurement rules
+
+`perf-budget.toml` holds fields for host idle PSS, launcher toggle latency,
+tool cold start, binary sizes and install size. All values start unset (empty
+string). `cargo xtask perf` prints `not measured` for every unset field and
+never invents numbers.
+
+- Memory is measured as PSS from `/proc/<pid>/smaps_rollup`, never RSS alone.
+- Latency is measured with a monotonic clock over repeated real runs, with
+  the machine state noted.
+- Fill a budget value only after a real measurement and record the method.
+
 ## Pack and standalone binary size
 
 See `PROJECT_HANDOFF/DECISIONS.md` D-023 for the release size measurement

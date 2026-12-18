@@ -2,12 +2,13 @@
 
 | Tool id | Pack | Status | Tests | Platform notes |
 |---|---|---|---|---|
-| about | core | Working sample | 6 tests in tools/core (4 in about.rs, 2 pack tests) | System, icon `star`, pack tier, no file arguments. Imports schema, contract, theme and launch helpers from `ittai-plugin-sdk`, follows live theme changes while open, launches from the dashboard as its own process and exits 0 on window close. |
+| about | core | Working sample | 6 tests: 4 in `tools/core-logic/src/about.rs`, 2 in `tools/core/src/lib.rs` | System, icon `star`, pack tier, no file arguments. GUI-free logic (spec, validation, headless JSON, launch helper) in `ittai-core-logic`; UI in `ittai-tools-core` uses `ittai-plugin-sdk` for theme/widgets/live watch. Follows live theme changes while open, launches from the dashboard as its own process and exits 0 on window close. |
 
-`cargo xtask new-tool` scaffolds a new pack/tool that depends on
-`ittai-plugin-sdk` and compiles its UI module against `ittai-ui`. Checked on a
-scratch copy with `cargo check -p ittai-tools-demo --all-targets` and
-`cargo test -p ittai-tools-demo`.
+`cargo xtask new-tool` scaffolds GUI-free logic in `tools/<pack>-logic`
+(`ittai-<pack>-logic`, no gtk or adw dependency) and UI in `tools/<pack>`
+(`ittai-tools-<pack>`, depends on the logic crate and `ittai-plugin-sdk`).
+Checked on a scratch copy with `cargo check -p ittai-tools-demo --all-targets`
+and `cargo test -p ittai-tools-demo -p ittai-demo-logic`.
 
 ## External tools on this machine
 

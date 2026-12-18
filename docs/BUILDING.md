@@ -12,10 +12,21 @@ cargo check -p ittai-host
 Run all workspace checks before a commit:
 
 ```
-cargo fmt --all -- --check
-cargo clippy --workspace --all-targets -- -D warnings
-cargo test --workspace
+cargo xtask check
 ```
+
+`cargo xtask check` runs `cargo fmt --all -- --check`, `cargo clippy
+--workspace --all-targets -- -D warnings`, `cargo test --workspace`, `cargo deny
+check`, and the forbidden-marker scan (TODO, FIXME, `unimplemented!`, `todo!`,
+"coming soon" in shipped code; allowlist with reasons in `xtask/allowlist.toml`).
+It needs `cargo-deny`. Ubuntu has no apt package for it; install it in the user
+cargo home:
+
+```
+cargo install cargo-deny --locked
+```
+
+CI runs `cargo xtask check`.
 
 The workspace uses one shared target directory (`target/`), set in `.cargo/config.toml`.
 
@@ -83,8 +94,9 @@ The data model, command contract, search behavior and launch tiers are
 described in `docs/tool-contract.md`.
 
 ```
-cargo xtask new-tool <pack> <id>   # scaffold a tool in tools/<pack>
+cargo xtask new-tool <pack> <id>   # scaffold logic in tools/<pack>-logic and UI in tools/<pack>
 cargo xtask index                  # build tool packs and write assets/index/tools.json
+cargo xtask perf                   # report perf-budget.toml values or "not measured"
 cargo run -p ittai-cli -- doctor   # capability report with install hints
 cargo test --workspace             # includes index-vs-specs, search and translation checks
 cargo test -p ittai-core --test translation_check
@@ -112,8 +124,9 @@ cargo run -p ittai-dashboard --example screenshot -- --theme dark --page all-too
 
 ## Licenses
 
-New dependencies must pass a license check against `deny.toml`:
+New dependencies must pass the license, ban, source and advisory checks in
+`deny.toml`:
 
 ```
-cargo deny check licenses
+cargo deny check
 ```

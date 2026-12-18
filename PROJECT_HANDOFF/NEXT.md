@@ -1,6 +1,6 @@
 # Next
 
-Ordered task list. Prompt 3 is not started.
+Ordered task list. Prompt 2B is complete; Prompt 3 is not started.
 
 1. User reviews the simple lowercase-i app icon renders and the 36 screenshots
    in `docs/screenshots/`.
@@ -21,3 +21,10 @@ Ordered task list. Prompt 3 is not started.
 8. Packaging: Flatpak manifest, desktop file and icon install checks in CI.
 9. If a shell-level icon check is needed, run it from a session that allows
    shell screenshots or the user can open the app grid once by hand.
+10. Measure the real values for `perf-budget.toml` (PSS from
+    `/proc/<pid>/smaps_rollup`, monotonic-clock latency over repeated runs,
+    binary and install sizes) and fill them only after measuring;
+    `cargo xtask perf` reports `not measured` until then.
+11. Add a launcher query path that calls `ResultProvider` implementations
+    through `query_within_budget`; slow providers must cache and update
+    asynchronously.

@@ -190,23 +190,28 @@ cargo xtask new-tool <pack> <id>
 cargo xtask index
 ```
 
-`new-tool` creates or extends `tools/<pack>` with:
+`new-tool` creates or extends two crates:
 
-- `ToolSpec` entry and headless handler in `src/<id>.rs` with tests,
-- a UI module `src/<id>_ui.rs` using the `ittai-ui` widgets re-exported by
-  `ittai-plugin-sdk` (`ToolWindow`, `ThemeManager`, `card`, `section_header`,
-  `tr`) and `watch_theme` so the new tool follows live theme changes,
-- a dispatch arm and module registration in the pack `lib.rs` markers,
+- `tools/<pack>-logic` (`ittai-<pack>-logic`), a GUI-free library with no
+  `gtk4` or `libadwaita` dependency. It gets `src/<id>.rs` with the `ToolSpec`,
+  headless JSON handler, validation and tests, plus module/spec registration
+  markers in `src/lib.rs`.
+- `tools/<pack>` (`ittai-tools-<pack>`), the UI pack. It depends on the logic
+  crate and `ittai-plugin-sdk`. It gets `src/<id>_ui.rs` using the `ittai-ui`
+  widgets re-exported by the SDK (`ToolWindow`, `ThemeManager`, `card`,
+  `section_header`, `tr`) and `watch_theme` so the new tool follows live theme
+  changes. The UI calls the logic crate for specs, validation and `--json`
+  output. The pack `src/lib.rs` gets the UI module and dispatch arm; its
+  `specs()` delegates to the logic crate.
 - placeholder glyph SVGs in `assets/icons/glyphs/<id>.svg` and
   `assets/icons/hicolor/scalable/actions/ittai-<id>-symbolic.svg`,
 - a row in `PROJECT_HANDOFF/TOOL_STATUS.md`.
 
-The generated pack depends on `ittai-plugin-sdk`, and the scaffolded UI
-module compiles against `ittai-ui` and passes its tests (checked with
-`cargo check -p ittai-tools-<pack> --all-targets` and `cargo test -p
-ittai-tools-<pack>` on a scratch copy). Add the real glyph to
-`scripts/generate-icons.py` and regenerate icons, then run `cargo xtask index`
-and `cargo test --workspace`.
+The generated UI compiles against `ittai-ui` and both crates pass tests
+(checked on a scratch copy with `cargo check -p ittai-tools-<pack> --all-targets`
+and `cargo test -p ittai-tools-<pack> -p ittai-<pack>-logic`). Add the real
+glyph to `scripts/generate-icons.py` and regenerate icons, then run
+`cargo xtask index` and `cargo test --workspace`.
 
 ## Plugin SDK stub
 
@@ -215,8 +220,10 @@ parser, launch helpers (`command_for`, `command_for_action`), theme types,
 `ThemeManager`, `ThemeWatch`, `watch_theme`, the widget set, `ToolWindow`,
 `ToolIndex` and settings helpers (`SettingsStore`,
 `load_theme_state`, `save_theme_state`, `theme_state_from_settings`). The
-About ittai tool imports its schema, contract, theme and launch helpers from
-`ittai-plugin-sdk` only. `watch_theme` watches the directory around
+About ittai keeps its GUI-free logic (spec, validation, headless JSON, launch
+helper) in `tools/core-logic` (`ittai-core-logic`, depends on `ittai-core`
+only), while its UI layer in `tools/core` uses `ittai-plugin-sdk` for theme,
+widgets, live watch and the contract parser. `watch_theme` watches the directory around
 `settings.toml`, reloads changed values and calls back with the new
 `ThemeState`; drop the returned `ThemeWatch` to stop. Plugin loading itself
 is not implemented yet.

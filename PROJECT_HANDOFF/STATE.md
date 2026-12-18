@@ -1,6 +1,42 @@
 # State
 
-Phase: Prompt 1 closure and Prompt 2 audit complete. Prompt 3 not started.
+Phase: Prompt 1 closure, Prompt 2 audit and Prompt 2B plumbing complete. Prompt 3 not started.
+
+## Prompt 2B plumbing
+
+- `AGENTS.md` adds the tool architecture rules: GUI-free tool logic with no
+  gtk/adw dependency, no slow work on the GTK main thread (progress and
+  cancel), size/depth limits and proper errors for untrusted input, PSS from
+  `/proc/<pid>/smaps_rollup` and monotonic-clock latency with noted machine
+  state, `GtkListView` for large lists, `ittai-fileops` for user-file changes,
+  and no clipboard/file/note contents in logs (paths only at debug).
+- `ittai-storage`: `Paths` adds `state_dir` (`$XDG_STATE_HOME/ittai`, fallback
+  `~/.local/state/ittai`) and `log_file()`. `logging.rs` adds `LogLevel` and
+  `Logger` with `ITTAI_LOG` (`off/error/warn/info/debug`, default `info`),
+  128 KiB size-based rotation to `ittai.log.1`, no dependencies, and tests for
+  env level parsing, level filtering and rotation.
+- About split: `tools/core-logic` (`ittai-core-logic`, depends on `ittai-core`,
+  serde, serde_json only) holds the spec, validation, headless JSON, launch
+  helper and 4 tests. `tools/core` (`ittai-tools-core`) holds `about_ui.rs`
+  using `ittai-plugin-sdk` and the dispatch layer. `xtask new-tool` now
+  scaffolds `tools/<pack>-logic` when missing and writes logic there and UI
+  module (`run_request`, live watch) into `tools/<pack>`; verified in a scratch
+  copy.
+- `deny.toml` is used by `cargo xtask check`, which runs fmt, clippy with
+  warnings denied, workspace tests, `cargo deny check` and the forbidden-marker
+  scan (TODO, FIXME, `unimplemented!`, `todo!`, "coming soon" in shipped dirs,
+  allowlisted with a reason in `xtask/allowlist.toml`). CI runs
+  `cargo xtask check`. `cargo-deny` 0.22.3 was installed in the user cargo home
+  with `cargo install cargo-deny --locked` (no Ubuntu apt package).
+- `perf-budget.toml` has unset fields for host idle PSS, launcher toggle
+  latency, tool cold start, binary sizes and install size. `cargo xtask perf`
+  reports `not measured` for every unset field and never prints invented
+  numbers.
+- `crates/ittai-core/src/provider.rs` adds `ResultProvider`,
+  `LauncherResult`, `LauncherAction`, `query_within_budget` (5 ms budget,
+  empty result when overrun) and `ToolIndexProvider` (tool index as the first
+  provider) with tests for field mapping, limits/frecency, slow-provider empty
+  result and fast-provider truncation.
 
 ## Prompt 1 closure
 
@@ -113,9 +149,11 @@ codegen-units 1, panic abort, strip. Method: `search_bench`, 6 queries x 200,
 
 ## Checks
 
-`cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets -- -D warnings`,
-`cargo test --workspace`, `cargo xtask index` pass (see final report for
-counts/output).
+`cargo xtask check` passes: fmt check, clippy with `-D warnings`, workspace
+tests (76 passed), `cargo deny check` (advisories, bans, licenses, sources ok)
+and the forbidden-marker scan (no unallowlisted markers). `cargo xtask index`
+and `cargo xtask perf` also pass. `cargo xtask perf` prints `not measured` for
+all six unset budget fields.
 
 ## Known limitations
 
