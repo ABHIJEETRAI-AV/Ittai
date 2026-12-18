@@ -10,6 +10,80 @@ pub use ittai_core::theme::{AccentColor, GlassMode, ThemeMode};
 
 use crate::StorageError;
 
+/// Launcher process mode. `launcher.mode` in `settings.toml`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum LauncherMode {
+    /// Hidden launcher window kept in the host process.
+    Resident,
+    /// Launcher starts in its own process on demand and exits on dismiss.
+    #[default]
+    Spawned,
+}
+
+impl LauncherMode {
+    /// Stable setting value.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Resident => "resident",
+            Self::Spawned => "spawned",
+        }
+    }
+
+    /// Human-readable label. UI layers translate this string.
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Resident => "Resident",
+            Self::Spawned => "Spawned on demand",
+        }
+    }
+}
+
+/// Launcher settings stored under `[launcher]`.
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct LauncherSettings {
+    /// `launcher.mode`: resident or spawned.
+    pub mode: LauncherMode,
+}
+
+/// What the dashboard does when its window is closed.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum DashboardCloseBehavior {
+    /// Close the dashboard process.
+    #[default]
+    Quit,
+    /// Hide the dashboard window and stay in the background.
+    Hide,
+}
+
+impl DashboardCloseBehavior {
+    /// Stable setting value.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Quit => "quit",
+            Self::Hide => "hide",
+        }
+    }
+
+    /// Human-readable label. UI layers translate this string.
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Quit => "Quit",
+            Self::Hide => "Hide to background",
+        }
+    }
+}
+
+/// Dashboard settings stored under `[dashboard]`.
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct DashboardSettings {
+    /// `dashboard.close_behavior`: quit or hide.
+    pub close_behavior: DashboardCloseBehavior,
+}
+
 /// User settings stored in `settings.toml`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
@@ -22,6 +96,10 @@ pub struct Settings {
     pub glass: GlassMode,
     /// User preference to turn off all non-essential motion.
     pub reduce_motion: bool,
+    /// Launcher process mode.
+    pub launcher: LauncherSettings,
+    /// Dashboard window closing behavior.
+    pub dashboard: DashboardSettings,
 }
 
 impl Default for Settings {
@@ -31,6 +109,8 @@ impl Default for Settings {
             accent: AccentColor::Indigo,
             glass: GlassMode::Auto,
             reduce_motion: false,
+            launcher: LauncherSettings::default(),
+            dashboard: DashboardSettings::default(),
         }
     }
 }
@@ -141,6 +221,12 @@ mod tests {
             accent: AccentColor::Cyan,
             glass: GlassMode::Translucent,
             reduce_motion: true,
+            launcher: LauncherSettings {
+                mode: LauncherMode::Resident,
+            },
+            dashboard: DashboardSettings {
+                close_behavior: DashboardCloseBehavior::Hide,
+            },
         };
         store.save(&settings).unwrap();
         let text = fs::read_to_string(store.path()).unwrap();
@@ -148,6 +234,8 @@ mod tests {
         assert!(text.contains("accent = \"cyan\""));
         assert!(text.contains("glass = \"translucent\""));
         assert!(text.contains("reduce_motion = true"));
+        assert!(text.contains("mode = \"resident\""));
+        assert!(text.contains("close_behavior = \"hide\""));
         assert_eq!(store.load().unwrap(), settings);
         fs::remove_dir_all(dir).unwrap();
     }
@@ -162,6 +250,11 @@ mod tests {
         assert_eq!(settings.accent, AccentColor::Indigo);
         assert_eq!(settings.glass, GlassMode::Auto);
         assert!(!settings.reduce_motion);
+        assert_eq!(settings.launcher.mode, LauncherMode::Spawned);
+        assert_eq!(
+            settings.dashboard.close_behavior,
+            DashboardCloseBehavior::Quit
+        );
         fs::remove_dir_all(dir).unwrap();
     }
 

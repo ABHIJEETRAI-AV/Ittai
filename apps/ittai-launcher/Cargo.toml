@@ -1,0 +1,33 @@
+[package]
+name = "ittai-launcher"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[lib]
+name = "ittai_launcher"
+path = "src/lib.rs"
+
+[[bin]]
+name = "ittai-launcher"
+path = "src/main.rs"
+
+[features]
+default = []
+layer-shell = ["dep:gtk4-layer-shell", "dep:ittai-platform"]
+
+[lints]
+workspace = true
+
+[dependencies]
+gtk4 = { version = "0.11.5", features = ["v4_22"] }
+glib = "0.22.11"
+ittai-core = { path = "../../crates/ittai-core" }
+ittai-ipc = { path = "../../crates/ittai-ipc" }
+ittai-platform = { path = "../../crates/ittai-platform", optional = true }
+ittai-storage = { path = "../../crates/ittai-storage" }
+ittai-ui = { path = "../../crates/ittai-ui" }
+gtk4-layer-shell = { version = "0.8.1", features = ["v1_3"], optional = true }

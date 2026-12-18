@@ -15,5 +15,10 @@ path = "src/main.rs"
 workspace = true
 
 [dependencies]
+gio = "0.22.11"
+glib = "0.22.11"
+ittai-core = { path = "../../crates/ittai-core" }
+ittai-ipc = { path = "../../crates/ittai-ipc" }
 ittai-platform = { path = "../../crates/ittai-platform" }
+ittai-storage = { path = "../../crates/ittai-storage" }
 serde_json = "1.0.157"

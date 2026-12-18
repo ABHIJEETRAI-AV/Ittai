@@ -17,7 +17,9 @@ use ittai_core::launch::command_for;
 use ittai_core::search::{ToolUsage, search};
 use ittai_core::theme::{AccentColor, GlassMode, ThemeMode, ThemeState};
 use ittai_core::tool::{ToolCategory, ToolSpec};
-use ittai_storage::{Database, Paths, Settings, SettingsStore};
+use ittai_storage::{
+    DashboardCloseBehavior, Database, LauncherMode, Paths, Settings, SettingsStore,
+};
 use ittai_ui::{
     BadgeTone, SearchEntry, ThemeManager, Toast, ToggleRow, ToolCard, badge, brand_mark, button,
     capability_notice, card, empty_state, icon_tile, primary_button, section_header,
@@ -111,6 +113,40 @@ struct AppState {
     db: Option<Database>,
     usage: HashMap<String, ToolUsage>,
     usage_loaded: bool,
+    settings: Rc<RefCell<Settings>>,
+    settings_store: Option<SettingsStore>,
+}
+
+fn setting_row_control(title: &str, description: &str, control: &gtk::Widget) -> gtk::Box {
+    let row = gtk::Box::new(gtk::Orientation::Horizontal, 16);
+    row.add_css_class("ittai-setting-row");
+    let text = gtk::Box::new(gtk::Orientation::Vertical, 2);
+    text.set_hexpand(true);
+    let title_label = gtk::Label::new(Some(title));
+    title_label.add_css_class("ittai-setting-title");
+    title_label.set_xalign(0.0);
+    text.append(&title_label);
+    let description_label = gtk::Label::new(Some(description));
+    description_label.add_css_class("ittai-setting-description");
+    description_label.set_xalign(0.0);
+    description_label.set_wrap(true);
+    text.append(&description_label);
+    row.append(&text);
+    control.set_valign(gtk::Align::Center);
+    row.append(control);
+    row
+}
+
+fn resolve_host_binary() -> String {
+    if let Ok(exe) = std::env::current_exe()
+        && let Some(dir) = exe.parent()
+    {
+        let sibling = dir.join("ittai-host");
+        if sibling.is_file() {
+            return sibling.display().to_string();
+        }
+    }
+    "ittai-host".to_string()
 }
 
 fn now_unix() -> u64 {
@@ -636,10 +672,15 @@ fn dropdown_setting_row<F: Fn(usize) + 'static>(
 }
 
 fn build_settings_page(state: &Rc<RefCell<AppState>>) -> gtk::ScrolledWindow {
-    let current = state.borrow().theme.state();
+    let (current, settings) = {
+        let guard = state.borrow();
+        (guard.theme.state(), guard.settings.borrow().clone())
+    };
     let content = page_content(
         &tr("Settings"),
-        &tr("Theme, accent, glass and motion apply live and are saved in settings.toml."),
+        &tr(
+            "Appearance applies live. Launcher mode, closing behavior, autostart and shortcuts are saved in settings.toml.",
+        ),
     );
 
     content.append(&section_header(&tr("Appearance"), None, None));
@@ -727,6 +768,260 @@ fn build_settings_page(state: &Rc<RefCell<AppState>>) -> gtk::ScrolledWindow {
     );
     appearance.append(reduce_row.widget());
     content.append(&appearance);
+
+    content.append(&section_header(&tr("Launcher and background"), None, None));
+    let background = card();
+    background.add_css_class("list");
+
+    let launcher_modes = [LauncherMode::Resident, LauncherMode::Spawned];
+    let launcher_labels: Vec<String> = launcher_modes.iter().map(|mode| tr(mode.label())).collect();
+    let launcher_selected = launcher_modes
+        .iter()
+        .position(|mode| *mode == settings.launcher.mode)
+        .unwrap_or(1);
+    background.append(&dropdown_setting_row(
+        &tr("Launcher mode"),
+        &tr("Resident keeps a hidden launcher window in the host process. Spawned starts a launcher process on demand and exits on dismiss."),
+        &launcher_labels,
+        launcher_selected,
+        {
+            let state = state.clone();
+            move |index| {
+                let mode = launcher_modes.get(index).copied().unwrap_or_default();
+                let (settings, store) = {
+                    let guard = state.borrow();
+                    let mut shared = guard.settings.borrow_mut();
+                    shared.launcher.mode = mode;
+                    (shared.clone(), guard.settings_store.clone())
+                };
+                if let Some(store) = store
+                    && let Err(error) = store.save(&settings)
+                {
+                    eprintln!("ittai: cannot save settings: {error}");
+                }
+            }
+        },
+    ));
+
+    let close_behaviors = [DashboardCloseBehavior::Quit, DashboardCloseBehavior::Hide];
+    let close_labels: Vec<String> = close_behaviors
+        .iter()
+        .map(|behavior| tr(behavior.label()))
+        .collect();
+    let close_selected = close_behaviors
+        .iter()
+        .position(|behavior| *behavior == settings.dashboard.close_behavior)
+        .unwrap_or(0);
+    background.append(&dropdown_setting_row(
+        &tr("Closing the dashboard"),
+        &tr("Quit stops the dashboard process. Hide to background keeps the window hidden and the process running."),
+        &close_labels,
+        close_selected,
+        {
+            let state = state.clone();
+            move |index| {
+                let behavior = close_behaviors.get(index).copied().unwrap_or_default();
+                let (settings, store) = {
+                    let guard = state.borrow();
+                    let mut shared = guard.settings.borrow_mut();
+                    shared.dashboard.close_behavior = behavior;
+                    (shared.clone(), guard.settings_store.clone())
+                };
+                if let Some(store) = store
+                    && let Err(error) = store.save(&settings)
+                {
+                    eprintln!("ittai: cannot save settings: {error}");
+                }
+            }
+        },
+    ));
+
+    let autostart_controls = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+    let autostart_status = gtk::Label::new(Some(&if ittai_portals::xdg_autostart_enabled() {
+        tr("XDG autostart file is present.")
+    } else {
+        tr("XDG autostart file is not present.")
+    }));
+    autostart_status.add_css_class("ittai-setting-description");
+    autostart_status.set_hexpand(true);
+    autostart_status.set_xalign(0.0);
+    autostart_status.set_wrap(true);
+    autostart_controls.append(&autostart_status);
+    let autostart_button = button(&tr("Enable autostart"), {
+        let label = autostart_status.clone();
+        let command = vec![resolve_host_binary(), "--gapplication-service".to_string()];
+        move || {
+            let caps = ittai_platform::detect();
+            if caps.portals.background {
+                label.set_text(&tr("Requesting autostart from the desktop portal..."));
+                let label = label.clone();
+                let command = command.clone();
+                let fallback = command.clone();
+                gtk::glib::spawn_future_local(async move {
+                    let result = ittai_portals::request_portal_autostart(command).await;
+                    let text = match result {
+                        ittai_portals::AutostartPortalResult::Accepted {
+                            auto_start,
+                            run_in_background,
+                        } => format!(
+                            "{} auto_start={auto_start} run_in_background={run_in_background}",
+                            tr("Desktop portal accepted autostart:")
+                        ),
+                        ittai_portals::AutostartPortalResult::Refused(message) => {
+                            format!("{} {message}", tr("Desktop portal refused:"))
+                        }
+                        ittai_portals::AutostartPortalResult::Error(message) => {
+                            match ittai_portals::write_xdg_autostart(&fallback) {
+                                Ok(path) => format!(
+                                    "{} {message}. {} {}",
+                                    tr("Desktop portal error:"),
+                                    tr("Fallback XDG autostart file written:"),
+                                    path.display()
+                                ),
+                                Err(error) => format!(
+                                    "{} {message}. {} {error}",
+                                    tr("Desktop portal error:"),
+                                    tr("Fallback XDG autostart failed:")
+                                ),
+                            }
+                        }
+                    };
+                    label.set_text(&text);
+                });
+            } else {
+                match ittai_portals::write_xdg_autostart(&command) {
+                    Ok(path) => label.set_text(&format!(
+                        "{} {}",
+                        tr("XDG autostart file written:"),
+                        path.display()
+                    )),
+                    Err(error) => label.set_text(&format!(
+                        "{} {error}",
+                        tr("Cannot write XDG autostart file:")
+                    )),
+                }
+            }
+        }
+    });
+    autostart_controls.append(&autostart_button);
+    let autostart_row = setting_row_control(
+        &tr("Start at login"),
+        &tr(
+            "Uses the Background portal when available and writes an XDG autostart file as the fallback.",
+        ),
+        autostart_controls.upcast_ref(),
+    );
+    background.append(&autostart_row);
+
+    let caps = ittai_platform::detect();
+    if caps.portals.global_shortcuts {
+        let shortcut_controls = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+        let shortcut_status = gtk::Label::new(Some(&tr("Shortcut not bound yet.")));
+        shortcut_status.add_css_class("ittai-setting-description");
+        shortcut_status.set_hexpand(true);
+        shortcut_status.set_xalign(0.0);
+        shortcut_status.set_wrap(true);
+        let refresh_label = shortcut_status.clone();
+        let refresh = Rc::new(move || {
+            if !ittai_ipc::name_has_owner(ittai_ipc::APP_ID_HOST).unwrap_or(false) {
+                refresh_label.set_text(&tr("Host is not running; shortcut is not bound."));
+                return;
+            }
+            let text = match ittai_ipc::shortcut_status(ittai_ipc::APP_ID_HOST) {
+                Ok(status) => format!(
+                    "{}: {} ({}) {}",
+                    tr("Shortcut"),
+                    status.state,
+                    status.trigger,
+                    status.message
+                ),
+                Err(error) => format!("{}: {error}", tr("Shortcut status unavailable")),
+            };
+            refresh_label.set_text(&text);
+        });
+        refresh();
+        let bind_button = button(&tr("Bind shortcut"), {
+            let label = shortcut_status.clone();
+            move || match ittai_ipc::send_action(
+                ittai_ipc::APP_ID_HOST,
+                ittai_ipc::ACTION_BIND_SHORTCUT,
+                None,
+                5_000,
+            ) {
+                Ok(()) => {
+                    label.set_text(&tr("Waiting for the portal confirmation..."));
+                    let label = label.clone();
+                    let attempts = Rc::new(std::cell::Cell::new(0_u32));
+                    gtk::glib::timeout_add_local(
+                        std::time::Duration::from_millis(500),
+                        move || {
+                            attempts.set(attempts.get() + 1);
+                            if ittai_ipc::name_has_owner(ittai_ipc::APP_ID_HOST).unwrap_or(false)
+                                && let Ok(status) =
+                                    ittai_ipc::shortcut_status(ittai_ipc::APP_ID_HOST)
+                            {
+                                label.set_text(&format!(
+                                    "{}: {} ({}) {}",
+                                    tr("Shortcut"),
+                                    status.state,
+                                    status.trigger,
+                                    status.message
+                                ));
+                                if matches!(
+                                    status.state.as_str(),
+                                    "bound" | "refused" | "error" | "unavailable"
+                                ) {
+                                    return gtk::glib::ControlFlow::Break;
+                                }
+                            }
+                            if attempts.get() >= 120 {
+                                gtk::glib::ControlFlow::Break
+                            } else {
+                                gtk::glib::ControlFlow::Continue
+                            }
+                        },
+                    );
+                }
+                Err(error) => label.set_text(&format!("{}: {error}", tr("Cannot reach host"))),
+            }
+        });
+        let rebind_button = button(&tr("Change binding"), {
+            let label = shortcut_status.clone();
+            move || {
+                match ittai_ipc::send_action(
+                    ittai_ipc::APP_ID_HOST,
+                    ittai_ipc::ACTION_REBIND_SHORTCUT,
+                    None,
+                    5_000,
+                ) {
+                    Ok(()) => label.set_text(&tr(
+                        "Portal shortcut settings opened. Use Refresh status after changing the binding.",
+                    )),
+                    Err(error) => label.set_text(&format!(
+                        "{}: {error}",
+                        tr("Cannot reach host")
+                    )),
+                }
+            }
+        });
+        let refresh_button = button(&tr("Refresh status"), {
+            let refresh = refresh.clone();
+            move || refresh()
+        });
+        shortcut_controls.append(&bind_button);
+        shortcut_controls.append(&rebind_button);
+        shortcut_controls.append(&refresh_button);
+        shortcut_controls.append(&shortcut_status);
+        background.append(&setting_row_control(
+            &tr("Global shortcut"),
+            &tr("The GlobalShortcuts portal proposes Ctrl+Alt+Space and confirms the binding."),
+            shortcut_controls.upcast_ref(),
+        ));
+    } else {
+        let help = ittai_portals::shortcut_help(&caps);
+        background.append(&capability_notice::<fn()>(&help.title, &help.detail, None));
+    }
+    content.append(&background);
 
     content.append(&section_header(&tr("About this window"), None, None));
     let about = card();
@@ -1064,6 +1359,8 @@ pub fn present_preview(
         db: None,
         usage: HashMap::new(),
         usage_loaded: false,
+        settings: Rc::new(RefCell::new(Settings::default())),
+        settings_store: None,
     }));
     let window = adw::ApplicationWindow::builder()
         .application(app)
@@ -1085,62 +1382,141 @@ pub fn present_preview(
 pub fn run() -> ExitCode {
     let _ = ittai_core::i18n::init(None);
     let app = adw::Application::builder().application_id(APP_ID).build();
-    app.connect_startup(|_| {
-        gtk::Window::set_default_icon_name(APP_ID);
-    });
-    app.connect_activate(|app| {
-        let paths = Paths::from_env().ok();
-        let store = paths
-            .as_ref()
-            .map(|paths| SettingsStore::new(paths.settings_file()));
-        let settings = store
-            .as_ref()
-            .and_then(|store| store.load().ok())
-            .unwrap_or_default();
-        let initial = ThemeState {
-            theme: settings.theme,
-            accent: settings.accent,
-            glass: settings.glass,
-            reduce_motion: settings.reduce_motion,
-        };
-        let persist_store = store.clone();
-        let theme = ThemeManager::with_persist(move |state| {
-            if let Some(store) = &persist_store {
-                let settings = Settings {
-                    theme: state.theme,
-                    accent: state.accent,
-                    glass: state.glass,
-                    reduce_motion: state.reduce_motion,
-                };
-                if let Err(error) = store.save(&settings) {
-                    eprintln!("ittai: cannot save settings: {error}");
+    type PageHook = Rc<dyn Fn(Page)>;
+    let page_hook: Rc<RefCell<Option<PageHook>>> = Rc::new(RefCell::new(None));
+    let pending_page: Rc<RefCell<Option<Page>>> = Rc::new(RefCell::new(None));
+    let window_slot: Rc<RefCell<Option<adw::ApplicationWindow>>> = Rc::new(RefCell::new(None));
+
+    app.connect_startup({
+        let page_hook = page_hook.clone();
+        let pending_page = pending_page.clone();
+        let window_slot = window_slot.clone();
+        move |app| {
+            gtk::Window::set_default_icon_name(APP_ID);
+            let open_page = gtk::gio::SimpleAction::new(
+                ittai_ipc::ACTION_OPEN_PAGE,
+                Some(gtk::glib::VariantTy::new("s").expect("valid page signature")),
+            );
+            let hook = page_hook.clone();
+            let pending = pending_page.clone();
+            let slot = window_slot.clone();
+            open_page.connect_activate(move |_, parameter| {
+                let name = parameter.and_then(|value| value.str()).unwrap_or("home");
+                let page = Page::from_name(name).unwrap_or(Page::Home);
+                if let Some(window) = slot.borrow().as_ref().cloned() {
+                    window.present();
                 }
+                let hook = hook.borrow().clone();
+                if let Some(hook) = hook {
+                    hook(page);
+                } else {
+                    *pending.borrow_mut() = Some(page);
+                }
+            });
+            app.add_action(&open_page);
+        }
+    });
+
+    app.connect_activate({
+        let page_hook = page_hook.clone();
+        let pending_page = pending_page.clone();
+        let window_slot = window_slot.clone();
+        move |app| {
+            if let Some(window) = window_slot.borrow().as_ref().cloned() {
+                window.present();
+                let page = pending_page.borrow_mut().take();
+                let hook = page_hook.borrow().clone();
+                if let (Some(page), Some(hook)) = (page, hook) {
+                    hook(page);
+                }
+                return;
             }
-        });
-        theme.apply(initial);
+            let paths = Paths::from_env().ok();
+            let store = paths
+                .as_ref()
+                .map(|paths| SettingsStore::new(paths.settings_file()));
+            let settings = store
+                .as_ref()
+                .and_then(|store| store.load().ok())
+                .unwrap_or_default();
+            let initial = ThemeState {
+                theme: settings.theme,
+                accent: settings.accent,
+                glass: settings.glass,
+                reduce_motion: settings.reduce_motion,
+            };
+            let settings_shared = Rc::new(RefCell::new(settings));
+            let persist_store = store.clone();
+            let persist_settings = settings_shared.clone();
+            let theme = ThemeManager::with_persist(move |state| {
+                if let Some(store) = &persist_store {
+                    let settings = {
+                        let mut shared = persist_settings.borrow_mut();
+                        shared.theme = state.theme;
+                        shared.accent = state.accent;
+                        shared.glass = state.glass;
+                        shared.reduce_motion = state.reduce_motion;
+                        shared.clone()
+                    };
+                    if let Err(error) = store.save(&settings) {
+                        eprintln!("ittai: cannot save settings: {error}");
+                    }
+                }
+            });
+            theme.apply(initial);
 
-        let state = Rc::new(RefCell::new(AppState {
-            index: embedded_index(),
-            theme,
-            db_path: paths.as_ref().map(Paths::database_file),
-            db: None,
-            usage: HashMap::new(),
-            usage_loaded: false,
-        }));
+            let state = Rc::new(RefCell::new(AppState {
+                index: embedded_index(),
+                theme,
+                db_path: paths.as_ref().map(Paths::database_file),
+                db: None,
+                usage: HashMap::new(),
+                usage_loaded: false,
+                settings: settings_shared,
+                settings_store: store,
+            }));
 
-        let window = adw::ApplicationWindow::builder()
-            .application(app)
-            .title("ittai")
-            .default_width(1160)
-            .default_height(760)
-            .build();
-        window.add_css_class("ittai-window");
-        state
-            .borrow()
-            .theme
-            .attach_window(window.upcast_ref::<gtk::Window>());
-        build_ui(&window, &state);
-        window.present();
+            let window = adw::ApplicationWindow::builder()
+                .application(app)
+                .title("ittai")
+                .default_width(1160)
+                .default_height(760)
+                .build();
+            window.add_css_class("ittai-window");
+            state
+                .borrow()
+                .theme
+                .attach_window(window.upcast_ref::<gtk::Window>());
+            {
+                let state_close = state.clone();
+                window.connect_close_request(move |window| {
+                    let behavior = state_close
+                        .borrow()
+                        .settings
+                        .borrow()
+                        .dashboard
+                        .close_behavior;
+                    if behavior == DashboardCloseBehavior::Hide {
+                        window.set_visible(false);
+                        gtk::glib::Propagation::Stop
+                    } else {
+                        gtk::glib::Propagation::Proceed
+                    }
+                });
+            }
+            let show_page = build_ui(&window, &state);
+            *page_hook.borrow_mut() = Some(show_page.clone());
+            let initial_page = pending_page.borrow_mut().take().or_else(|| {
+                std::env::var(ittai_ipc::OPEN_PAGE_ENV)
+                    .ok()
+                    .and_then(|name| Page::from_name(&name))
+            });
+            if let Some(page) = initial_page {
+                show_page(page);
+            }
+            *window_slot.borrow_mut() = Some(window.clone());
+            window.present();
+        }
     });
     ExitCode::from(app.run().get())
 }

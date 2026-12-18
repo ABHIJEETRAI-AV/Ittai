@@ -1,0 +1,3 @@
+[D-BUS Service]
+Name=io.github.abhijeet-rai.Ittai.Host
+Exec=/usr/bin/ittai-host --gapplication-service

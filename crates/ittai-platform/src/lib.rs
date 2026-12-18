@@ -12,6 +12,7 @@ use std::process::Command;
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
+use gio::prelude::ApplicationExt;
 use serde::{Deserialize, Serialize};
 
 /// Cache lifetime for capability detection.
@@ -506,6 +507,28 @@ fn tesseract_languages(binary: &Path) -> Vec<String> {
     text.push('\n');
     text.push_str(&String::from_utf8_lossy(&output.stderr));
     parse_tesseract_langs(&text)
+}
+
+/// Build a desktop notification with a title and body.
+pub fn notification(title: &str, body: &str) -> gio::Notification {
+    let notification = gio::Notification::new(title);
+    notification.set_body(Some(body));
+    notification
+}
+
+/// Send a notification through a GApplication. The host and tools pass their
+/// application; a missing notification daemon is handled by the desktop.
+pub fn send_notification(
+    application: &impl gio::prelude::IsA<gio::Application>,
+    id: &str,
+    notification: &gio::Notification,
+) {
+    application.send_notification(Some(id), notification);
+}
+
+/// Withdraw a notification that was sent with [`send_notification`].
+pub fn withdraw_notification(application: &impl gio::prelude::IsA<gio::Application>, id: &str) {
+    application.withdraw_notification(id);
 }
 
 /// Find an executable in a `PATH`-style string.

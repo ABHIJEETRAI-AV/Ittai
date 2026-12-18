@@ -88,6 +88,7 @@ mod tests {
             accent: AccentColor::Cyan,
             glass: GlassMode::Solid,
             reduce_motion: true,
+            ..Default::default()
         };
         let state = theme_state_from_settings(&settings);
         assert_eq!(state.theme, ThemeMode::Dark);
@@ -141,6 +142,7 @@ mod tests {
             accent: state.accent,
             glass: state.glass,
             reduce_motion: state.reduce_motion,
+            ..Default::default()
         };
         assert_eq!(theme_state_from_settings(&settings), state);
     }
