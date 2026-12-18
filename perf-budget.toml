@@ -6,13 +6,16 @@
 #   with the machine state noted.
 # - Tool cold start: milliseconds from process spawn to window ready.
 
-host_idle_pss_mib = ""
-launcher_toggle_latency_ms = ""
+# Spawned default mode, release build, Xvfb, cairo renderer, 0.6 s after first hide.
+host_idle_pss_mib = "11.73"
+# Tenth show in spawned default mode (first show including activation: 311.1 ms).
+launcher_toggle_latency_ms = "177.7"
 tool_cold_start_ms = ""
 
 [binary_sizes_bytes]
-ittai-dashboard = ""
-ittai-tools-core = ""
+# Release build from the Prompt 3 worktree (thin LTO, strip, panic abort).
+ittai-dashboard = "2629776"
+ittai-tools-core = "747440"
 
 [install_size_bytes]
 total = ""

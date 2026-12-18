@@ -10,6 +10,14 @@
 Checked on a scratch copy with `cargo check -p ittai-tools-demo --all-targets`
 and `cargo test -p ittai-tools-demo -p ittai-demo-logic`.
 
+## Host and launcher
+
+| Component | Status | Tests | Notes |
+|---|---|---|---|
+| Host (`ittai-host`) | Working | Unit test plus private-bus integration test in `apps/ittai-host/tests/ipc.rs` | D-Bus activated, headless start, tracks tools as `(pid, tool id, start time)`, reaps them, leaves them on quit, supports `launch-tool`/`launch-quick-action`, `reload-index`, stateful running and shortcut state, resident/spawned launcher modes, GlobalShortcuts portal. |
+| Launcher (`ittai-launcher`) | Working UI; optional layer-shell only compile-tested | No UI unit tests; exercised on Xvfb X11 and benchmark runs | Compact undecorated window, focus on show, per-keystroke results, arrows, Enter launch, Escape dismiss, Ctrl+1..9, Tab quick actions, row icon/name/description/badge, hint bar, frequent/recent empty-query view; never opens the dashboard. Portal keybinding focus on real desktops and layer-shell runtime placement are untested. |
+| CLI (`ittai`) | Working | `ittai-host` IPC test uses CLI-independent gio calls; CLI help/version/list/search checked manually | Links only glib/gio. Commands: toggle, launcher, dashboard, launch, list, search, ps, doctor, quit. See `docs/ipc.md`. |
+
 ## External tools on this machine
 
 Last checked: 2026-12-18 on Ubuntu 26.04.1, GNOME on Wayland (`ittai doctor`).

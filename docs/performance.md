@@ -72,3 +72,101 @@ never invents numbers.
 See `PROJECT_HANDOFF/DECISIONS.md` D-023 for the release size measurement
 (pack `ittai-tools-core` 505,744 bytes versus a temporary standalone About
 binary 447,376 bytes).
+
+## Prompt 3: host, launcher and renderer measurements
+
+Measured on 2026-12-18 on the same machine (Ubuntu 26.04.1, Linux
+7.0.0-43-generic x86_64, 12th Gen Intel Core i5-1235U, 14 GiB RAM, rustc/cargo
+1.100.1). Build: release profile (`lto = "thin"`, `codegen-units = 1`,
+`panic = "abort"`, `strip = true`) from the Prompt 3 worktree.
+
+### Method
+
+- Display: Xvfb `:99` at 1600x1000x24, no compositor or window manager. An
+  `xmessage` window sat behind the launcher at +850+80. There is no hardware
+  GPU acceleration in this environment (Mesa llvmpipe; DRI3 warnings appear in
+  stderr, which do not affect the software Cairo or GL paths).
+- Bus and state: a fresh private session bus per run via `dbus-run-session`,
+  isolated `HOME`, `XDG_CONFIG_HOME`, `XDG_DATA_HOME`, `XDG_STATE_HOME`,
+  `XDG_DATA_DIRS` with a temporary host D-Bus service file. Environment:
+  `ITTAI_LOG=info`, `NO_AT_BRIDGE=1`, `GTK_USE_PORTAL=0`, and the listed
+  `GSK_RENDERER`; no other desktop applications were running except Xvfb and
+  `xmessage`.
+- Host start: `ittai toggle` triggered D-Bus activation. The first toggle
+  includes host and portal startup; later toggles use the running host.
+- Mode: `[launcher] mode = "spawned"` or `"resident"` in `settings.toml`.
+- Latency: the CLI passes a `CLOCK_MONOTONIC` timestamp in microseconds to the
+  host. The launcher logs `launcher latency_us=<n>` when its input holds
+  keyboard focus (`focused=true`, `active=true`). Each run did 10 show/hide
+  cycles; the table shows the first call and the tenth call. Values are single
+  measured runs, not medians, and include fixed 0.12 s / 0.15 s waits between
+  cycles.
+- Memory: PSS in MiB from `/proc/<pid>/smaps_rollup` (the `Pss:` line), read
+  0.6 s after the first show for visible memory and 0.6 s after the first hide
+  for host idle memory. `visible_total` is host PSS for resident mode, and
+  host PSS plus launcher PSS for spawned mode. Host PSS can move slightly
+  between samples (the spawned host showed 11.73 MiB idle and 9.56 MiB during
+  the visible sample); the observed values are reported without smoothing.
+- Renderer: `GSK_RENDERER` was set to `cairo`, `ngl` or `vulkan`. GTK 4.22
+  prints `The new GL renderer has been renamed to gl` for `ngl`. With `vulkan`
+  GTK prints `Failed to realize renderer 'GskVulkanRenderer' for surface
+  'GdkX11Toplevel': FIXME: Queue family does not support surface`; those runs
+  are recorded as failed renderer realization with GTK fallback, and the extra
+  first-call delay is real.
+
+### Results
+
+| Mode | `GSK_RENDERER` | Host idle PSS (MiB) | Host visible PSS (MiB) | Launcher visible PSS (MiB) | Total visible PSS (MiB) | First toggle (ms) | Tenth toggle (ms) | Focused input (first / tenth) |
+|---|---|---:|---:|---:|---:|---:|---:|---|
+| spawned | cairo | 11.73 | 9.56 | 73.59 | 83.15 | 311.1 | 177.7 | true / true |
+| spawned | ngl (renamed to gl) | 11.40 | 9.30 | 176.91 | 186.21 | 340.7 | 193.8 | true / true |
+| spawned | vulkan (failed, fallback) | 11.60 | 9.43 | 185.86 | 195.29 | 2053.4 | 187.5 | true / true |
+| resident | cairo | 77.45 | 77.38 | 0 (in host) | 77.38 | 277.9 | 22.2 | true / true |
+| resident | ngl (renamed to gl) | 182.56 | 182.50 | 0 (in host) | 182.50 | 1893.1 | 32.4 | true / true |
+| resident | vulkan (failed, fallback) | 189.82 | 189.76 | 0 (in host) | 189.76 | 1904.8 | 30.5 | true / true |
+
+All runs logged `focused=true active=true` for the first and tenth shows.
+Output was checked against the app log under each run's
+`state/ittai/ittai.log` and each run's stderr.
+
+### Default choice
+
+**Default launcher mode: `spawned` (already the compiled default).**
+
+Reasons from the numbers:
+
+- Idle host PSS is 11.73 MiB in spawned mode versus 77.45 MiB resident
+  (about 6.6 times lower) with the clean `cairo` renderer. The background
+  host should cost almost nothing when the launcher is not open.
+- Visible total PSS is close: 83.15 MiB spawned versus 77.38 MiB resident
+  (about 7.5 percent higher spawned). The spawned launcher exits on dismiss,
+  so the 73.59 MiB launcher PSS is released.
+- Toggle latency is higher in spawned mode: 177.7 ms at the tenth call versus
+  22.2 ms resident, and 311.1 ms versus 277.9 ms at the first call. The
+  spawned steady-state latency stays below 200 ms on this software-rendered
+  test machine, and the first call includes host activation and portal
+  startup.
+- `resident` remains available in Settings > General for users who prefer
+  the lower repeat-toggle latency and accept a roughly 77 MiB idle host.
+
+The renderer is left at the GTK default; it is not forced in product code.
+For this test environment, `cairo` is the only clean renderer: `ngl` warns
+about its new name and uses about 100 MiB more visible memory, and `vulkan`
+fails to realize on the Xvfb surface and adds about two seconds to the first
+show. On a real GPU desktop, the default GL renderer may perform differently;
+that was not measured here.
+
+### Release binary sizes (same build)
+
+| Binary | Bytes |
+|---|---:|
+| `ittai-dashboard` | 2,629,776 |
+| `ittai-tools-core` | 747,440 |
+| `ittai-host` | 2,688,912 |
+| `ittai-launcher` | 1,074,928 |
+| `ittai` (CLI) | 936,944 |
+
+`perf-budget.toml` records the default spawned host idle PSS (11.73 MiB),
+the tenth-call spawned toggle latency (177.7 ms), and the two budgeted binary
+sizes. Tool cold start and total install size were not measured in this
+prompt and stay empty; `cargo xtask perf` prints `not measured` for them.

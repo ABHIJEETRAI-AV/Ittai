@@ -122,6 +122,36 @@ Offscreen screenshots of the dashboard (light or dark, any page):
 cargo run -p ittai-dashboard --example screenshot -- --theme dark --page all-tools --out /tmp/all-tools.png
 ```
 
+## Host, launcher and CLI (unpackaged)
+
+The background host starts through D-Bus activation. For an unpackaged build,
+build the binaries and install the host service file with an absolute path to
+your build:
+
+```
+cargo build --release -p ittai-host -p ittai-launcher -p ittai-cli -p ittai-dashboard -p ittai-tools-core
+mkdir -p ~/.local/share/dbus-1/services
+sed "s|/usr/bin/ittai-host|$PWD/target/release/ittai-host|" \
+  packaging/io.github.abhijeet-rai.Ittai.Host.service \
+  > ~/.local/share/dbus-1/services/io.github.abhijeet-rai.Ittai.Host.service
+```
+
+Keep the binaries together in `target/release/` or on `PATH` so sibling lookup
+works. The IPC contract, actions, errors and service file are in
+`docs/ipc.md`. Shortcut and autostart steps for each desktop are in
+`docs/shortcuts.md`. Launcher and host measurements are in
+`docs/performance.md`.
+
+Optional layer-shell support for wlr-layer-shell compositors is behind the
+`layer-shell` cargo feature and is off by default:
+
+```
+cargo check -p ittai-launcher --features layer-shell
+```
+
+It needs the `gtk4-layer-shell` development package; on GNOME the launcher uses
+a normal window.
+
 ## Licenses
 
 New dependencies must pass the license, ban, source and advisory checks in

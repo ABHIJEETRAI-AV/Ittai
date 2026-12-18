@@ -1,6 +1,96 @@
 # State
 
-Phase: Prompt 1 closure, Prompt 2 audit and Prompt 2B plumbing complete. Prompt 3 not started.
+Phase: Prompt 1 closure, Prompt 2 audit, Prompt 2B plumbing and Prompt 3 (host, launcher, CLI, shortcuts) complete. Prompt 4 not started.
+
+## Prompt 3: host, launcher, CLI and shortcuts
+
+- Background host: `apps/ittai-host` is a plain `gio::Application` with app ID
+  `io.github.abhijeet-rai.Ittai.Host`, single instance, headless start (GTK is
+  initialized only for the resident launcher), `app.hold()` guard, SIGTERM and
+  SIGINT through `glib-unix`, lazy index/usage loading, `gio::Subprocess` child
+  tracking as `(pid, tool id, start time)`, asynchronous reaping, lazy frecency
+  update in a worker thread after spawn, and graceful `quit` that leaves tools
+  running. Tools exit independently; closing/quit does not kill them.
+- IPC: `crates/ittai-ipc` uses gio/glib only and holds app IDs, object paths,
+  action constants, parameter helpers and JSON state. Host actions:
+  `toggle-launcher` `(xs)`, `show-launcher` `(xs)`, `hide-launcher`,
+  `open-dashboard` `s`, `launch-tool` `(sas)`, `launch-quick-action` `(ssas)`,
+  stateful `list-running` (JSON protocol 1), `reload-index`, `quit`,
+  `bind-shortcut`, `rebind-shortcut`, stateful `shortcut-status`. Dashboard
+  adds `open-page` `s` and reads `ITTAI_OPEN_PAGE`. Contract and unpackaged
+  service-file setup are in `docs/ipc.md`; activation file is
+  `packaging/io.github.abhijeet-rai.Ittai.Host.service`.
+- CLI: `apps/ittai-cli` (`ittai`) links only glib/gio (checked with `ldd` and
+  `cargo tree`). Commands: `toggle`, `launcher`, `dashboard [page]`,
+  `launch <id> [files]`, `list`, `search <query>`, `ps`, `doctor`, `quit`,
+  `--version`, `--help`, `--json` where useful. `search` and `list` read the
+  index directly without starting the host; host commands rely on D-Bus
+  activation. Verified on a clean env: `--help`, `--version`, `search about
+  --json` and `list --json`.
+- Launcher: `apps/ittai-launcher` (shared library plus spawned binary) has a
+  compact undecorated window with immediate input focus, per-keystroke results
+  from the core provider within the 5 ms budget, arrow selection, Enter launch,
+  Escape dismiss, Ctrl+1..9 pick, Tab quick actions, row icon tile, name,
+  description and built-in/plugin badge, hint bar, frequent/recent empty-query
+  list, and latency logging. It never opens the dashboard. `launcher.mode`
+  selects `spawned` (default: separate process, exits on dismiss) or
+  `resident` (hidden window in the host). A `layer-shell` cargo feature is
+  optional and off by default; it compiles against local `gtk4-layer-shell
+  1.3.0` headers, and GNOME uses a normal window. No positioning hacks or
+  global key hooks.
+- Shortcuts: `crates/ittai-portals` wraps `ashpd` (GlobalShortcuts and
+  Background portals), XDG autostart fallback and per-desktop shortcut help.
+  The host proposes `CTRL+ALT+space`, publishes real portal status, listens for
+  activation and re-binds via the portal configure dialog. Without the portal,
+  Settings > General shows `CapabilityNotice` with exact steps;
+  `docs/shortcuts.md` has copy-paste steps for GNOME, KDE, Sway, Hyprland, i3,
+  XFCE, Cinnamon, MATE and COSMIC.
+- Autostart and closing: Settings > General asks the Background portal first
+  and shows the real result including refusal; it writes an XDG autostart file
+  only when the portal is unavailable or returns an error. Dashboard closing
+  follows `dashboard.close_behavior` (`quit` default or hide to background);
+  `open-page`/`ittai dashboard` presents a hidden dashboard again.
+- Notification helper: `ittai-platform` adds `notification`,
+  `send_notification` and `withdraw_notification` using `gio::Notification`,
+  with unit tests.
+- Measurements (2026-12-18, release, Xvfb X11, private bus, no compositor,
+  software rendering, one `xmessage` behind; full method in
+  `docs/performance.md`):
+
+  | Mode | Renderer | Host idle PSS (MiB) | Total visible PSS (MiB) | First toggle (ms) | Tenth toggle (ms) |
+  |---|---|---:|---:|---:|---:|
+  | spawned | cairo | 11.73 | 83.15 | 311.1 | 177.7 |
+  | spawned | ngl (renamed to gl) | 11.40 | 186.21 | 340.7 | 193.8 |
+  | spawned | vulkan (failed, fallback) | 11.60 | 195.29 | 2053.4 | 187.5 |
+  | resident | cairo | 77.45 | 77.38 | 277.9 | 22.2 |
+  | resident | ngl (renamed to gl) | 182.56 | 182.50 | 1893.1 | 32.4 |
+  | resident | vulkan (failed, fallback) | 189.82 | 189.76 | 1904.8 | 30.5 |
+
+  All first/tenth runs logged `focused=true active=true`. `spawned` is the
+  default by numbers: about 6.6 times lower idle host memory than resident
+  (11.73 vs 77.45 MiB), visible total about 7.5 percent higher (83.15 vs
+  77.38 MiB), steady-state toggle 177.7 ms vs 22.2 ms. Renderer stays at the
+  GTK default; `cairo` was the only clean renderer under Xvfb. `resident`
+  remains selectable for lower repeat-toggle latency.
+- `perf-budget.toml` now records `host_idle_pss_mib = "11.73"`,
+  `launcher_toggle_latency_ms = "177.7"` (tenth call),
+  `ittai-dashboard = "2629776"` and `ittai-tools-core = "747440"` bytes. Tool
+  cold start and total install size stay empty and print `not measured`.
+- Verification: `cargo xtask check` passes (fmt, clippy `-D warnings`, workspace
+  tests, `cargo deny check`, marker scan). `apps/ittai-host/tests/ipc.rs` passes
+  on a private bus (activation, action calls, tool spawn, separate PID,
+  running state, reap, reload-index, quit leaves tool alive). Xvfb interaction
+  verified launcher over another window, Escape dismiss, typing and Enter
+  launch, Tab quick action (`--mark`), fake tool PID in `ittai ps`, and no
+  dashboard running. The spawned launcher was exercised for 10 show/hide
+  cycles per benchmark run; the resident mode was exercised through the same
+  cycles. `cargo check -p ittai-launcher --features layer-shell` passes with
+  local headers.
+- Not verified here: GlobalShortcuts portal confirmation/refusal and
+  re-bind dialogs, Background portal autostart dialog, focus reached by a real
+  desktop keybinding on GNOME/KDE/Sway/Hyprland/i3/XFCE/Cinnamon/MATE/COSMIC,
+  layer-shell runtime placement, and live visual review of the new Settings
+  rows/dashboard hide behavior. These are untested, not stubbed.
 
 ## Prompt 2B plumbing
 
@@ -149,14 +239,19 @@ codegen-units 1, panic abort, strip. Method: `search_bench`, 6 queries x 200,
 
 ## Checks
 
-`cargo xtask check` passes: fmt check, clippy with `-D warnings`, workspace
-tests (76 passed), `cargo deny check` (advisories, bans, licenses, sources ok)
-and the forbidden-marker scan (no unallowlisted markers). `cargo xtask index`
-and `cargo xtask perf` also pass. `cargo xtask perf` prints `not measured` for
-all six unset budget fields.
+`cargo xtask check` passes after Prompt 3: fmt check, clippy with `-D warnings`,
+workspace tests (including the new IPC, storage, portal, platform and host
+unit/integration tests), `cargo deny check` (advisories, bans, licenses,
+sources ok) and the forbidden-marker scan (no unallowlisted markers).
+`cargo xtask perf` prints measured values for host idle PSS, launcher toggle
+latency and binary sizes, and `not measured` for tool cold start and total
+install size. The earlier Prompt 1/2 closure had 76 passing tests.
 
 ## Known limitations
 
+- Global keybinding focus on a real desktop, portal shortcut/autostart
+  confirmation dialogs, runtime layer-shell placement and a live visual review
+  of new Settings rows are untested; see the Prompt 3 section above.
 - `wl-clipboard` and `xclip`/`xsel` are not installed, so the Clipboard
   backend is `none`; documented with apt hints in `ittai doctor`.
 - Shell app-grid icon capture is not possible from this session (shell
@@ -166,7 +261,7 @@ all six unset budget fields.
   probe verified, interactive checks done under Xvfb X11.
 - Plugin loading/manifest and real standalone tools are later work; only the
   About sample tool exists.
-- `po/ittai.pot` exists; no translated `.po` files or compiled catalogs yet.
+- `po/ittai.pot` exists; no translated `.po` files or compiled catalogs yet. Re-run `./scripts/extract-strings.sh` if new Prompt 3 UI strings need to be added to the POT (not run in Prompt 3).
 
 ## Environment report (2026-12-18)
 

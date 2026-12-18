@@ -1,9 +1,13 @@
 # Next
 
-Ordered task list. Prompt 2B is complete; Prompt 3 is not started.
+Ordered task list. Prompt 3 is complete; Prompt 4 is not started.
 
-1. User reviews the simple lowercase-i app icon renders and the 36 screenshots
-   in `docs/screenshots/`.
+1. Review Prompt 3 on a real desktop: bind the global shortcut through the
+   GlobalShortcuts portal (or use a manual keybinding from `docs/shortcuts.md`),
+   check focus on the first key press, try autostart through the Background
+   portal including refusal, try the layer-shell feature on a wlr-layer-shell
+   compositor, and inspect Settings > General (launcher mode, closing behavior,
+   autostart result, shortcut status/capability notice) visually.
 2. Install `wl-clipboard` (and `xclip`/`xsel` for the X11 clipboard backend)
    with `sudo apt install -y wl-clipboard xclip xsel`, then rerun
    `ittai doctor`.
@@ -14,17 +18,16 @@ Ordered task list. Prompt 2B is complete; Prompt 3 is not started.
    comparison with several tools.
 5. Tool detail page with quick actions and Favorites marking; wire the
    Favorites placeholder and Recent Activity actions.
-6. Translation workflow: add `po/*.po` catalogs, compile with msgfmt and test
-   a real locale; keep `cargo test -p ittai-core --test translation_check`
-   green for new UI.
+6. Translation workflow: re-run `./scripts/extract-strings.sh` for Prompt 3
+   strings, add `po/*.po` catalogs, compile with msgfmt and test a real locale;
+   keep `cargo test -p ittai-core --test translation_check` green for new UI.
 7. Benchmark release `opt-level = 3` vs `"s"` (see `docs/BUILDING.md`).
-8. Packaging: Flatpak manifest, desktop file and icon install checks in CI.
-9. If a shell-level icon check is needed, run it from a session that allows
-   shell screenshots or the user can open the app grid once by hand.
-10. Measure the real values for `perf-budget.toml` (PSS from
-    `/proc/<pid>/smaps_rollup`, monotonic-clock latency over repeated runs,
-    binary and install sizes) and fill them only after measuring;
-    `cargo xtask perf` reports `not measured` until then.
-11. Add a launcher query path that calls `ResultProvider` implementations
-    through `query_within_budget`; slow providers must cache and update
-    asynchronously.
+8. Packaging: Flatpak manifest, install the host D-Bus service file and desktop
+   file/icon checks in CI. `docs/ipc.md` has the service file contract;
+   `docs/BUILDING.md` has the unpackaged setup.
+9. Measure the remaining `perf-budget.toml` fields: tool cold start and total
+   install size (PSS from `/proc/<pid>/smaps_rollup`, monotonic-clock latency
+   over repeated runs), and re-measure binary sizes after tool changes.
+10. Launcher follow-ups: test quick actions with file arguments through the
+    host UI and polish empty-query frequent/recent presentation on a real
+    session if needed.

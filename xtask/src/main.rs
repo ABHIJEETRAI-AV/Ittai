@@ -1221,8 +1221,19 @@ mod tests {
 
     #[test]
     fn perf_reports_not_measured_for_unset_values() {
-        let text = fs::read_to_string(workspace_root().join(PERF_BUDGET_FILE)).unwrap();
-        let lines = perf_lines(&text).unwrap();
+        let unset = r#"
+host_idle_pss_mib = ""
+launcher_toggle_latency_ms = ""
+tool_cold_start_ms = ""
+
+[binary_sizes_bytes]
+ittai-dashboard = ""
+ittai-tools-core = ""
+
+[install_size_bytes]
+total = ""
+"#;
+        let lines = perf_lines(unset).unwrap();
         assert!(
             lines
                 .iter()
@@ -1253,5 +1264,14 @@ mod tests {
         let measured = "[binary_sizes_bytes]\nittai-dashboard = 123\n";
         let lines = perf_lines(measured).unwrap();
         assert_eq!(lines, vec!["binary_sizes_bytes.ittai-dashboard: 123"]);
+
+        let workspace = fs::read_to_string(workspace_root().join(PERF_BUDGET_FILE)).unwrap();
+        let lines = perf_lines(&workspace).unwrap();
+        assert!(
+            lines
+                .iter()
+                .any(|line| line.starts_with("binary_sizes_bytes.ittai-dashboard: "))
+        );
+        assert!(!lines.iter().any(|line| line.is_empty()));
     }
 }
