@@ -1,28 +1,24 @@
-//! Core tool pack: shared tool specs and handlers.
+//! Core tool pack UI layer: dispatch and window modules. Tool logic lives in
+//! the GUI-free `ittai-core-logic` crate.
 
 use std::process::ExitCode;
 
 use ittai_plugin_sdk::{RunRequest, ToolSpec};
 
 // xtask: tools begin
-pub mod about;
 pub mod about_ui;
 // xtask: tools end
 
-/// Tool specs in this pack. Keep this list in sync with `cargo xtask index`.
+/// Tool specs in this pack, from the GUI-free logic crate.
 pub fn specs() -> Vec<ToolSpec> {
-    vec![
-        // xtask: specs begin
-        about::spec(),
-        // xtask: specs end
-    ]
+    ittai_core_logic::specs()
 }
 
-/// Dispatch a `run <id>` request to the matching tool module.
+/// Dispatch a `run <id>` request to the matching UI module.
 pub fn run_tool(request: &RunRequest) -> ExitCode {
     match request.id.as_str() {
         // xtask: dispatch begin
-        "about" => about::run_request(request),
+        "about" => about_ui::run_request(request),
         // xtask: dispatch end
         other => {
             eprintln!("ittai-tools-core: unknown tool `{other}`");
@@ -37,26 +33,14 @@ mod tests {
     use ittai_plugin_sdk::ToolIndex;
 
     #[test]
-    fn every_spec_is_valid_and_has_a_dispatch() {
+    fn every_spec_is_valid_and_comes_from_logic() {
         let specs = specs();
         assert!(!specs.is_empty());
         for spec in &specs {
             spec.validate().unwrap();
             assert_eq!(spec.launch.binary, "ittai-tools-core");
-            let request = RunRequest {
-                id: spec.id.clone(),
-                json: true,
-                extra: vec![],
-                files: vec![],
-            };
-            // Unknown tools exit with code 2; known tools must not report that
-            // they are unknown. Run about directly through the public API.
-            if spec.id == "about" {
-                let value = about::run_headless(&request.files).unwrap();
-                assert_eq!(value["tool"], "about");
-            }
-            let _ = run_tool;
         }
+        assert_eq!(specs, ittai_core_logic::specs());
     }
 
     #[test]

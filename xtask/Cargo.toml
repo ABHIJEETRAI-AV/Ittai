@@ -13,3 +13,4 @@ workspace = true
 [dependencies]
 ittai-core = { path = "../crates/ittai-core" }
 serde_json = "1.0.157"
+toml = "1.2.3"

@@ -498,6 +498,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "ittai-core-logic"
+version = "0.1.0"
+dependencies = [
+ "ittai-core",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ittai-dashboard"
 version = "0.1.0"
 dependencies = [
@@ -552,9 +561,9 @@ name = "ittai-tools-core"
 version = "0.1.0"
 dependencies = [
  "gtk4",
+ "ittai-core-logic",
  "ittai-plugin-sdk",
  "libadwaita",
- "serde",
  "serde_json",
 ]
 
@@ -1086,6 +1095,7 @@ version = "0.1.0"
 dependencies = [
  "ittai-core",
  "serde_json",
+ "toml",
 ]
 
 [[package]]

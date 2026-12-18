@@ -4,8 +4,8 @@ use std::process::ExitCode;
 
 use gtk4 as gtk;
 use ittai_plugin_sdk::{
-    ThemeManager, ToolWindow, brand_mark, card, icon_tile, load_theme_state, section_header, tr,
-    watch_theme,
+    RunRequest, ThemeManager, ToolWindow, brand_mark, card, icon_tile, load_theme_state,
+    section_header, tr, watch_theme,
 };
 use libadwaita as adw;
 
@@ -32,7 +32,7 @@ fn info_row(title: &str, value: &str) -> gtk::Box {
 
 /// Build the About window content.
 pub fn build_content() -> gtk::Box {
-    let info = crate::about::info();
+    let info = ittai_core_logic::about::info();
     let content = gtk::Box::new(gtk::Orientation::Vertical, 24);
     content.set_margin_top(32);
     content.set_margin_bottom(32);
@@ -87,6 +87,28 @@ pub fn build_content() -> gtk::Box {
     content.append(&note);
 
     content
+}
+
+/// Handle `run about`: JSON output with `--json`, the window otherwise.
+/// File validation and JSON text come from the GUI-free `ittai-core-logic`.
+pub fn run_request(request: &RunRequest) -> ExitCode {
+    if request.json {
+        match ittai_core_logic::about::run_json(&request.files) {
+            Ok(text) => {
+                println!("{text}");
+                ExitCode::SUCCESS
+            }
+            Err(error) => {
+                eprintln!("about: {error}");
+                ExitCode::from(2)
+            }
+        }
+    } else if let Err(error) = ittai_core_logic::about::validate_files(&request.files) {
+        eprintln!("about: {error}");
+        ExitCode::from(2)
+    } else {
+        run_app()
+    }
 }
 
 /// Run the About window as its own process.

@@ -1,12 +1,11 @@
-//! About ittai: version, license and credits.
+//! About ittai logic: version, license and credits. GUI-free.
 
 use std::ffi::OsString;
 use std::path::PathBuf;
-use std::process::{Command, ExitCode};
+use std::process::Command;
 
-use ittai_plugin_sdk::{
-    LaunchTarget, RunRequest, ToolCapabilities, ToolCategory, ToolOrigin, ToolSpec, command_for,
-};
+use ittai_core::launch::command_for;
+use ittai_core::tool::{LaunchTarget, ToolCapabilities, ToolCategory, ToolOrigin, ToolSpec};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -37,7 +36,7 @@ pub fn spec() -> ToolSpec {
     }
 }
 
-/// Command for the headless JSON output, built with the SDK launch helper.
+/// Command for the headless JSON output, built with the core launch helper.
 pub fn json_command() -> Command {
     command_for(&spec(), &[OsString::from("--json")], &[])
 }
@@ -78,40 +77,25 @@ pub fn info() -> AboutInfo {
     }
 }
 
-/// Headless JSON handler. About does not accept file arguments.
-pub fn run_headless(files: &[PathBuf]) -> Result<Value, String> {
-    if !files.is_empty() {
-        return Err("about does not open files".into());
+/// Reject file arguments. About does not open files.
+pub fn validate_files(files: &[PathBuf]) -> Result<(), String> {
+    if files.is_empty() {
+        Ok(())
+    } else {
+        Err("about does not open files".into())
     }
+}
+
+/// Headless JSON handler.
+pub fn run_headless(files: &[PathBuf]) -> Result<Value, String> {
+    validate_files(files)?;
     serde_json::to_value(info()).map_err(|error| error.to_string())
 }
 
-/// Handle `run about`: JSON output with `--json`, the window otherwise.
-pub fn run_request(request: &RunRequest) -> ExitCode {
-    if !request.files.is_empty() {
-        eprintln!("about: does not open files");
-        return ExitCode::from(2);
-    }
-    if request.json {
-        match run_headless(&request.files) {
-            Ok(value) => match serde_json::to_string(&value) {
-                Ok(text) => {
-                    println!("{text}");
-                    ExitCode::SUCCESS
-                }
-                Err(error) => {
-                    eprintln!("about: {error}");
-                    ExitCode::FAILURE
-                }
-            },
-            Err(error) => {
-                eprintln!("about: {error}");
-                ExitCode::from(2)
-            }
-        }
-    } else {
-        crate::about_ui::run_app()
-    }
+/// Headless JSON text for `--json`.
+pub fn run_json(files: &[PathBuf]) -> Result<String, String> {
+    let value = run_headless(files)?;
+    serde_json::to_string(&value).map_err(|error| error.to_string())
 }
 
 #[cfg(test)]
@@ -159,5 +143,9 @@ mod tests {
         assert_eq!(value["tool"], "about");
         assert_eq!(value["version"], env!("CARGO_PKG_VERSION"));
         assert!(run_headless(&[PathBuf::from("note.txt")]).is_err());
+        assert!(validate_files(&[PathBuf::from("note.txt")]).is_err());
+        let json = run_json(&[]).unwrap();
+        assert!(json.contains("\"tool\":\"about\""));
+        assert!(run_json(&[PathBuf::from("note.txt")]).is_err());
     }
 }

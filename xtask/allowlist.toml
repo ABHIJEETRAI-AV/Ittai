@@ -1,0 +1,8 @@
+# Allowlist for markers that `cargo xtask check` rejects in shipped code.
+# Every entry must name the relative file path, the exact marker text and a
+# non-empty reason. Keep the list empty unless there is no alternative.
+#
+# [[allow]]
+# path = "crates/example/src/lib.rs"
+# pattern = "TODO"
+# reason = "Explains why this marker must stay in shipped code."
