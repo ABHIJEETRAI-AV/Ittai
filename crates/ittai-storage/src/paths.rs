@@ -14,6 +14,8 @@ pub struct Paths {
     pub data_dir: PathBuf,
     /// Cache directory: `$XDG_CACHE_HOME/ittai`.
     pub cache_dir: PathBuf,
+    /// State directory: `$XDG_STATE_HOME/ittai`, used for logs.
+    pub state_dir: PathBuf,
 }
 
 impl Paths {
@@ -44,6 +46,7 @@ impl Paths {
             config_dir: base("XDG_CONFIG_HOME", ".config")?.join(app),
             data_dir: base("XDG_DATA_HOME", ".local/share")?.join(app),
             cache_dir: base("XDG_CACHE_HOME", ".cache")?.join(app),
+            state_dir: base("XDG_STATE_HOME", ".local/state")?.join(app),
         })
     }
 
@@ -55,6 +58,11 @@ impl Paths {
     /// Path of the SQLite database file.
     pub fn database_file(&self) -> PathBuf {
         self.data_dir.join("ittai.db")
+    }
+
+    /// Path of the rotating log file in the XDG state directory.
+    pub fn log_file(&self) -> PathBuf {
+        self.state_dir.join("ittai.log")
     }
 }
 
@@ -85,6 +93,14 @@ mod tests {
         );
         assert_eq!(paths.cache_dir, PathBuf::from("/home/ada/.cache/ittai"));
         assert_eq!(
+            paths.state_dir,
+            PathBuf::from("/home/ada/.local/state/ittai")
+        );
+        assert_eq!(
+            paths.log_file(),
+            PathBuf::from("/home/ada/.local/state/ittai/ittai.log")
+        );
+        assert_eq!(
             paths.settings_file(),
             PathBuf::from("/home/ada/.config/ittai/settings.toml")
         );
@@ -101,11 +117,13 @@ mod tests {
             ("XDG_CONFIG_HOME", "/tmp/cfg"),
             ("XDG_DATA_HOME", "/tmp/data"),
             ("XDG_CACHE_HOME", "/tmp/cache"),
+            ("XDG_STATE_HOME", "/tmp/state"),
         ]))
         .unwrap();
         assert_eq!(paths.config_dir, PathBuf::from("/tmp/cfg/ittai"));
         assert_eq!(paths.data_dir, PathBuf::from("/tmp/data/ittai"));
         assert_eq!(paths.cache_dir, PathBuf::from("/tmp/cache/ittai"));
+        assert_eq!(paths.state_dir, PathBuf::from("/tmp/state/ittai"));
     }
 
     #[test]
@@ -113,9 +131,14 @@ mod tests {
         let paths = Paths::from_lookup(lookup_from(&[
             ("HOME", "/home/ada"),
             ("XDG_CONFIG_HOME", "relative/config"),
+            ("XDG_STATE_HOME", "relative/state"),
         ]))
         .unwrap();
         assert_eq!(paths.config_dir, PathBuf::from("/home/ada/.config/ittai"));
+        assert_eq!(
+            paths.state_dir,
+            PathBuf::from("/home/ada/.local/state/ittai")
+        );
     }
 
     #[test]

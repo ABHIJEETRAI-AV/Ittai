@@ -1,11 +1,13 @@
 //! Local storage for ittai: XDG paths, TOML settings and a SQLite helper.
 
 pub mod database;
+pub mod logging;
 pub mod paths;
 pub mod settings;
 
 pub use database::{Database, MIGRATIONS, Migration};
 pub use ittai_core::search::ToolUsage;
+pub use logging::{DEFAULT_MAX_BYTES, LogLevel, Logger};
 pub use paths::Paths;
 pub use settings::{AccentColor, GlassMode, Settings, SettingsStore, ThemeMode};
 
