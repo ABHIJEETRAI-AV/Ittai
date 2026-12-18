@@ -23,6 +23,10 @@ Rules for everyone who works on ittai. Read this before you change code.
 - If a feature cannot work on this desktop, show a clear capability notice that says what to do.
 - Never fake a feature to tick a checklist.
 
+## Required system dependencies
+- If a required system dependency is missing, stop and ask. Print the exact apt command and wait for the user.
+- Never build around a missing dependency with stubs, mocks or untested code.
+
 ## File safety
 - Never delete or overwrite a file without a preview and explicit confirmation.
 - Move files to the trash instead of deleting them.
