@@ -2,21 +2,23 @@
 
 | Tool id | Pack | Status | Tests | Platform notes |
 |---|---|---|---|---|
-| - | - | - | - | No tools yet. Each pack gets a folder in `tools/`. |
+| about | core | Working sample | 3 unit tests in `tools/core/src/about.rs`; pack index and launch tests | System, icon `star`, pack tier, no file arguments. Launches from dashboard as its own process and exits 0 on window close. |
 
 ## External tools on this machine
 
-Last checked: 2026-12-18 on Ubuntu 26.04.1, GNOME on Wayland.
+Last checked: 2026-12-18 on Ubuntu 26.04.1, GNOME on Wayland (`ittai doctor`).
 
 | External tool | Found | Note |
 |---|---|---|
-| tesseract | no | apt candidate 5.5.0, not installed |
-| qpdf | no | apt candidate 12.3.2, not installed |
+| tesseract | yes | /usr/bin/tesseract, languages eng, osd |
+| qpdf | yes | /usr/bin/qpdf |
 | gs | yes | /usr/bin/gs |
 | pdftoppm | yes | /usr/bin/pdftoppm |
-| ffmpeg | no | apt candidate 8.0.1, not installed |
+| ffmpeg | yes | /usr/bin/ffmpeg |
 | bwrap | yes | /usr/bin/bwrap |
-| flatpak | no | apt candidate 1.16.6, not installed |
-| flatpak-builder | no | apt candidate 1.4.8, not installed |
-| mold | no | apt candidate 2.40.4, not installed |
-| sccache | no | apt candidate 0.13.0, not installed |
+| wl-clipboard | no | `sudo apt install -y wl-clipboard` |
+| xclip | no | clipboard X11 option needs xclip or xsel |
+| flatpak | yes | /usr/bin/flatpak |
+| flatpak-builder | yes | /usr/bin/flatpak-builder |
+| mold | yes | /usr/bin/mold |
+| sccache | yes | /usr/bin/sccache |

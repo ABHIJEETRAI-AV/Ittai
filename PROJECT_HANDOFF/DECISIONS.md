@@ -113,3 +113,60 @@ One entry per decision. Context, choice, alternatives, date.
 - Choice: `Paths` resolves `$XDG_CONFIG_HOME/ittai`, `$XDG_DATA_HOME/ittai`, `$XDG_CACHE_HOME/ittai` with `$HOME` fallbacks. `settings.toml` uses serde defaults and atomic temp-file replace. SQLite uses `PRAGMA user_version` migrations in transactions; migration 1 creates `favorites` and `activity`.
 - Alternatives: Store files in the home directory (not XDG), ad hoc JSON (no comments, weaker defaults).
 - Date: 2026-12-18
+
+## D-017: One ToolSpec schema and launch tiers
+
+- Context: 200+ tools and plugins need one description format and a packaging rule that keeps installs small.
+- Choice: `ittai_core::tool::ToolSpec` is the only schema, serialized with serde. Fields: id, name, short_description, long_description, category, keywords, icon glyph, launch target (binary + args), file_types, quick_actions (id, label, arguments), capabilities (portals + binaries), single_instance, origin (builtin/plugin). `validate()` checks ids, required fields and duplicate quick action ids. Launch tiers: a tool becomes standalone only if it needs a heavy dependency or its own service; small category tools share one multicall binary `ittai-tools-<pack>` launched as `ittai-tools-<pack> run <id>`; plugins are external executables covered later. Each launch is its own process and exits when its window closes.
+- Alternatives: One binary per tool (install bloat), one giant binary for all tools (long builds and coupling), plugins only.
+- Date: 2026-12-18
+
+## D-018: Generated tool index, no startup scans or database open
+
+- Context: The launcher must find every tool quickly and load a single compact file.
+- Choice: `cargo xtask index` discovers packages under `tools/`, builds their bins, runs `--print-spec` (JSON array per binary), validates specs and duplicate ids, and writes compact one-line `assets/index/tools.json` (version 1, sorted by id). `ittai_core::index::ToolIndex` embeds it with `include_str!`; `embedded()` parses and validates. Pack test `embedded_index_matches_pack_specs` compares the index with the real specs. The dashboard never scans tool directories and never opens SQLite at startup; the database opens lazily when All Tools is first shown or on launch.
+- Alternatives: Runtime directory scan (slow, fragile), startup DB read (forbidden by design), hand-maintained index (drifts; test catches).
+- Date: 2026-12-18
+
+## D-019: Fuzzy search with nucleo-matcher and SQLite frecency
+
+- Context: Search must handle names, keywords, categories and small typos with small dependencies and deterministic ranking.
+- Choice: nucleo-matcher 0.3.1 (MPL-2.0, allowed in deny.toml) because it is small, fast, Unicode-aware and synchronous. Quality tiers: name and id slug 4,000,000, keywords 3,000,000, category 2,000,000, short description 1,000,000, long description 900,000, each plus matcher score. Single-token typo fallback uses optimal string alignment distance: 1 edit for 3-5 chars, 2 edits for 6+ chars; name/id 3,500,000, keyword 2,500,000, category 1,500,000 minus 100,000 per edit. Frecency = use_count * 0.5^(age_seconds / 604800) * 1,000,000 (7-day half-life), stored in SQLite table `tool_usage` (migration 2) and updated lazily on successful launch. Benchmarks (`cargo run --release -p ittai-core --example search_bench`, 6 queries x 200, release, 2026-12-18): 500 tools 1,126.1 ms total, 0.938 ms/search (938.4 us, 39,200 hits); 5,000 tools 10,410.0 ms total, 8.675 ms/search (8,675.0 us, 359,200 hits).
+- Alternatives: Hand-written fuzzy scoring (worse Unicode and ranking), tantivy (heavy), SQLite FTS (no typo matching).
+- Date: 2026-12-18
+
+## D-020: Platform capability detection and ittai doctor
+
+- Context: Tools need to know session, portals, layer-shell, clipboard options and binaries, with readable help for missing pieces.
+- Choice: `ittai-platform` exposes `PlatformCapabilities` (serde), `detect()`, `cached()` with 30 s TTL, `render_doctor_report()` and per-item `install_hints()` for DistroFamily detected from `/etc/os-release`. Portal detection introspects `org.freedesktop.portal.Desktop` over session D-Bus via gio with an 800 ms timeout (all false when unavailable). Compositor comes from session env; layer-shell is true only for Wayland compositors with wlr-layer-shell (false on GNOME and X11). Clipboard options: X11 (`DISPLAY` + xclip/xsel), wlr data-control, ext data-control (wl-clipboard plus compositor protocol signatures), none. Binaries found on PATH; tesseract languages parsed from `--list-langs`. `ittai doctor [--json]` prints the report and install hints (apt/dnf/pacman/zypper, generic fallback). Checked on this machine 2026-12-18: wayland, ubuntu:GNOME, GNOME (Mutter), all 7 portals available, layer-shell unsupported, clipboard none (wl-clipboard missing), tesseract eng+osd, qpdf/gs/pdftoppm/ffmpeg/bwrap found; hints: layer-shell note and `sudo apt install -y wl-clipboard`.
+- Alternatives: Hardcoded distro paths (brittle), calling portal request methods (side effects), filesystem-only portal guessing (does not reflect real interfaces).
+- Date: 2026-12-18
+
+## D-021: xtask index and new-tool scaffolding
+
+- Context: Adding tools and regenerating the index must be mechanical and tested.
+- Choice: `xtask` crate via `cargo xtask` alias. `index` builds packages under `tools/` and merges specs. `new-tool <pack> <id>` creates or extends `tools/<pack>`: Cargo.toml/main.rs/lib.rs for a new pack, marker-based registration comments in lib.rs, logic module with spec/headless stub and tests, UI module using ittai-ui ToolWindow/ThemeManager/tr/ToolWindow widgets, placeholder glyph SVGs, a TOOL_STATUS.md row and a dispatch arm. Tested in xtask unit tests on temporary directories.
+- Alternatives: Declarative TOML descriptor per tool (duplicates Rust spec), external code generator.
+- Date: 2026-12-18
+
+## D-022: Plugin SDK stub and new dependencies
+
+- Context: Plugins and tools should share types without duplicating them.
+- Choice: `ittai-plugin-sdk` re-exports ToolSpec schema, contract parser, launch helpers, theme types, ThemeManager, widgets, ToolWindow and settings helpers (SettingsStore, load_theme_state, save_theme_state, theme_state_from_settings). Dependencies added: serde_json (index, JSON mode, doctor --json), nucleo-matcher (MPL-2.0), direct gio for portal introspection (already transitive via gtk4), serde derive in tools/core. No async runtime; unsafe remains forbidden.
+- Alternatives: Plugin-only schema (forbidden duplicate schema), full plugin loader now (out of scope).
+- Date: 2026-12-18
+
+## D-023: First tool pack, About tool, pack vs standalone size
+
+- Context: Prove the chain end to end and measure the launch tier sizes after the first tool exists.
+- Choice: `tools/core` pack binary `ittai-tools-core` with About ittai (`about`, System, star glyph, pack tier, no file types). `run about --json` returns version/license/authors/toolkit/privacy; file arguments are rejected with exit 2; `--print-spec` returns its spec array. All Tools launches it from the embedded index as a separate process (sibling binary resolution falls back to PATH), reaps the child on a waiter thread, records usage, refreshes frecency and shows a toast. Closing the About window exits with code 0 (verified directly and when launched from the dashboard).
+- Size measurement 2026-12-18, release profile (thin LTO, strip, panic abort), Rust 1.100.1: pack `ittai-tools-core` = 505,744 bytes (494 KiB); standalone About example (About window entry only, no run/print-spec CLI) = 447,376 bytes (437 KiB). With one tool the pack carries ~58 KiB for shared CLI/dispatch/print-spec; each further tool adds only its code to the pack while a standalone repeats its entry and process per tool. The GTK/libadwaita stack is dynamically linked and shared by both. Measurements were taken with `cargo build --release -p ittai-tools-core --bin ittai-tools-core --example standalone_about`.
+- Alternatives: Measuring debug binaries (dominated by symbols), shipping one tool now (not enough data); the standalone measurement is honest about excluding full contract CLI, so the pack overhead is an upper bound.
+- Date: 2026-12-18
+
+## D-024: Dashboard pages, live theme persistence and startup behavior
+
+- Context: Wire the 7-page dashboard to the real index and theme settings while keeping startup fast and private.
+- Choice: One AdwApplication window with sidebar ListBox (Home, All Tools, Plugin Store, Installed Plugins, Favorites, Recent Activity, Settings), empty states for unimplemented pages, brand mark + app icon, keyboard focus starting in the sidebar, and accessible labels. Home reads only the embedded index. All Tools loads usage lazily when shown (first DB open, verified no data dir exists at startup before visiting All Tools), searches with frecency, and launches tools with a toast. Recent Activity reads `tool_usage` lazily on visit. Settings applies theme/accent/glass/reduced-motion live through ThemeManager::with_persist writing settings.toml; verified Light -> Dark changes the window and writes `theme = "dark"`. Screenshots via offscreen `WidgetPaintable` + CairoRenderer (`cargo run -p ittai-dashboard --example screenshot`), saved under `docs/screenshots/` for light/dark Home and All Tools/Settings.
+- Alternatives: Opening SQLite at startup (forbidden), applying theme only after restart.
+- Date: 2026-12-18

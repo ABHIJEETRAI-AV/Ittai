@@ -4,6 +4,8 @@ use std::path::Path;
 
 use rusqlite::Connection;
 
+use ittai_core::search::ToolUsage;
+
 use crate::StorageError;
 
 /// One schema migration. Versions must be positive and unique.
@@ -18,10 +20,11 @@ pub struct Migration {
 }
 
 /// The migrations shipped with ittai, in order.
-pub const MIGRATIONS: &[Migration] = &[Migration {
-    version: 1,
-    name: "initial",
-    sql: "
+pub const MIGRATIONS: &[Migration] = &[
+    Migration {
+        version: 1,
+        name: "initial",
+        sql: "
         CREATE TABLE favorites (
             tool_id TEXT PRIMARY KEY NOT NULL,
             created_at INTEGER NOT NULL
@@ -35,7 +38,19 @@ pub const MIGRATIONS: &[Migration] = &[Migration {
         );
         CREATE INDEX idx_activity_created_at ON activity (created_at DESC);
     ",
-}];
+    },
+    Migration {
+        version: 2,
+        name: "tool_usage",
+        sql: "
+        CREATE TABLE tool_usage (
+            tool_id TEXT PRIMARY KEY NOT NULL,
+            use_count INTEGER NOT NULL DEFAULT 0,
+            last_used_at INTEGER NOT NULL DEFAULT 0
+        );
+    ",
+    },
+];
 
 /// A SQLite connection with migration support.
 pub struct Database {
@@ -82,6 +97,69 @@ impl Database {
         self.apply_migrations(MIGRATIONS)
     }
 
+    /// Record a tool launch and update its use count and timestamp.
+    pub fn record_tool_launch(&self, tool_id: &str, now_unix: u64) -> Result<(), StorageError> {
+        self.conn.execute(
+            "INSERT INTO tool_usage (tool_id, use_count, last_used_at)
+             VALUES (?1, 1, ?2)
+             ON CONFLICT(tool_id) DO UPDATE SET
+                 use_count = use_count + 1,
+                 last_used_at = excluded.last_used_at",
+            rusqlite::params![tool_id, i64::try_from(now_unix).unwrap_or(i64::MAX)],
+        )?;
+        Ok(())
+    }
+
+    /// Return the most recently used tools first, with their counters.
+    pub fn recent_tool_usage(&self, limit: u32) -> Result<Vec<(String, ToolUsage)>, StorageError> {
+        let mut statement = self.conn.prepare(
+            "SELECT tool_id, use_count, last_used_at FROM tool_usage
+             ORDER BY last_used_at DESC LIMIT ?1",
+        )?;
+        let rows = statement.query_map([limit], |row| {
+            let id: String = row.get(0)?;
+            let use_count: i64 = row.get(1)?;
+            let last_used_at: i64 = row.get(2)?;
+            Ok((
+                id,
+                ToolUsage {
+                    use_count: u64::try_from(use_count).unwrap_or(0),
+                    last_used_at: u64::try_from(last_used_at).unwrap_or(0),
+                },
+            ))
+        })?;
+        let mut recent = Vec::new();
+        for row in rows {
+            recent.push(row?);
+        }
+        Ok(recent)
+    }
+
+    /// Read usage counters for search frecency.
+    pub fn tool_usage(&self) -> Result<std::collections::HashMap<String, ToolUsage>, StorageError> {
+        let mut statement = self
+            .conn
+            .prepare("SELECT tool_id, use_count, last_used_at FROM tool_usage")?;
+        let rows = statement.query_map([], |row| {
+            let id: String = row.get(0)?;
+            let use_count: i64 = row.get(1)?;
+            let last_used_at: i64 = row.get(2)?;
+            Ok((
+                id,
+                ToolUsage {
+                    use_count: u64::try_from(use_count).unwrap_or(0),
+                    last_used_at: u64::try_from(last_used_at).unwrap_or(0),
+                },
+            ))
+        })?;
+        let mut usage = std::collections::HashMap::new();
+        for row in rows {
+            let (id, stats) = row?;
+            usage.insert(id, stats);
+        }
+        Ok(usage)
+    }
+
     /// Apply a custom ordered migration list. Each migration runs in its own
     /// transaction and updates `PRAGMA user_version`.
     pub fn apply_migrations(&mut self, migrations: &[Migration]) -> Result<u32, StorageError> {
@@ -122,22 +200,22 @@ mod tests {
     fn fresh_database_runs_builtin_migrations() {
         let mut db = Database::open_in_memory().unwrap();
         assert_eq!(db.schema_version().unwrap(), 0);
-        assert_eq!(db.migrate().unwrap(), 1);
-        assert_eq!(db.schema_version().unwrap(), 1);
+        assert_eq!(db.migrate().unwrap(), 2);
+        assert_eq!(db.schema_version().unwrap(), 2);
 
         let count: i64 = db
             .connection()
             .query_row(
-                "SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name IN ('favorites', 'activity')",
+                "SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name IN ('favorites', 'activity', 'tool_usage')",
                 [],
                 |row| row.get(0),
             )
             .unwrap();
-        assert_eq!(count, 2);
+        assert_eq!(count, 3);
 
         // Running migrations again is a no-op.
         assert_eq!(db.migrate().unwrap(), 0);
-        assert_eq!(db.schema_version().unwrap(), 1);
+        assert_eq!(db.schema_version().unwrap(), 2);
     }
 
     #[test]
@@ -205,9 +283,39 @@ mod tests {
         }
         {
             let db = Database::open(&path).unwrap();
-            assert_eq!(db.schema_version().unwrap(), 1);
+            assert_eq!(db.schema_version().unwrap(), 2);
         }
         fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn records_launches_lazily() {
+        let mut db = Database::open_in_memory().unwrap();
+        db.migrate().unwrap();
+        db.record_tool_launch("about", 1_000).unwrap();
+        db.record_tool_launch("about", 2_000).unwrap();
+        db.record_tool_launch("pdf-merge", 1_500).unwrap();
+
+        let usage = db.tool_usage().unwrap();
+        assert_eq!(
+            usage.get("about"),
+            Some(&ToolUsage {
+                use_count: 2,
+                last_used_at: 2_000,
+            })
+        );
+        assert_eq!(
+            usage.get("pdf-merge"),
+            Some(&ToolUsage {
+                use_count: 1,
+                last_used_at: 1_500,
+            })
+        );
+
+        let recent = db.recent_tool_usage(10).unwrap();
+        assert_eq!(recent[0].0, "about");
+        assert_eq!(recent[1].0, "pdf-merge");
+        assert_eq!(db.recent_tool_usage(1).unwrap().len(), 1);
     }
 
     #[test]

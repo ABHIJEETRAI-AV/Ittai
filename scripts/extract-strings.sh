@@ -8,7 +8,7 @@ POT="$ROOT/po/ittai.pot"
 mkdir -p "$ROOT/po"
 
 mapfile -t SOURCES < <(
-  find "$ROOT/apps" "$ROOT/crates" -name '*.rs' -not -path '*/target/*' | sort
+  cd "$ROOT" && find apps crates tools -name '*.rs' -not -path '*/target/*' | sort
 )
 
 if [ "${#SOURCES[@]}" -eq 0 ]; then
@@ -21,7 +21,7 @@ if ! xgettext --help 2>&1 | grep -qi 'rust'; then
   LANGUAGE="C++"
 fi
 
-xgettext \
+(cd "$ROOT" && xgettext \
   --from-code=UTF-8 \
   --language="$LANGUAGE" \
   --keyword=tr \
@@ -31,7 +31,7 @@ xgettext \
   --package-version=0.1.0 \
   --sort-output \
   --output="$POT" \
-  "${SOURCES[@]}"
+  "${SOURCES[@]}")
 
 for po in "$ROOT"/po/*.po; do
   [ -e "$po" ] || continue

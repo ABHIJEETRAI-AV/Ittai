@@ -11,3 +11,6 @@ repository.workspace = true
 workspace = true
 
 [dependencies]
+ittai-core = { path = "../ittai-core" }
+ittai-storage = { path = "../ittai-storage" }
+ittai-ui = { path = "../ittai-ui" }

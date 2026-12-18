@@ -1,0 +1,415 @@
+//! Shared widgets from the design system. All strings passed here come from
+//! `ittai_core::i18n::tr` in the caller (or are brand names).
+
+use gtk4 as gtk;
+
+use gtk::prelude::*;
+use gtk::{Align, Orientation};
+use ittai_core::tool::{ToolCategory, ToolSpec};
+
+/// Glass card container with 24 px padding. Append children to the returned box.
+pub fn card() -> gtk::Box {
+    let container = gtk::Box::new(Orientation::Vertical, 16);
+    container.add_css_class("ittai-card");
+    container
+}
+
+/// Glass card with 16 px padding.
+pub fn card_tight() -> gtk::Box {
+    let container = gtk::Box::new(Orientation::Vertical, 12);
+    container.add_css_class("ittai-card");
+    container.add_css_class("tight");
+    container
+}
+
+/// Glass card with 8 px padding, used for lists.
+pub fn card_list() -> gtk::Box {
+    let container = gtk::Box::new(Orientation::Vertical, 8);
+    container.add_css_class("ittai-card");
+    container.add_css_class("list");
+    container
+}
+
+/// Section header: title, optional subtitle and optional trailing widget.
+pub fn section_header(
+    title: &str,
+    subtitle: Option<&str>,
+    trailing: Option<&gtk::Widget>,
+) -> gtk::Box {
+    let row = gtk::Box::new(Orientation::Horizontal, 16);
+    let text = gtk::Box::new(Orientation::Vertical, 2);
+    text.set_hexpand(true);
+
+    let title_label = gtk::Label::new(Some(title));
+    title_label.add_css_class("ittai-section-title");
+    title_label.set_xalign(0.0);
+    text.append(&title_label);
+
+    if let Some(subtitle) = subtitle {
+        let subtitle_label = gtk::Label::new(Some(subtitle));
+        subtitle_label.add_css_class("ittai-section-subtitle");
+        subtitle_label.set_xalign(0.0);
+        subtitle_label.set_wrap(true);
+        text.append(&subtitle_label);
+    }
+
+    row.append(&text);
+    if let Some(trailing) = trailing {
+        trailing.set_valign(Align::Center);
+        row.append(trailing);
+    }
+    row
+}
+
+/// Gradient hairline separator.
+pub fn hairline() -> gtk::Box {
+    let line = gtk::Box::new(Orientation::Horizontal, 0);
+    line.add_css_class("ittai-hairline");
+    line.set_halign(Align::Start);
+    line.set_size_request(28, 2);
+    line
+}
+
+/// Brand word: lowercase `ittai` with a short gradient hairline below it.
+pub fn brand_mark() -> gtk::Box {
+    let mark = gtk::Box::new(Orientation::Vertical, 4);
+    let word = gtk::Label::new(Some("ittai"));
+    word.add_css_class("ittai-brand-word");
+    word.set_xalign(0.0);
+    mark.append(&word);
+    mark.append(&hairline());
+    mark
+}
+
+/// Category icon tile using a symbolic glyph from the ittai icon set.
+pub fn icon_tile(icon: &str, category: ToolCategory, large: bool) -> gtk::Box {
+    let size = if large { 64 } else { 44 };
+    let tile = gtk::Box::new(Orientation::Vertical, 0);
+    tile.add_css_class("ittai-icon-tile");
+    tile.add_css_class(category.css_class());
+    if large {
+        tile.add_css_class("large");
+    }
+    tile.set_size_request(size, size);
+    tile.set_halign(Align::Center);
+    tile.set_valign(Align::Center);
+
+    let glyph_name = if icon.is_empty() {
+        "star".to_string()
+    } else {
+        icon.to_string()
+    };
+    let image = gtk::Image::from_icon_name(&format!("ittai-{glyph_name}-symbolic"));
+    image.set_pixel_size(if large { 32 } else { 22 });
+    image.set_halign(Align::Center);
+    image.set_valign(Align::Center);
+    tile.append(&image);
+    tile
+}
+
+/// Badge tone.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BadgeTone {
+    /// Accent-tinted badge.
+    Accent,
+    /// Amber warning badge.
+    Amber,
+    /// Muted neutral badge.
+    Muted,
+}
+
+/// Pill badge.
+pub fn badge(text: &str, tone: BadgeTone) -> gtk::Label {
+    let label = gtk::Label::new(Some(text));
+    label.add_css_class("ittai-badge");
+    match tone {
+        BadgeTone::Accent => {}
+        BadgeTone::Amber => label.add_css_class("ittai-badge-amber"),
+        BadgeTone::Muted => label.add_css_class("ittai-badge-muted"),
+    }
+    label.set_valign(Align::Center);
+    label
+}
+
+/// Clickable tool row card.
+pub struct ToolCard {
+    widget: gtk::Button,
+}
+
+impl ToolCard {
+    /// Build a tool card. `category_label` is the translated category name.
+    pub fn new<F: Fn() + 'static>(spec: &ToolSpec, category_label: &str, on_activate: F) -> Self {
+        let button = gtk::Button::new();
+        button.add_css_class("ittai-tool-card");
+        button.set_halign(Align::Fill);
+
+        let row = gtk::Box::new(Orientation::Horizontal, 16);
+        row.append(&icon_tile(&spec.icon, spec.category, false));
+
+        let text = gtk::Box::new(Orientation::Vertical, 4);
+        text.set_hexpand(true);
+        text.set_valign(Align::Center);
+
+        let name = gtk::Label::new(Some(&spec.name));
+        name.add_css_class("ittai-tool-name");
+        name.set_xalign(0.0);
+        text.append(&name);
+
+        let description = gtk::Label::new(Some(&spec.short_description));
+        description.add_css_class("ittai-tool-description");
+        description.set_xalign(0.0);
+        description.set_wrap(true);
+        description.set_lines(2);
+        description.set_ellipsize(gtk::pango::EllipsizeMode::End);
+        text.append(&description);
+        row.append(&text);
+
+        row.append(&badge(category_label, BadgeTone::Muted));
+        button.set_child(Some(&row));
+
+        let accessible = format!("{}: {}", spec.name, spec.short_description);
+        button.update_property(&[gtk::accessible::Property::Label(&accessible)]);
+        button.connect_clicked(move |_| on_activate());
+
+        Self { widget: button }
+    }
+
+    /// The underlying button for packing into containers.
+    pub fn widget(&self) -> &gtk::Button {
+        &self.widget
+    }
+}
+
+/// Rounded search entry.
+#[derive(Clone)]
+pub struct SearchEntry {
+    widget: gtk::SearchEntry,
+}
+
+impl SearchEntry {
+    /// Build a search entry. `placeholder` and `accessible_label` must be
+    /// translated by the caller. `on_change` receives the current text.
+    pub fn new<F: Fn(String) + 'static>(
+        placeholder: &str,
+        accessible_label: &str,
+        on_change: F,
+    ) -> Self {
+        let entry = gtk::SearchEntry::new();
+        entry.add_css_class("ittai-search-entry");
+        entry.set_placeholder_text(Some(placeholder));
+        entry.set_hexpand(true);
+        entry.update_property(&[gtk::accessible::Property::Label(accessible_label)]);
+        entry.connect_search_changed(move |entry| {
+            on_change(entry.text().to_string());
+        });
+        Self { widget: entry }
+    }
+
+    /// Current text.
+    pub fn text(&self) -> String {
+        self.widget.text().to_string()
+    }
+
+    /// The underlying entry.
+    pub fn widget(&self) -> &gtk::SearchEntry {
+        &self.widget
+    }
+
+    /// Replace text and move the cursor to the end.
+    pub fn set_text(&self, text: &str) {
+        self.widget.set_text(text);
+    }
+}
+
+/// Centered glass empty state with icon, title, description and optional action.
+pub fn empty_state(
+    icon_name: &str,
+    title: &str,
+    description: &str,
+    action: Option<&gtk::Button>,
+) -> gtk::Box {
+    let container = gtk::Box::new(Orientation::Vertical, 16);
+    container.add_css_class("ittai-empty-state");
+    container.set_halign(Align::Center);
+    container.set_valign(Align::Center);
+    container.set_vexpand(true);
+    container.set_margin_start(24);
+    container.set_margin_end(24);
+
+    let icon_box = gtk::Box::new(Orientation::Vertical, 0);
+    icon_box.add_css_class("ittai-empty-icon");
+    icon_box.set_size_request(64, 64);
+    icon_box.set_halign(Align::Center);
+    let image = gtk::Image::from_icon_name(icon_name);
+    image.set_pixel_size(32);
+    image.set_halign(Align::Center);
+    image.set_valign(Align::Center);
+    icon_box.append(&image);
+    container.append(&icon_box);
+
+    let title_label = gtk::Label::new(Some(title));
+    title_label.add_css_class("ittai-empty-title");
+    title_label.set_justify(gtk::Justification::Center);
+    title_label.set_wrap(true);
+    container.append(&title_label);
+
+    let description_label = gtk::Label::new(Some(description));
+    description_label.add_css_class("ittai-empty-description");
+    description_label.set_justify(gtk::Justification::Center);
+    description_label.set_wrap(true);
+    description_label.set_max_width_chars(56);
+    container.append(&description_label);
+
+    if let Some(action) = action {
+        action.set_halign(Align::Center);
+        container.append(action);
+    }
+
+    container.update_property(&[gtk::accessible::Property::Label(&format!(
+        "{title}: {description}"
+    ))]);
+    container
+}
+
+/// Amber-tinted notice for missing dependencies or desktop limits.
+pub fn capability_notice<F: Fn() + 'static>(
+    title: &str,
+    detail: &str,
+    action: Option<(&str, F)>,
+) -> gtk::Box {
+    let container = gtk::Box::new(Orientation::Horizontal, 16);
+    container.add_css_class("ittai-capability-notice");
+
+    let image = gtk::Image::from_icon_name("dialog-warning-symbolic");
+    image.add_css_class("ittai-capability-icon");
+    image.set_pixel_size(24);
+    image.set_valign(Align::Start);
+    container.append(&image);
+
+    let text = gtk::Box::new(Orientation::Vertical, 4);
+    text.set_hexpand(true);
+    let title_label = gtk::Label::new(Some(title));
+    title_label.add_css_class("ittai-capability-title");
+    title_label.set_xalign(0.0);
+    title_label.set_wrap(true);
+    text.append(&title_label);
+
+    let detail_label = gtk::Label::new(Some(detail));
+    detail_label.add_css_class("ittai-capability-detail");
+    detail_label.set_xalign(0.0);
+    detail_label.set_wrap(true);
+    text.append(&detail_label);
+    container.append(&text);
+
+    if let Some((label, on_click)) = action {
+        let button = gtk::Button::with_label(label);
+        button.add_css_class("ittai-button");
+        button.set_valign(Align::Center);
+        button.connect_clicked(move |_| on_click());
+        container.append(&button);
+    }
+
+    container.update_property(&[gtk::accessible::Property::Label(&format!(
+        "{title}: {detail}"
+    ))]);
+    container
+}
+
+/// Gradient primary button.
+pub fn primary_button<F: Fn() + 'static>(label: &str, on_click: F) -> gtk::Button {
+    let button = gtk::Button::with_label(label);
+    button.add_css_class("ittai-primary");
+    button.connect_clicked(move |_| on_click());
+    button
+}
+
+/// Subtle secondary button.
+pub fn button<F: Fn() + 'static>(label: &str, on_click: F) -> gtk::Button {
+    let button = gtk::Button::with_label(label);
+    button.add_css_class("ittai-button");
+    button.connect_clicked(move |_| on_click());
+    button
+}
+
+/// Title, description and switch in one row.
+pub struct ToggleRow {
+    widget: gtk::Box,
+    switch: gtk::Switch,
+}
+
+impl ToggleRow {
+    /// Build a toggle row. The switch carries the accessible label of the title.
+    pub fn new<F: Fn(bool) + 'static>(
+        title: &str,
+        description: &str,
+        active: bool,
+        on_toggle: F,
+    ) -> Self {
+        let row = gtk::Box::new(Orientation::Horizontal, 16);
+        row.add_css_class("ittai-toggle-row");
+
+        let text = gtk::Box::new(Orientation::Vertical, 2);
+        text.set_hexpand(true);
+        let title_label = gtk::Label::new(Some(title));
+        title_label.add_css_class("ittai-toggle-title");
+        title_label.set_xalign(0.0);
+        text.append(&title_label);
+
+        let description_label = gtk::Label::new(Some(description));
+        description_label.add_css_class("ittai-toggle-description");
+        description_label.set_xalign(0.0);
+        description_label.set_wrap(true);
+        text.append(&description_label);
+        row.append(&text);
+
+        let switch = gtk::Switch::new();
+        switch.set_active(active);
+        switch.set_valign(Align::Center);
+        switch.update_property(&[gtk::accessible::Property::Label(title)]);
+        switch.connect_state_set(move |_, state| {
+            on_toggle(state);
+            gtk::glib::Propagation::Proceed
+        });
+        row.append(&switch);
+
+        Self {
+            widget: row,
+            switch,
+        }
+    }
+
+    /// The row container.
+    pub fn widget(&self) -> &gtk::Box {
+        &self.widget
+    }
+
+    /// Set the switch state without firing the user callback.
+    pub fn set_active(&self, active: bool) {
+        self.switch.set_active(active);
+    }
+}
+
+/// Floating toast messages.
+pub struct Toast;
+
+impl Toast {
+    /// Show `message` at the bottom of `overlay` for a few seconds.
+    pub fn show(overlay: &gtk::Overlay, message: &str) {
+        let label = gtk::Label::new(Some(message));
+        label.add_css_class("ittai-toast");
+        label.add_css_class("ittai-toast-message");
+        label.set_halign(Align::Center);
+        label.set_valign(Align::End);
+        label.set_margin_bottom(24);
+        label.set_margin_start(24);
+        label.set_margin_end(24);
+        label.update_property(&[gtk::accessible::Property::Label(message)]);
+        overlay.add_overlay(&label);
+
+        let overlay = overlay.clone();
+        let label = label.clone();
+        gtk::glib::timeout_add_seconds_local_once(3, move || {
+            overlay.remove_overlay(&label);
+        });
+    }
+}

@@ -6,50 +6,9 @@ use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
+pub use ittai_core::theme::{AccentColor, GlassMode, ThemeMode};
+
 use crate::StorageError;
-
-/// Theme preference. `System` follows the desktop color scheme.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
-#[serde(rename_all = "kebab-case")]
-pub enum ThemeMode {
-    /// Follow the desktop light or dark preference.
-    #[default]
-    System,
-    /// Always use the light palette.
-    Light,
-    /// Always use the dark palette.
-    Dark,
-}
-
-/// Accent color used for controls and active states.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
-#[serde(rename_all = "kebab-case")]
-pub enum AccentColor {
-    /// Brand indigo.
-    #[default]
-    Indigo,
-    /// Violet.
-    Violet,
-    /// Electric blue.
-    ElectricBlue,
-    /// Cyan.
-    Cyan,
-    /// Warm amber.
-    Amber,
-}
-
-/// How much translucency the glass surfaces use.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
-#[serde(rename_all = "kebab-case")]
-pub enum GlassMode {
-    /// Blur when GTK supports it, translucent otherwise, solid for high contrast.
-    #[default]
-    Auto,
-    /// Translucent surfaces without backdrop blur.
-    Translucent,
-    /// Opaque surfaces.
-    Solid,
-}
 
 /// User settings stored in `settings.toml`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

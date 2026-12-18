@@ -1,0 +1,334 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the ittai package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: ittai 0.1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-19 00:21+0530\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=CHARSET\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+
+#: apps/ittai-dashboard/src/lib.rs:303
+msgid ""
+"A lightweight, offline-first toolbox. Pick a tool, open it in its own "
+"process, and close it when you are done."
+msgstr ""
+
+#: tools/core/src/about_ui.rs:57
+msgid ""
+"A private, offline-first toolbox for everyday document, image, media and "
+"system tasks."
+msgstr ""
+
+#: tools/core/src/about_ui.rs:46 tools/core/src/about_ui.rs:102
+msgid "About ittai"
+msgstr ""
+
+#: tools/core/src/about_ui.rs:79
+msgid ""
+"About ittai runs from the ittai-tools-core pack as its own process. Closing "
+"this window ends the process."
+msgstr ""
+
+#: apps/ittai-dashboard/src/lib.rs:723
+msgid "About this window"
+msgstr ""
+
+#: apps/ittai-dashboard/src/lib.rs:678
+msgid "Accent color"
+msgstr ""
+
+#: apps/ittai-dashboard/src/lib.rs:383 crates/ittai-core/src/i18n.rs:35
+msgid "All Tools"
+msgstr ""
+
+#: apps/ittai-dashboard/src/lib.rs:637
+msgid "Appearance"
+msgstr ""
+
+#: tools/core/src/about_ui.rs:72
+msgid "Authors"
+msgstr ""
+
+#: apps/ittai-dashboard/src/lib.rs:699
+msgid ""
+"Auto blurs inside the window when supported, Translucent skips blur, Solid "
+"uses opaque surfaces."
+msgstr ""
+
+#: apps/ittai-dashboard/src/lib.rs:328
+msgid "Browse all tools"
+msgstr ""
+
+#: tools/core/src/about_ui.rs:66
+msgid "Build information"
+msgstr ""
+
+#: apps/ittai-dashboard/src/lib.rs:439
+msgid "Clear search"
+msgstr ""
+
+#: apps/ittai-dashboard/src/lib.rs:229
+msgid "Could not launch tool"
+msgstr ""
+
+#: apps/ittai-dashboard/src/lib.rs:641
+msgid "Dark"
+msgstr ""
+
+#: apps/ittai-dashboard/src/lib.rs:353
+msgid "Each tool opens in its own process and exits when its window closes."
+msgstr ""
+
+#: apps/ittai-dashboard/src/lib.rs:290
+msgid "Everything runs on your machine. No account, no network, no telemetry."
+msgstr ""
+
+#: apps/ittai-dashboard/src/lib.rs:856
+msgid "External plugin executables appear here after installation."
+msgstr ""
+
+#: apps/ittai-dashboard/src/lib.rs:865
+msgid "Favorites"
+msgstr ""
+
+#: apps/ittai-dashboard/src/lib.rs:649
+msgid "Follow the desktop light or dark preference, or force one theme."
+msgstr ""
+
+#: apps/ittai-dashboard/src/lib.rs:698
+msgid "Glass surfaces"
+msgstr ""
+
+#: apps/ittai-dashboard/src/lib.rs:289
+msgid "Home"
+msgstr ""
+
+#: apps/ittai-dashboard/src/lib.rs:855
+msgid "Installed Plugins"
+msgstr ""
+
+#: apps/ittai-dashboard/src/lib.rs:568
+msgid "Last used"
+msgstr ""
+
+#: apps/ittai-dashboard/src/lib.rs:224
+msgid "Launched"
+msgstr ""
+
+#: apps/ittai-dashboard/src/lib.rs:570
+msgid "Launches"
+msgstr ""
+
+#: tools/core/src/about_ui.rs:71
+msgid "License"
+msgstr ""
+
+#: apps/ittai-dashboard/src/lib.rs:641
+msgid "Light"
+msgstr ""
+
+#: apps/ittai-dashboard/src/lib.rs:870
+msgid ""
+"Marking favorites arrives with the tool detail page. The database table is "
+"ready."
+msgstr ""
+
+#: apps/ittai-dashboard/src/lib.rs:868
+msgid "No favorites yet"
+msgstr ""
+
+#: apps/ittai-dashboard/src/lib.rs:858
+msgid "No plugins installed"
+msgstr ""
+
+#: apps/ittai-dashboard/src/lib.rs:540
+msgid "No recent activity"
+msgstr ""
+
+#: apps/ittai-dashboard/src/lib.rs:325
+msgid "No root"
+msgstr ""
+
+#: crates/ittai-core/src/i18n.rs:36
+msgid "No tools"
+msgid_plural "No tools"
+msgstr[0] ""
+msgstr[1] ""
+
+#: apps/ittai-dashboard/src/lib.rs:447
+msgid "No tools are installed yet."
+msgstr ""
+
+#: apps/ittai-dashboard/src/lib.rs:458
+msgid "No tools match your search"
+msgstr ""
+
+#: apps/ittai-dashboard/src/lib.rs:451
+msgid "Nothing matched"
+msgstr ""
+
+#: apps/ittai-dashboard/src/lib.rs:324
+msgid "Offline first"
+msgstr ""
+
+#: apps/ittai-dashboard/src/lib.rs:734
+msgid ""
+"Offline first, private by default. Run `ittai doctor` in a terminal to "
+"inspect desktop capabilities and missing dependencies."
+msgstr ""
+
+#: crates/ittai-core/src/i18n.rs:37
+msgid "One tool"
+msgid_plural "Many tools"
+msgstr[0] ""
+msgstr[1] ""
+
+#: apps/ittai-dashboard/src/lib.rs:541
+msgid ""
+"Open All Tools and launch a tool. It will appear here with its last used "
+"time."
+msgstr ""
+
+#: apps/ittai-dashboard/src/lib.rs:348
+msgid ""
+"Open All Tools and start typing a name, keyword, category, or a word with a "
+"small typo."
+msgstr ""
+
+#: apps/ittai-dashboard/src/lib.rs:845
+msgid "Plugin Store"
+msgstr ""
+
+#: apps/ittai-dashboard/src/lib.rs:848
+msgid "Plugin store coming later"
+msgstr ""
+
+#: apps/ittai-dashboard/src/lib.rs:846
+msgid ""
+"Plugins will extend ittai with the same tool schema, installed as external "
+"executables."
+msgstr ""
+
+#: tools/core/src/about_ui.rs:74
+msgid "Privacy"
+msgstr ""
+
+#: apps/ittai-dashboard/src/lib.rs:341
+msgid "Quick start"
+msgstr ""
+
+#: apps/ittai-dashboard/src/lib.rs:506
+msgid "Recent Activity"
+msgstr ""
+
+#: apps/ittai-dashboard/src/lib.rs:712
+msgid "Reduce motion"
+msgstr ""
+
+#: apps/ittai-dashboard/src/lib.rs:385
+msgid ""
+"Search by name, keyword, category, or a close spelling. Tools you launch "
+"more often rank first."
+msgstr ""
+
+#: apps/ittai-dashboard/src/lib.rs:392
+msgid "Search tools"
+msgstr ""
+
+#: apps/ittai-dashboard/src/lib.rs:633
+msgid "Settings"
+msgstr ""
+
+#: apps/ittai-dashboard/src/lib.rs:641
+msgid "System"
+msgstr ""
+
+#: apps/ittai-dashboard/src/lib.rs:648
+msgid "Theme"
+msgstr ""
+
+#: apps/ittai-dashboard/src/lib.rs:634
+msgid ""
+"Theme, accent, glass and motion apply live and are saved in settings.toml."
+msgstr ""
+
+#: apps/ittai-dashboard/src/lib.rs:357
+msgid ""
+"Theme, accent, glass and motion live in Settings and are saved in "
+"settings.toml."
+msgstr ""
+
+#: apps/ittai-dashboard/src/lib.rs:849
+msgid ""
+"There is no plugin store yet. Built-in tools are already in the index and "
+"need no installation."
+msgstr ""
+
+#: tools/core/src/about_ui.rs:77
+msgid "This window"
+msgstr ""
+
+#: tools/core/src/about_ui.rs:73
+msgid "Toolkit"
+msgstr ""
+
+#: apps/ittai-dashboard/src/lib.rs:507
+msgid "Tools you launch from the dashboard, newest first."
+msgstr ""
+
+#: apps/ittai-dashboard/src/lib.rs:866
+msgid "Tools you mark as favorites will stay within easy reach."
+msgstr ""
+
+#: apps/ittai-dashboard/src/lib.rs:453
+msgid "Try a shorter word or a category."
+msgstr ""
+
+#: apps/ittai-dashboard/src/lib.rs:713
+msgid "Turn off non-essential animations and transitions."
+msgstr ""
+
+#: apps/ittai-dashboard/src/lib.rs:679
+msgid "Used for active rows, focus rings, badges and primary buttons."
+msgstr ""
+
+#: tools/core/src/about_ui.rs:70
+msgid "Version"
+msgstr ""
+
+#: apps/ittai-dashboard/src/lib.rs:297
+msgid "Welcome to ittai"
+msgstr ""
+
+#: apps/ittai-dashboard/src/lib.rs:768
+msgid "Workspace"
+msgstr ""
+
+#: apps/ittai-dashboard/src/lib.rs:859
+msgid ""
+"ittai ships with built-in packs only. The plugin SDK is a stub that re-"
+"exports the shared tool, theme and launch types."
+msgstr ""
+
+#: apps/ittai-dashboard/src/lib.rs:150
+msgid "no data directory available"
+msgstr ""
+
+#: apps/ittai-dashboard/src/lib.rs:317 apps/ittai-dashboard/src/lib.rs:433
+msgid "tool"
+msgstr ""
+
+#: apps/ittai-dashboard/src/lib.rs:319 apps/ittai-dashboard/src/lib.rs:433
+msgid "tools"
+msgstr ""

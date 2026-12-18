@@ -77,6 +77,29 @@ Extract translation strings with gettext:
 ./scripts/extract-strings.sh
 ```
 
+## Tools, index and doctor
+
+The data model, command contract, search behavior and launch tiers are
+described in `docs/tool-contract.md`.
+
+```
+cargo xtask new-tool <pack> <id>   # scaffold a tool in tools/<pack>
+cargo xtask index                  # build tool packs and write assets/index/tools.json
+cargo run -p ittai-cli -- doctor   # capability report with install hints
+cargo test --workspace             # includes index-vs-specs and search tests
+cargo run --release -p ittai-core --example search_bench
+```
+
+Run `cargo xtask index` after changing a ToolSpec or scaffolding a tool so the
+embedded index (`assets/index/tools.json`) stays in sync. The workspace check
+`cargo test --workspace` fails if the index does not match the pack specs.
+
+Offscreen screenshots of the dashboard (light or dark, any page):
+
+```
+cargo run -p ittai-dashboard --example screenshot -- --theme dark --page all-tools --out /tmp/all-tools.png
+```
+
 ## Licenses
 
 New dependencies must pass a license check against `deny.toml`:

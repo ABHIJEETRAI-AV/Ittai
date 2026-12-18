@@ -1,3 +1,7 @@
-//! ittai-dashboard: tool launcher and overview window (stub).
+//! ittai-dashboard entry point.
 
-fn main() {}
+use std::process::ExitCode;
+
+fn main() -> ExitCode {
+    ittai_dashboard::run()
+}

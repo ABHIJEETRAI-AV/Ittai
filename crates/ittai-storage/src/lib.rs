@@ -5,6 +5,7 @@ pub mod paths;
 pub mod settings;
 
 pub use database::{Database, MIGRATIONS, Migration};
+pub use ittai_core::search::ToolUsage;
 pub use paths::Paths;
 pub use settings::{AccentColor, GlassMode, Settings, SettingsStore, ThemeMode};
 

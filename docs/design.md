@@ -203,3 +203,23 @@ penguins, gears, terminals or lightbulbs.
   `reduce_motion` in `settings.toml` also turns it on. The theme manager sets
   `prefers-reduced-motion: reduce` on the component CSS provider and all CSS
   transitions are disabled in that mode.
+
+## Dashboard structure
+
+- One window with a sidebar brand mark, seven navigation rows (Home, All Tools,
+  Plugin Store, Installed Plugins, Favorites, Recent Activity, Settings) and a
+  stacked content area. Unimplemented pages show an honest empty state instead
+  of fake data.
+- Home reads only the embedded tool index and a few recent entries from the
+  lazy database. All Tools searches the index with `nucleo-matcher`, shows the
+  tool glyph, category tone, description and launch state, and reveals the
+  quick actions in a tool detail view later.
+- Settings applies theme, accent, glass mode and reduced motion live through
+  `ThemeManager` and persists them to `settings.toml`; the window updates
+  without a restart.
+- Each tool launch starts its own process, shows a toast and records usage in
+  SQLite lazily. The tool window exits cleanly when closed.
+- Review screenshots (offscreen render of the real window):
+  `docs/screenshots/light-home.png`, `docs/screenshots/dark-home.png`,
+  `docs/screenshots/light-all-tools.png`, `docs/screenshots/dark-settings.png`.
+  Re-render with `cargo run -p ittai-dashboard --example screenshot`.
