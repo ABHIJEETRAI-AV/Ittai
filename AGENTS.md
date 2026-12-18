@@ -27,6 +27,15 @@ Rules for everyone who works on ittai. Read this before you change code.
 - If a required system dependency is missing, stop and ask. Print the exact apt command and wait for the user.
 - Never build around a missing dependency with stubs, mocks or untested code.
 
+## Tool architecture
+- Tool logic lives in GUI-free library code with no gtk or adw dependency. The GUI layer only calls it. This gives headless `--json` mode, tests without a display, and lets the launcher reuse small logic (calculator, unit parsing) without linking tool UI code.
+- Slow work never runs on the GTK main thread. Use `gio::spawn_blocking` or `std::thread` with a channel back to the glib main context. Every long operation shows real progress and can be cancelled.
+- Untrusted input (PDFs, images, archives, filenames, clipboard data, plugin manifests) gets size limits, depth limits and proper errors. No `unwrap` or panic on bad input.
+- Memory is measured as PSS from `/proc/<pid>/smaps_rollup`, never RSS alone. Latency is measured with a monotonic clock over repeated real runs, with the machine state noted.
+- Large lists use `GtkListView` with a factory, never hundreds of widgets in a box.
+- Anything that writes, moves or deletes user files goes through the `ittai-fileops` crate (created in Prompt 5), never raw `std::fs` calls in tool code.
+- Logs never contain clipboard contents, file contents or note text. Paths only at debug level.
+
 ## File safety
 - Never delete or overwrite a file without a preview and explicit confirmation.
 - Move files to the trash instead of deleting them.
