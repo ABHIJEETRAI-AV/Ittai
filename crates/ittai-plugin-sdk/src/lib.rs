@@ -3,6 +3,7 @@
 
 pub use ittai_core::contract::{RunRequest, ToolInvocation, parse_invocation, usage};
 pub use ittai_core::i18n::{tr, tr_plural};
+pub use ittai_core::index::ToolIndex;
 pub use ittai_core::launch::{command_for, command_for_action};
 pub use ittai_core::theme::{AccentColor, GlassMode, ThemeMode, ThemeState};
 pub use ittai_core::tool::{
@@ -11,9 +12,9 @@ pub use ittai_core::tool::{
 };
 pub use ittai_storage::settings::{Settings, SettingsStore};
 pub use ittai_ui::{
-    BadgeTone, SearchEntry, ThemeManager, Toast, ToggleRow, ToolCard, ToolWindow, badge,
-    brand_mark, button, capability_notice, card, card_list, card_tight, empty_state, glass_classes,
-    hairline, icon_tile, primary_button, section_header,
+    BadgeTone, SearchEntry, ThemeManager, ThemeWatch, Toast, ToggleRow, ToolCard, ToolWindow,
+    badge, brand_mark, button, capability_notice, card, card_list, card_tight, empty_state,
+    glass_classes, hairline, icon_tile, primary_button, section_header,
 };
 
 use std::path::PathBuf;
@@ -51,6 +52,27 @@ pub fn save_theme_state(state: ThemeState) -> Result<(), ittai_storage::StorageE
     store.save(&settings)
 }
 
+/// Follow live theme changes made by the dashboard. Loads the saved theme state
+/// whenever `settings.toml` changes and calls `on_change` with the new value.
+/// Keep the returned watch alive while the tool window is open.
+pub fn watch_theme<F: Fn(ThemeState) + 'static>(on_change: F) -> Option<ThemeWatch> {
+    use std::cell::Cell;
+    use std::rc::Rc;
+
+    let paths = Paths::from_env().ok()?;
+    let path = paths.settings_file();
+    let last = Rc::new(Cell::new(theme_state_from_settings(
+        &SettingsStore::new(&path).load().unwrap_or_default(),
+    )));
+    ittai_ui::watch_theme_file(&path, move || {
+        let next = load_theme_state();
+        if next != last.get() {
+            last.set(next);
+            on_change(next);
+        }
+    })
+}
+
 fn fallback_settings_path() -> PathBuf {
     std::env::temp_dir().join("ittai-settings.toml")
 }
@@ -72,6 +94,55 @@ mod tests {
         assert_eq!(state.accent, AccentColor::Cyan);
         assert_eq!(state.glass, GlassMode::Solid);
         assert!(state.reduce_motion);
+    }
+
+    #[test]
+    fn re_exports_launch_and_theme_helpers() {
+        use std::ffi::OsString;
+        use std::path::PathBuf;
+
+        let spec = ToolSpec {
+            id: "demo".into(),
+            name: "Demo".into(),
+            short_description: "Demo tool".into(),
+            long_description: String::new(),
+            category: ToolCategory::System,
+            keywords: vec![],
+            icon: "star".into(),
+            launch: LaunchTarget {
+                binary: "ittai-demo".into(),
+                args: vec!["run".into(), "demo".into()],
+            },
+            file_types: vec![],
+            quick_actions: vec![],
+            capabilities: ToolCapabilities::default(),
+            single_instance: false,
+            origin: ToolOrigin::Builtin,
+        };
+        let command = command_for(
+            &spec,
+            &[OsString::from("--json")],
+            &[PathBuf::from("file.txt")],
+        );
+        let args: Vec<_> = command.get_args().collect();
+        assert_eq!(args[0], "run");
+        assert_eq!(args[1], "demo");
+        assert_eq!(args[2], "--json");
+        assert_eq!(args[3], "file.txt");
+
+        let state = ThemeState {
+            theme: ThemeMode::Light,
+            accent: AccentColor::Amber,
+            glass: GlassMode::Translucent,
+            reduce_motion: true,
+        };
+        let settings = Settings {
+            theme: state.theme,
+            accent: state.accent,
+            glass: state.glass,
+            reduce_motion: state.reduce_motion,
+        };
+        assert_eq!(theme_state_from_settings(&settings), state);
     }
 
     #[test]

@@ -552,8 +552,7 @@ name = "ittai-tools-core"
 version = "0.1.0"
 dependencies = [
  "gtk4",
- "ittai-core",
- "ittai-ui",
+ "ittai-plugin-sdk",
  "libadwaita",
  "serde",
  "serde_json",

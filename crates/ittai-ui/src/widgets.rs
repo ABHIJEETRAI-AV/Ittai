@@ -5,12 +5,14 @@ use gtk4 as gtk;
 
 use gtk::prelude::*;
 use gtk::{Align, Orientation};
+use ittai_core::i18n::tr;
 use ittai_core::tool::{ToolCategory, ToolSpec};
 
 /// Glass card container with 24 px padding. Append children to the returned box.
 pub fn card() -> gtk::Box {
     let container = gtk::Box::new(Orientation::Vertical, 16);
     container.add_css_class("ittai-card");
+    container.update_property(&[gtk::accessible::Property::Label(&tr("Card panel"))]);
     container
 }
 
@@ -19,6 +21,7 @@ pub fn card_tight() -> gtk::Box {
     let container = gtk::Box::new(Orientation::Vertical, 12);
     container.add_css_class("ittai-card");
     container.add_css_class("tight");
+    container.update_property(&[gtk::accessible::Property::Label(&tr("Card panel"))]);
     container
 }
 
@@ -27,6 +30,7 @@ pub fn card_list() -> gtk::Box {
     let container = gtk::Box::new(Orientation::Vertical, 8);
     container.add_css_class("ittai-card");
     container.add_css_class("list");
+    container.update_property(&[gtk::accessible::Property::Label(&tr("Card panel"))]);
     container
 }
 
@@ -37,6 +41,12 @@ pub fn section_header(
     trailing: Option<&gtk::Widget>,
 ) -> gtk::Box {
     let row = gtk::Box::new(Orientation::Horizontal, 16);
+    row.add_css_class("ittai-section-header");
+    let accessible = match subtitle {
+        Some(subtitle) => format!("{title}: {subtitle}"),
+        None => title.to_string(),
+    };
+    row.update_property(&[gtk::accessible::Property::Label(&accessible)]);
     let text = gtk::Box::new(Orientation::Vertical, 2);
     text.set_hexpand(true);
 
@@ -305,6 +315,7 @@ pub fn capability_notice<F: Fn() + 'static>(
         let button = gtk::Button::with_label(label);
         button.add_css_class("ittai-button");
         button.set_valign(Align::Center);
+        button.update_property(&[gtk::accessible::Property::Label(label)]);
         button.connect_clicked(move |_| on_click());
         container.append(&button);
     }
@@ -319,6 +330,7 @@ pub fn capability_notice<F: Fn() + 'static>(
 pub fn primary_button<F: Fn() + 'static>(label: &str, on_click: F) -> gtk::Button {
     let button = gtk::Button::with_label(label);
     button.add_css_class("ittai-primary");
+    button.update_property(&[gtk::accessible::Property::Label(label)]);
     button.connect_clicked(move |_| on_click());
     button
 }
@@ -327,6 +339,7 @@ pub fn primary_button<F: Fn() + 'static>(label: &str, on_click: F) -> gtk::Butto
 pub fn button<F: Fn() + 'static>(label: &str, on_click: F) -> gtk::Button {
     let button = gtk::Button::with_label(label);
     button.add_css_class("ittai-button");
+    button.update_property(&[gtk::accessible::Property::Label(label)]);
     button.connect_clicked(move |_| on_click());
     button
 }
@@ -347,6 +360,9 @@ impl ToggleRow {
     ) -> Self {
         let row = gtk::Box::new(Orientation::Horizontal, 16);
         row.add_css_class("ittai-toggle-row");
+        row.update_property(&[gtk::accessible::Property::Label(&format!(
+            "{title}: {description}"
+        ))]);
 
         let text = gtk::Box::new(Orientation::Vertical, 2);
         text.set_hexpand(true);

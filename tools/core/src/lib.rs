@@ -2,8 +2,7 @@
 
 use std::process::ExitCode;
 
-use ittai_core::contract::RunRequest;
-use ittai_core::tool::ToolSpec;
+use ittai_plugin_sdk::{RunRequest, ToolSpec};
 
 // xtask: tools begin
 pub mod about;
@@ -35,7 +34,7 @@ pub fn run_tool(request: &RunRequest) -> ExitCode {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use ittai_core::index::ToolIndex;
+    use ittai_plugin_sdk::ToolIndex;
 
     #[test]
     fn every_spec_is_valid_and_has_a_dispatch() {

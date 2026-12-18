@@ -20,15 +20,16 @@ use ittai_core::tool::{ToolCategory, ToolSpec};
 use ittai_storage::{Database, Paths, Settings, SettingsStore};
 use ittai_ui::{
     BadgeTone, SearchEntry, ThemeManager, Toast, ToggleRow, ToolCard, badge, brand_mark, button,
-    card, empty_state, icon_tile, primary_button, section_header,
+    capability_notice, card, empty_state, icon_tile, primary_button, section_header,
 };
 
 const APP_ID: &str = "io.github.abhijeet-rai.Ittai";
 
 type PageHook = Rc<RefCell<Option<Rc<dyn Fn(Page)>>>>;
 type RefreshHook = Rc<RefCell<Option<Rc<dyn Fn()>>>>;
+type ShowHook = Rc<dyn Fn()>;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Page {
     Home,
     AllTools,
@@ -158,7 +159,7 @@ fn ensure_db(state: &mut AppState) -> Result<(), String> {
 }
 
 fn load_usage_if_needed(state: &mut AppState) {
-    if state.usage_loaded {
+    if state.usage_loaded || state.db_path.is_none() {
         return;
     }
     if let Err(error) = ensure_db(state) {
@@ -271,15 +272,22 @@ fn page_content(title: &str, description: &str) -> gtk::Box {
     content
 }
 
-fn empty_page(
+/// Honest placeholder page: a capability notice states what is missing and
+/// which later feature or setting it depends on, plus an empty state.
+fn placeholder_page(
     title: &str,
     description: &str,
     icon: &str,
+    notice_title: &str,
+    notice_detail: &str,
     empty_title: &str,
     empty_description: &str,
 ) -> gtk::ScrolledWindow {
     let content = page_content(title, description);
+    let notice = capability_notice::<fn()>(notice_title, notice_detail, None);
+    content.append(&notice);
     let empty = empty_state(icon, empty_title, empty_description, None);
+    empty.set_vexpand(false);
     content.append(&empty);
     scroll_page(&content)
 }
@@ -761,6 +769,7 @@ fn build_sidebar() -> (
     brand.set_margin_end(8);
     let app_icon = gtk::Image::from_icon_name(APP_ID);
     app_icon.set_pixel_size(36);
+    app_icon.update_property(&[gtk::accessible::Property::Label(&tr("ittai app icon"))]);
     brand.append(&app_icon);
     brand.append(&brand_mark());
     sidebar.append(&brand);
@@ -775,6 +784,7 @@ fn build_sidebar() -> (
     list.set_activate_on_single_click(true);
     list.add_css_class("ittai-sidebar-list");
     list.set_vexpand(true);
+    list.update_property(&[gtk::accessible::Property::Label(&tr("Main navigation"))]);
 
     let mut rows = Vec::new();
     let mut pages = Vec::new();
@@ -813,6 +823,75 @@ fn build_sidebar() -> (
     (sidebar, list, Rc::new(rows), Rc::new(pages))
 }
 
+/// Build one page on demand. Only the selected page is ever constructed.
+fn build_page(
+    page: Page,
+    state: &Rc<RefCell<AppState>>,
+    overlay: &gtk::Overlay,
+    go_to: &PageHook,
+) -> (gtk::ScrolledWindow, Option<ShowHook>) {
+    match page {
+        Page::Home => (build_home_page(state, go_to), None),
+        Page::AllTools => {
+            let (widget, show) = build_all_tools_page(state, overlay);
+            (widget, Some(show))
+        }
+        Page::Recent => {
+            let (widget, show) = build_recent_page(state);
+            (widget, Some(show))
+        }
+        Page::Settings => (build_settings_page(state), None),
+        Page::PluginStore => (
+            placeholder_page(
+                &tr("Plugin Store"),
+                &tr("Install plugins that extend ittai with the same tool schema."),
+                "system-software-install-symbolic",
+                &tr("Plugin packages are not supported yet"),
+                &tr(
+                    "Plugin Store depends on the plugin manifest and plugin loader from a later prompt. No plugin catalog or network source is configured in this build.",
+                ),
+                &tr("No plugin catalog yet"),
+                &tr(
+                    "Built-in tools are already in the index. Plugin installation will appear here when plugin loading exists.",
+                ),
+            ),
+            None,
+        ),
+        Page::InstalledPlugins => (
+            placeholder_page(
+                &tr("Installed Plugins"),
+                &tr("External plugin executables appear here after installation."),
+                "folder-download-symbolic",
+                &tr("External plugins cannot load yet"),
+                &tr(
+                    "Loading external executables depends on the plugin manifest and plugin loader, which are not implemented. The ittai-plugin-sdk crate shares ToolSpec, theme and launch helpers with tool packs for that step.",
+                ),
+                &tr("No plugins installed"),
+                &tr(
+                    "Only built-in packs such as ittai-tools-core are available. Installed plugins will be listed here once the loader exists.",
+                ),
+            ),
+            None,
+        ),
+        Page::Favorites => (
+            placeholder_page(
+                &tr("Favorites"),
+                &tr("Tools you mark as favorites will stay within easy reach."),
+                "starred-symbolic",
+                &tr("Favorites need the tool detail page"),
+                &tr(
+                    "The favorites table exists in SQLite, but no action writes to it yet. Marking tools depends on the tool detail page and quick actions from a later prompt.",
+                ),
+                &tr("No favorites yet"),
+                &tr(
+                    "Open All Tools to launch a tool. A star action on each tool will add favorites here when it is available.",
+                ),
+            ),
+            None,
+        ),
+    }
+}
+
 fn build_ui(window: &adw::ApplicationWindow, state: &Rc<RefCell<AppState>>) -> Rc<dyn Fn(Page)> {
     let overlay = gtk::Overlay::new();
 
@@ -832,62 +911,22 @@ fn build_ui(window: &adw::ApplicationWindow, state: &Rc<RefCell<AppState>>) -> R
     stack.set_transition_duration(200);
 
     let go_to: PageHook = Rc::new(RefCell::new(None));
-    let shown: PageHook = Rc::new(RefCell::new(None));
-
-    let home = build_home_page(state, &go_to);
-    stack.add_named(&home, Some(Page::Home.stack_name()));
-
-    let (all_tools, all_tools_show) = build_all_tools_page(state, &overlay);
-    stack.add_named(&all_tools, Some(Page::AllTools.stack_name()));
-
-    stack.add_named(
-        &empty_page(
-            &tr("Plugin Store"),
-            &tr("Plugins will extend ittai with the same tool schema, installed as external executables."),
-            "system-software-install-symbolic",
-            &tr("Plugin store coming later"),
-            &tr("There is no plugin store yet. Built-in tools are already in the index and need no installation."),
-        ),
-        Some(Page::PluginStore.stack_name()),
-    );
-    stack.add_named(
-        &empty_page(
-            &tr("Installed Plugins"),
-            &tr("External plugin executables appear here after installation."),
-            "folder-download-symbolic",
-            &tr("No plugins installed"),
-            &tr("ittai ships with built-in packs only. The plugin SDK is a stub that re-exports the shared tool, theme and launch types."),
-        ),
-        Some(Page::InstalledPlugins.stack_name()),
-    );
-    stack.add_named(
-        &empty_page(
-            &tr("Favorites"),
-            &tr("Tools you mark as favorites will stay within easy reach."),
-            "starred-symbolic",
-            &tr("No favorites yet"),
-            &tr(
-                "Marking favorites arrives with the tool detail page. The database table is ready.",
-            ),
-        ),
-        Some(Page::Favorites.stack_name()),
-    );
-
-    let (recent, recent_show) = build_recent_page(state);
-    stack.add_named(&recent, Some(Page::Recent.stack_name()));
-
-    let settings = build_settings_page(state);
-    stack.add_named(&settings, Some(Page::Settings.stack_name()));
+    let hooks: Rc<RefCell<HashMap<Page, ShowHook>>> = Rc::new(RefCell::new(HashMap::new()));
 
     layout.append(&stack);
     overlay.set_child(Some(&layout));
     window.set_content(Some(&overlay));
 
-    // Rows change the page; page shown hooks refresh data lazily.
+    // Rows change the page. A page is built the first time it is selected and
+    // reused after that. Only pages with live data get a shown hook.
     {
         let stack = stack.clone();
         let rows = rows.clone();
-        let shown = shown.clone();
+        let pages = pages.clone();
+        let hooks = hooks.clone();
+        let state = state.clone();
+        let overlay = overlay.clone();
+        let go_to = go_to.clone();
         list.connect_row_selected(move |_, selected| {
             let Some(selected_row) = selected else {
                 return;
@@ -902,12 +941,21 @@ fn build_ui(window: &adw::ApplicationWindow, state: &Rc<RefCell<AppState>>) -> R
                     row.remove_css_class("is-active");
                 }
             }
-            if let Some(page) = page {
-                stack.set_visible_child_name(page.stack_name());
-                let hook = shown.borrow().clone();
-                if let Some(hook) = hook {
-                    hook(page);
+            let Some(page) = page else {
+                return;
+            };
+            let name = page.stack_name();
+            if stack.child_by_name(name).is_none() {
+                let (widget, show) = build_page(page, &state, &overlay, &go_to);
+                stack.add_named(&widget, Some(name));
+                if let Some(show) = show {
+                    hooks.borrow_mut().insert(page, show);
                 }
+            }
+            stack.set_visible_child_name(name);
+            let hook = hooks.borrow().get(&page).cloned();
+            if let Some(hook) = hook {
+                hook();
             }
         });
     }
@@ -921,20 +969,72 @@ fn build_ui(window: &adw::ApplicationWindow, state: &Rc<RefCell<AppState>>) -> R
         })
     };
     *go_to.borrow_mut() = Some(go_to_fn.clone());
+
+    // Keyboard shortcuts: Ctrl+1..7 jump directly to a page.
     {
-        let all_tools_show = all_tools_show.clone();
-        let recent_show = recent_show.clone();
-        *shown.borrow_mut() = Some(Rc::new(move |page: Page| match page {
-            Page::AllTools => all_tools_show(),
-            Page::Recent => recent_show(),
-            _ => {}
-        }));
+        let controller = gtk::EventControllerKey::new();
+        let rows = rows.clone();
+        let list = list.clone();
+        controller.connect_key_pressed(move |_, key, _, modifiers| {
+            if modifiers.contains(gtk::gdk::ModifierType::CONTROL_MASK)
+                && !modifiers.contains(gtk::gdk::ModifierType::ALT_MASK)
+            {
+                let name = key.name();
+                if let Some(name) = name
+                    && let Ok(number) = name.parse::<usize>()
+                    && (1..=rows.len()).contains(&number)
+                {
+                    if let Some(row) = rows.get(number - 1) {
+                        list.select_row(Some(row));
+                        row.grab_focus();
+                    }
+                    return gtk::glib::Propagation::Stop;
+                }
+            }
+            gtk::glib::Propagation::Proceed
+        });
+        window.add_controller(controller);
+    }
+
+    // Arrow keys and Home/End move between sidebar pages when a sidebar row
+    // has keyboard focus.
+    {
+        let controller = gtk::EventControllerKey::new();
+        let rows = rows.clone();
+        let list_keys = list.clone();
+        controller.connect_key_pressed(move |_, key, _, modifiers| {
+            if modifiers
+                .intersects(gtk::gdk::ModifierType::CONTROL_MASK | gtk::gdk::ModifierType::ALT_MASK)
+            {
+                return gtk::glib::Propagation::Proceed;
+            }
+            let current = list_keys
+                .selected_row()
+                .and_then(|selected| rows.iter().position(|row| row == &selected))
+                .unwrap_or(0);
+            let next = match key {
+                gtk::gdk::Key::Up => current.checked_sub(1),
+                gtk::gdk::Key::Down => Some((current + 1).min(rows.len().saturating_sub(1))),
+                gtk::gdk::Key::Home => Some(0),
+                gtk::gdk::Key::End => Some(rows.len().saturating_sub(1)),
+                _ => return gtk::glib::Propagation::Proceed,
+            };
+            if let Some(index) = next
+                && let Some(row) = rows.get(index)
+            {
+                list_keys.select_row(Some(row));
+                row.grab_focus();
+                return gtk::glib::Propagation::Stop;
+            }
+            gtk::glib::Propagation::Proceed
+        });
+        list.add_controller(controller);
     }
 
     if let Some(first) = rows.first() {
         list.select_row(Some(first));
+        gtk::prelude::GtkWindowExt::set_focus(window, Some(first));
     }
-    gtk::prelude::GtkWindowExt::set_focus(window, Some(&list));
     go_to_fn
 }
 

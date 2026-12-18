@@ -2,7 +2,7 @@
 
 use std::process::ExitCode;
 
-use ittai_core::contract::{ToolInvocation, parse_invocation, usage};
+use ittai_plugin_sdk::{ToolInvocation, parse_invocation, usage};
 use ittai_tools_core as pack;
 
 fn main() -> ExitCode {

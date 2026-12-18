@@ -4,7 +4,7 @@ pub mod theme;
 pub mod tool_window;
 pub mod widgets;
 
-pub use theme::{ThemeManager, glass_classes};
+pub use theme::{ThemeManager, ThemeWatch, glass_classes, watch_theme_file};
 pub use tool_window::ToolWindow;
 pub use widgets::{
     BadgeTone, SearchEntry, Toast, ToggleRow, ToolCard, badge, brand_mark, button,

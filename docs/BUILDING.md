@@ -86,8 +86,18 @@ described in `docs/tool-contract.md`.
 cargo xtask new-tool <pack> <id>   # scaffold a tool in tools/<pack>
 cargo xtask index                  # build tool packs and write assets/index/tools.json
 cargo run -p ittai-cli -- doctor   # capability report with install hints
-cargo test --workspace             # includes index-vs-specs and search tests
+cargo test --workspace             # includes index-vs-specs, search and translation checks
+cargo test -p ittai-core --test translation_check
 cargo run --release -p ittai-core --example search_bench
+cargo run -p ittai-ui --example gallery
+```
+
+Search benchmark details and numbers are in `docs/performance.md`.
+
+Extract translation strings into `po/ittai.pot`:
+
+```
+./scripts/extract-strings.sh
 ```
 
 Run `cargo xtask index` after changing a ToolSpec or scaffolding a tool so the

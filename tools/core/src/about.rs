@@ -1,10 +1,12 @@
 //! About ittai: version, license and credits.
 
+use std::ffi::OsString;
 use std::path::PathBuf;
-use std::process::ExitCode;
+use std::process::{Command, ExitCode};
 
-use ittai_core::contract::RunRequest;
-use ittai_core::tool::{LaunchTarget, ToolCapabilities, ToolCategory, ToolOrigin, ToolSpec};
+use ittai_plugin_sdk::{
+    LaunchTarget, RunRequest, ToolCapabilities, ToolCategory, ToolOrigin, ToolSpec, command_for,
+};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -33,6 +35,11 @@ pub fn spec() -> ToolSpec {
         single_instance: false,
         origin: ToolOrigin::Builtin,
     }
+}
+
+/// Command for the headless JSON output, built with the SDK launch helper.
+pub fn json_command() -> Command {
+    command_for(&spec(), &[OsString::from("--json")], &[])
 }
 
 /// Information printed by the headless handler and shown in the window.
@@ -119,6 +126,21 @@ mod tests {
         assert_eq!(spec.launch.binary, "ittai-tools-core");
         assert_eq!(spec.launch.args, vec!["run", "about"]);
         assert!(spec.file_types.is_empty());
+    }
+
+    #[test]
+    fn json_command_uses_launch_helper() {
+        let command = json_command();
+        let args: Vec<_> = command.get_args().collect();
+        assert_eq!(command.get_program(), "ittai-tools-core");
+        assert_eq!(
+            args,
+            vec![
+                std::ffi::OsStr::new("run"),
+                std::ffi::OsStr::new("about"),
+                std::ffi::OsStr::new("--json"),
+            ]
+        );
     }
 
     #[test]

@@ -466,8 +466,7 @@ workspace = true
 
 [dependencies]
 gtk4 = { version = "0.11.5", features = ["v4_22"] }
-ittai-core = { path = "../../crates/ittai-core" }
-ittai-ui = { path = "../../crates/ittai-ui" }
+ittai-plugin-sdk = { path = "../../crates/ittai-plugin-sdk" }
 libadwaita = { version = "0.9.2", features = ["v1_9", "gtk_v4_22"] }
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
@@ -477,7 +476,7 @@ const PACK_MAIN_TEMPLATE: &str = r#"//! Multicall binary for the @PACK@ tool pac
 
 use std::process::ExitCode;
 
-use ittai_core::contract::{parse_invocation, usage, ToolInvocation};
+use ittai_plugin_sdk::{ToolInvocation, parse_invocation, usage};
 use @IDENT@ as pack;
 
 fn main() -> ExitCode {
@@ -510,8 +509,7 @@ const PACK_LIB_TEMPLATE: &str = r#"//! Tool pack: shared tool specs and handlers
 
 use std::process::ExitCode;
 
-use ittai_core::contract::RunRequest;
-use ittai_core::tool::ToolSpec;
+use ittai_plugin_sdk::{RunRequest, ToolSpec};
 
 // xtask: tools begin
 // xtask: tools end
@@ -542,9 +540,8 @@ const TOOL_LOGIC_TEMPLATE: &str = r#"//! @NAME@ logic and headless handler.
 use std::path::PathBuf;
 use std::process::ExitCode;
 
-use ittai_core::contract::RunRequest;
-use ittai_core::tool::{
-    LaunchTarget, ToolCapabilities, ToolCategory, ToolOrigin, ToolSpec,
+use ittai_plugin_sdk::{
+    LaunchTarget, RunRequest, ToolCapabilities, ToolCategory, ToolOrigin, ToolSpec,
 };
 use serde_json::{json, Value};
 
@@ -632,8 +629,9 @@ const TOOL_UI_TEMPLATE: &str = r#"//! @NAME@ window.
 use std::process::ExitCode;
 
 use gtk4 as gtk;
-use ittai_core::i18n::tr;
-use ittai_ui::{card, section_header, ThemeManager, ToolWindow};
+use ittai_plugin_sdk::{
+    ThemeManager, ToolWindow, card, load_theme_state, section_header, tr, watch_theme,
+};
 use libadwaita as adw;
 
 use gtk::prelude::*;
@@ -671,12 +669,23 @@ pub fn run_app() -> ExitCode {
         .build();
     app.connect_activate(move |app| {
         let manager = ThemeManager::new();
+        manager.apply(load_theme_state());
         let content = build_content();
         let scroller = gtk::ScrolledWindow::new();
         scroller.set_hscrollbar_policy(gtk::PolicyType::Never);
         scroller.set_child(Some(&content));
         let window = ToolWindow::new(app, &tr("@NAME@"), &scroller);
         manager.attach_window(window.window().upcast_ref::<gtk::Window>());
+        let watch = watch_theme({
+            let manager = manager.clone();
+            move |state| manager.apply(state)
+        });
+        if let Some(watch) = watch {
+            window.window().connect_close_request(move |_| {
+                let _held = &watch;
+                gtk::glib::Propagation::Proceed
+            });
+        }
         window.present();
     });
     ExitCode::from(app.run_with_args::<&str>(&[]).get())
@@ -754,6 +763,8 @@ mod tests {
         let ui = fs::read_to_string(pack.join("src/pdf_merge_ui.rs")).unwrap();
         assert!(ui.contains("ToolWindow"));
         assert!(ui.contains("ThemeManager"));
+        assert!(ui.contains("ittai_plugin_sdk"));
+        assert!(ui.contains("watch_theme"));
         assert!(ui.contains("io.github.abhijeet-rai.Ittai.Tools.Docs.PdfMerge"));
 
         assert!(root.join("assets/icons/glyphs/pdf-merge.svg").exists());

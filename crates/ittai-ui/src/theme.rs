@@ -2,6 +2,7 @@
 //! applies accent, glass and reduced-motion state to registered windows.
 
 use std::cell::{Cell, RefCell};
+use std::path::Path;
 use std::rc::Rc;
 
 use gtk4 as gtk;
@@ -258,6 +259,52 @@ impl ThemeManager {
             window.add_css_class(class);
         }
     }
+}
+
+/// Keeps a settings-file watch alive while a tool window is open. Drop it to
+/// stop watching.
+pub struct ThemeWatch {
+    _monitor: gtk::gio::FileMonitor,
+}
+
+/// Watch the directory that holds `settings_path` and call `on_change` when
+/// the settings file is created, replaced or written. The callback receives
+/// raw change events; callers reload the settings and compare values.
+///
+pub fn watch_theme_file<F: Fn() + 'static>(
+    settings_path: &Path,
+    on_change: F,
+) -> Option<ThemeWatch> {
+    let parent = settings_path.parent()?;
+    if !parent.exists() {
+        return None;
+    }
+    let monitor = gtk::gio::File::for_path(parent)
+        .monitor_directory(
+            gtk::gio::FileMonitorFlags::NONE,
+            gtk::gio::Cancellable::NONE,
+        )
+        .ok()?;
+    let file_name = settings_path.file_name()?.to_os_string();
+    monitor.connect_changed(move |_, file, _, event| {
+        if !matches!(
+            event,
+            gtk::gio::FileMonitorEvent::Created
+                | gtk::gio::FileMonitorEvent::Changed
+                | gtk::gio::FileMonitorEvent::ChangesDoneHint
+                | gtk::gio::FileMonitorEvent::Renamed
+                | gtk::gio::FileMonitorEvent::MovedIn
+        ) {
+            return;
+        }
+        let is_settings = file
+            .basename()
+            .is_some_and(|name| name.as_os_str() == file_name);
+        if is_settings {
+            on_change();
+        }
+    });
+    Some(ThemeWatch { _monitor: monitor })
 }
 
 /// CSS classes for the selected glass mode.

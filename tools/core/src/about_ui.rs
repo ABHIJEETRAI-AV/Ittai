@@ -3,12 +3,14 @@
 use std::process::ExitCode;
 
 use gtk4 as gtk;
-use ittai_core::i18n::tr;
-use ittai_ui::{ThemeManager, ToolWindow, brand_mark, card, icon_tile, section_header};
+use ittai_plugin_sdk::{
+    ThemeManager, ToolWindow, brand_mark, card, icon_tile, load_theme_state, section_header, tr,
+    watch_theme,
+};
 use libadwaita as adw;
 
 use gtk::prelude::*;
-use ittai_core::tool::ToolCategory;
+use ittai_plugin_sdk::ToolCategory;
 
 fn info_row(title: &str, value: &str) -> gtk::Box {
     let row = gtk::Box::new(gtk::Orientation::Horizontal, 16);
@@ -95,12 +97,26 @@ pub fn run_app() -> ExitCode {
         .build();
     app.connect_activate(move |app| {
         let manager = ThemeManager::new();
+        manager.apply(load_theme_state());
         let content = build_content();
         let scroller = gtk::ScrolledWindow::new();
         scroller.set_hscrollbar_policy(gtk::PolicyType::Never);
         scroller.set_child(Some(&content));
         let window = ToolWindow::new(app, &tr("About ittai"), &scroller);
         manager.attach_window(window.window().upcast_ref::<gtk::Window>());
+
+        // Follow theme and glass changes saved by the dashboard while open.
+        let watch = watch_theme({
+            let manager = manager.clone();
+            move |state| manager.apply(state)
+        });
+        if let Some(watch) = watch {
+            window.window().connect_close_request(move |_| {
+                let _held = &watch;
+                gtk::glib::Propagation::Proceed
+            });
+        }
+
         window.present();
     });
     ExitCode::from(app.run_with_args::<&str>(&[]).get())

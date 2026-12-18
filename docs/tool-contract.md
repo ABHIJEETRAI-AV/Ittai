@@ -34,6 +34,18 @@ name and `origin`. `ToolSpec::pack_name()` returns the pack name for
 <binary> --help
 ```
 
+Checked on 2026-12-18 with `ittai-tools-core`:
+
+- `ittai-tools-core --print-spec` prints the one-element JSON array for
+  `about` with `launch.binary = "ittai-tools-core"` and
+  `launch.args = ["run", "about"]`.
+- `ittai-tools-core run about --json` prints one JSON object with `tool`,
+  `name`, `version`, `license`, `authors`, `toolkit` and `privacy`.
+- `ittai-tools-core run about note.txt` prints `about: does not open files` to
+  stderr and exits with code 2.
+- `ittai-tools-core run about` opens the About window and exits with code 0
+  when the window closes.
+
 ### `run <id>` (GUI)
 
 Opens the tool window. Files passed after the id pre-fill or open in the tool
@@ -118,7 +130,7 @@ ids, empty file types and duplicate quick action ids.
 ## Search
 
 Search uses `nucleo-matcher` 0.3.1 (MPL-2.0) and ranks by match quality, then
-frecency:
+frecency. Benchmark method, machine and results are in `docs/performance.md`.
 
 1. Name and id slug: 4,000,000 + matcher score.
 2. Keywords: 3,000,000 + matcher score.
@@ -142,12 +154,13 @@ The score halves every 7 days. Ties fall back to name then id, so results are
 deterministic.
 
 Benchmark (`cargo run --release -p ittai-core --example search_bench`, 6
-queries x 200 iterations, release build on this machine, 2026-12-18):
+queries x 200 iterations, release build on this machine, 2026-12-18; full
+method in `docs/performance.md`):
 
 | Tools | Total (1,200 searches) | Per search |
 |---|---|---|
-| 500 | 1,126.1 ms | 0.938 ms (938.4 us) |
-| 5,000 | 10,410.0 ms | 8.675 ms (8,675.0 us) |
+| 500 | 1,126.8 ms | 0.939 ms (939.0 us) |
+| 5,000 | 10,843.8 ms | 9.037 ms (9,036.5 us) |
 
 ## Platform capabilities
 
@@ -179,21 +192,31 @@ cargo xtask index
 
 `new-tool` creates or extends `tools/<pack>` with:
 
-- `ToolSpec` entry and headless handler in `src/<id>.rs` with test stubs,
-- a UI module `src/<id>_ui.rs` using `ittai-ui` (`ToolWindow`, `ThemeManager`,
-  `card`, `section_header`, `tr`),
+- `ToolSpec` entry and headless handler in `src/<id>.rs` with tests,
+- a UI module `src/<id>_ui.rs` using the `ittai-ui` widgets re-exported by
+  `ittai-plugin-sdk` (`ToolWindow`, `ThemeManager`, `card`, `section_header`,
+  `tr`) and `watch_theme` so the new tool follows live theme changes,
 - a dispatch arm and module registration in the pack `lib.rs` markers,
 - placeholder glyph SVGs in `assets/icons/glyphs/<id>.svg` and
   `assets/icons/hicolor/scalable/actions/ittai-<id>-symbolic.svg`,
 - a row in `PROJECT_HANDOFF/TOOL_STATUS.md`.
 
-Add the real glyph to `scripts/generate-icons.py` and regenerate icons, then
-run `cargo xtask index` and `cargo test --workspace`.
+The generated pack depends on `ittai-plugin-sdk`, and the scaffolded UI
+module compiles against `ittai-ui` and passes its tests (checked with
+`cargo check -p ittai-tools-<pack> --all-targets` and `cargo test -p
+ittai-tools-<pack>` on a scratch copy). Add the real glyph to
+`scripts/generate-icons.py` and regenerate icons, then run `cargo xtask index`
+and `cargo test --workspace`.
 
 ## Plugin SDK stub
 
 `ittai-plugin-sdk` re-exports `ToolSpec` and related tool types, the contract
-parser, launch helpers, theme types, `ThemeManager`, the widget set,
-`ToolWindow`, and settings helpers (`SettingsStore`, `load_theme_state`,
-`save_theme_state`, `theme_state_from_settings`). Plugin loading itself is
-not implemented yet.
+parser, launch helpers (`command_for`, `command_for_action`), theme types,
+`ThemeManager`, `ThemeWatch`, `watch_theme`, the widget set, `ToolWindow`,
+`ToolIndex` and settings helpers (`SettingsStore`,
+`load_theme_state`, `save_theme_state`, `theme_state_from_settings`). The
+About ittai tool imports its schema, contract, theme and launch helpers from
+`ittai-plugin-sdk` only. `watch_theme` watches the directory around
+`settings.toml`, reloads changed values and calls back with the new
+`ThemeState`; drop the returned `ThemeWatch` to stop. Plugin loading itself
+is not implemented yet.

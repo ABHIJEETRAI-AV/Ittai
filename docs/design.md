@@ -119,15 +119,15 @@ label and is reachable with Tab and the arrow keys.
 
 | Widget | Style class | Notes |
 |---|---|---|
-| `Card` | `.ittai-card` | Glass container with radius 14, hairline and elevation 1. Modifiers: `.tight` (16 px padding), `.list` (8 px padding for rows), `.is-active` (gradient hairline and elevation 2). |
+| `Card` | `.ittai-card` | Glass container with radius 14, hairline and elevation 1. Modifiers: `.tight` (16 px padding), `.list` (8 px padding for rows), `.is-active` (gradient hairline and elevation 2). Exposes the accessible label `Card panel` so assistive technology announces the group. |
 | `ToolCard` | `button.ittai-tool-card` | Clickable tool row: category icon tile, name, description and optional badge. Hover raises to elevation 2; focus or `.is-active` shows the gradient hairline and a 2 px focus outline. Accessible name combines tool name and description. |
-| `SectionHeader` | `.ittai-section-header` | Section title (`.ittai-section-title`) with optional subtitle (`.ittai-section-subtitle`) and optional trailing widget. |
+| `SectionHeader` | `.ittai-section-header` | Section title (`.ittai-section-title`) with optional subtitle (`.ittai-section-subtitle`) and optional trailing widget. Exposes `title: subtitle` as its accessible label. |
 | `SearchEntry` | `entry.ittai-search-entry` | Rounded search field with sheen, hairline, accent border on focus and a focus halo. Placeholder and accessible label are translated. |
-| `Toast` | `.ittai-toast` | Floating message on elevation 3 with optional action button. Fades in and out in 200 ms; opacity transition turns off with reduced motion. |
-| `EmptyState` | `.ittai-empty-state` | Centered glass card with a 64 px tinted icon tile, title, description and optional action. Used on every empty page. |
-| `CapabilityNotice` | `.ittai-capability-notice` | Amber-tinted banner with warning icon, title, explanation and one real action. Used when a dependency is missing or a desktop limit applies. |
-| `PrimaryButton` | `button.ittai-primary` | Accent gradient button with elevation 1, brighter on hover and a 2 px focus outline. Text color is chosen for AA contrast per accent. |
-| `ToggleRow` | `.ittai-toggle-row` | Title, description and switch in one row. The switch carries the accessible label of the row title. |
+| `Toast` | `.ittai-toast` | Floating message on elevation 3, shown for 3 seconds, with an accessible label equal to the message. Fades in and out in 200 ms; opacity transition turns off with reduced motion. |
+| `EmptyState` | `.ittai-empty-state` | Centered glass card with a 64 px tinted icon tile, title, description and optional action. Accessible label combines title and description. Used on every page or search with nothing to show. |
+| `CapabilityNotice` | `.ittai-capability-notice` | Amber-tinted banner with warning icon, title, explanation and one real action. Accessible label combines title and detail; the action button keeps its visible label. Used when a dependency is missing, a later feature is absent or a desktop limit applies. |
+| `PrimaryButton` | `button.ittai-primary` | Accent gradient button with elevation 1, brighter on hover and a 2 px focus outline. Text color is chosen for AA contrast per accent. The visible label is also the accessible label; `button()` uses `.ittai-button` with the same accessible label rule. |
+| `ToggleRow` | `.ittai-toggle-row` | Title, description and switch in one row. The row exposes `title: description` and the switch carries the row title as its accessible label. |
 | Helper: sidebar row | `.ittai-sidebar-row` | Navigation row with hover fill; `.is-active` gets the accent-soft fill and a 3 px gradient hairline on the left edge. |
 | Helper: icon tile | `.ittai-icon-tile` | 44 px rounded-square tile (`.large` 64 px) tinted by category class `.category-documents`, `.category-images`, `.category-media`, `.category-text`, `.category-files` or `.category-system`. |
 | Helper: badge | `.ittai-badge` | Pill badge; modifiers `.ittai-badge-amber` and `.ittai-badge-muted`. |
@@ -170,12 +170,13 @@ theme and hundreds of tools need no hand-drawn artwork.
 
 ## App icon
 
-Master artwork: `assets/branding/ittai.svg` (512 px viewBox). Two overlapping
-translucent glass panes tilted like a prism, a crisp faceted crystal in front,
-violet-blue-cyan iridescence and a small bright point at the center. No
-penguins, gears, terminals or lightbulbs.
+Master artwork: `assets/branding/ittai.svg` (512 px viewBox). A simple indigo
+to cyan rounded square with one lowercase `i` mark: a bright dot and a rounded
+stem. It reads at 16 px and needs no gradients inside the mark. No penguins,
+gears, terminals or lightbulbs.
 
-- Symbolic variant: `assets/branding/ittai-symbolic.svg`.
+- Symbolic variant: `assets/branding/ittai-symbolic.svg` (16 px, same dot and
+  stem, theme foreground color).
 - Review renders: `assets/branding/renders/ittai-16.png`,
   `ittai-48.png`, `ittai-256.png`.
 - Hicolor layout: `assets/icons/hicolor/<size>x<size>/apps/io.github.abhijeet-rai.Ittai.png`
@@ -184,42 +185,84 @@ penguins, gears, terminals or lightbulbs.
   `symbolic/apps/io.github.abhijeet-rai.Ittai-symbolic.svg`.
 - Re-render: `python3 scripts/render-brand.py`.
 - Install for the user: `./scripts/install-icons.sh` copies the hicolor layout
-  to `${XDG_DATA_HOME:-~/.local/share}/icons/hicolor` and installs
-  `packaging/io.github.abhijeet-rai.Ittai.desktop`.
+  to `${XDG_DATA_HOME:-~/.local/share}/icons/hicolor`, installs
+  `packaging/io.github.abhijeet-rai.Ittai.desktop` and runs
+  `gtk-update-icon-cache -f -t` on the hicolor directory.
+- The dashboard and tool windows set the default icon name to
+  `io.github.abhijeet-rai.Ittai` and show it in the sidebar brand header.
+  `Gtk.IconTheme` resolves the name from the installed hicolor directory.
+  GNOME Shell shows the same icon in the app grid from the desktop entry; the
+  shell screenshot API is not available to this session for a direct capture.
 
 ## Accessibility and translation
 
-- Every interactive widget gets an accessible label. Icon-only buttons use
-  `AccessibleProperty::Label`; switches and entries carry their visible label.
-- Navigation uses a `Gtk.ListBox` with selection and a focusable row, so Tab
-  reaches the sidebar and arrow keys move between pages. Pages scroll inside a
-  `Gtk.ScrolledWindow`. Focus is visible with a 2 px accent outline and the
-  gradient hairline on active surfaces.
+- Every widget has an accessible label where it makes sense for assistive
+  technology: ToolCard, SearchEntry, Toast, EmptyState, CapabilityNotice,
+  PrimaryButton, button, ToggleRow, SectionHeader and Card. Icon-only images
+  stay next to a visible brand word or label.
+- Navigation uses a `Gtk.ListBox` with selection. The first sidebar row takes
+  initial focus; Up/Down/Home/End move between pages; Ctrl+1 to Ctrl+7 jump
+  directly to a page. Tab moves from the sidebar to the page controls. Pages
+  scroll inside a `Gtk.ScrolledWindow`. Focus is visible with a 2 px accent
+  outline and the gradient hairline on active surfaces.
+- Pages are built lazily: only the selected page is constructed, and it is
+  kept for later visits. Placeholder pages show a `CapabilityNotice` that
+  names the missing feature and its dependency, plus an `EmptyState`; they
+  never show fake data.
 - All UI strings pass through `ittai_core::i18n::tr` (or `tr_plural`). The
-  gettext domain is `ittai`. `scripts/extract-strings.sh` extracts strings with
-  `xgettext` into `po/ittai.pot` and merges existing `po/*.po` files.
+  gettext domain is `ittai`. `scripts/extract-strings.sh` extracts strings from
+  `apps/`, `crates/` and `tools/` with `xgettext` into `po/ittai.pot` and
+  merges existing `po/*.po` files. The `translation_check` integration test in
+  `ittai-core` fails when a raw UI string literal bypasses `tr`; brand words
+  `ittai` and `Ittai` are the only allowed exceptions.
 - Reduced motion: system preference comes from
   `Gtk.Settings:gtk-interface-reduced-motion` (GTK 4.22); the user setting
   `reduce_motion` in `settings.toml` also turns it on. The theme manager sets
   `prefers-reduced-motion: reduce` on the component CSS provider and all CSS
   transitions are disabled in that mode.
+- Tools follow live theme changes: a tool window loads the saved theme through
+  the plugin SDK helper and watches `settings.toml` while open, so theme,
+  accent and glass changes made in the dashboard apply to the tool window too.
 
 ## Dashboard structure
 
 - One window with a sidebar brand mark, seven navigation rows (Home, All Tools,
   Plugin Store, Installed Plugins, Favorites, Recent Activity, Settings) and a
-  stacked content area. Unimplemented pages show an honest empty state instead
-  of fake data.
-- Home reads only the embedded tool index and a few recent entries from the
-  lazy database. All Tools searches the index with `nucleo-matcher`, shows the
-  tool glyph, category tone, description and launch state, and reveals the
-  quick actions in a tool detail view later.
+  stacked content area. Pages are created on first selection.
+- Home reads the embedded index and shows the real tool count. All Tools
+  searches the index with `nucleo-matcher`, shows the tool glyph, category
+  tone, description and launch action, and opens SQLite lazily when first
+  shown. Recent Activity reads launch history lazily.
+- Plugin Store, Installed Plugins and Favorites are honest placeholders: each
+  has a capability notice naming the later feature it depends on (plugin
+  manifest and loader; tool detail page and star action) and an empty state.
 - Settings applies theme, accent, glass mode and reduced motion live through
   `ThemeManager` and persists them to `settings.toml`; the window updates
-  without a restart.
+  without a restart and open tool windows follow the saved theme.
 - Each tool launch starts its own process, shows a toast and records usage in
   SQLite lazily. The tool window exits cleanly when closed.
-- Review screenshots (offscreen render of the real window):
-  `docs/screenshots/light-home.png`, `docs/screenshots/dark-home.png`,
-  `docs/screenshots/light-all-tools.png`, `docs/screenshots/dark-settings.png`.
-  Re-render with `cargo run -p ittai-dashboard --example screenshot`.
+
+## Widget gallery and screenshots
+
+`cargo run -p ittai-ui --example gallery` opens every shared widget with live
+Theme, Glass surfaces and Reduce motion controls. It can render one
+combination offscreen:
+
+```
+cargo run -p ittai-ui --example gallery -- --theme dark --glass solid --out /tmp/gallery.png
+```
+
+Review screenshots in `docs/screenshots/` use these names:
+
+- Dashboard: `dashboard-<page>-<theme>-<glass>.png` for pages `home`,
+  `all-tools`, `settings`; themes `light`, `dark`, `system`; glass modes
+  `auto`, `translucent`, `solid` (27 files).
+- Gallery: `gallery-<theme>-<glass>.png` for the same three themes and three
+  glass modes (9 files).
+- Wayland probe: `wayland-probe-all-tools-dark-auto.png`.
+
+Re-render a dashboard image with:
+
+```
+cargo run -p ittai-dashboard --example screenshot -- --theme dark --glass solid --page all-tools --out docs/screenshots/dashboard-all-tools-dark-solid.png
+```
