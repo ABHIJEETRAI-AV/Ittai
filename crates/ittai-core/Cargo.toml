@@ -11,3 +11,4 @@ repository.workspace = true
 workspace = true
 
 [dependencies]
+gettext-rs = "0.9.0"

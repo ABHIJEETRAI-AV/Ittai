@@ -1,0 +1,79 @@
+/* ittai dark theme. Deep navy ink with soft violet and cyan light. */
+
+:root {
+  /* Accent palette values for dark surfaces. */
+  --ittai-p-indigo: #6366f1;
+  --ittai-p-indigo-text: #a5b4fc;
+  --ittai-p-violet: #8b5cf6;
+  --ittai-p-violet-text: #c4b5fd;
+  --ittai-p-blue: #3b82f6;
+  --ittai-p-blue-text: #93c5fd;
+  --ittai-p-cyan: #06b6d4;
+  --ittai-p-cyan-text: #67e8f9;
+  --ittai-p-amber: #f59e0b;
+  --ittai-p-amber-text: #fcd34d;
+
+  /* Surfaces. */
+  --ittai-window: #0b0d18;
+  --ittai-window-wash-1: rgba(99, 102, 241, 0.24);
+  --ittai-window-wash-2: rgba(34, 211, 238, 0.14);
+  --ittai-window-wash-3: rgba(139, 92, 246, 0.18);
+  --ittai-text: #eef0fb;
+  --ittai-text-muted: #a9aec9;
+  --ittai-text-subtle: #979db8;
+
+  --ittai-card-glass: rgba(25, 29, 50, 0.62);
+  --ittai-card-solid: #171b31;
+  --ittai-card: var(--ittai-card-glass);
+  --ittai-panel-glass: rgba(20, 24, 44, 0.56);
+  --ittai-panel-solid: #10142a;
+  --ittai-panel: var(--ittai-panel-glass);
+  --ittai-raised-glass: rgba(36, 41, 68, 0.78);
+  --ittai-raised-solid: #1f2442;
+  --ittai-raised: var(--ittai-raised-glass);
+
+  --ittai-hairline: rgba(255, 255, 255, 0.1);
+  --ittai-hairline-strong: rgba(255, 255, 255, 0.18);
+  --ittai-highlight: rgba(255, 255, 255, 0.08);
+  --ittai-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0) 58%);
+  --ittai-input-bg: rgba(10, 13, 28, 0.55);
+  --ittai-hover: rgba(255, 255, 255, 0.07);
+  --ittai-active: rgba(255, 255, 255, 0.12);
+  --ittai-selection: rgba(99, 102, 241, 0.28);
+
+  --ittai-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 6px rgba(0, 0, 0, 0.24);
+  --ittai-shadow-2: 0 2px 6px rgba(0, 0, 0, 0.34), 0 10px 24px rgba(0, 0, 0, 0.36);
+  --ittai-shadow-3: 0 4px 12px rgba(0, 0, 0, 0.38), 0 20px 48px rgba(0, 0, 0, 0.48);
+
+  --ittai-success: var(--ittai-green-400);
+  --ittai-success-soft: rgba(74, 222, 128, 0.14);
+  --ittai-warning: var(--ittai-amber-300);
+  --ittai-warning-soft: rgba(251, 191, 36, 0.14);
+  --ittai-notice-border: rgba(251, 191, 36, 0.36);
+  --ittai-danger: var(--ittai-red-400);
+  --ittai-danger-soft: rgba(248, 113, 113, 0.14);
+  --ittai-info: var(--ittai-cyan-300);
+  --ittai-info-soft: rgba(103, 232, 249, 0.12);
+}
+
+/* libadwaita named colors used by stock widgets and dialogs. */
+@define-color accent_bg_color #4f46e5;
+@define-color accent_fg_color #ffffff;
+@define-color accent_color #a5b4fc;
+@define-color window_bg_color #0b0d18;
+@define-color window_fg_color #eef0fb;
+@define-color view_bg_color #141728;
+@define-color view_fg_color #eef0fb;
+@define-color headerbar_bg_color #0b0d18;
+@define-color headerbar_fg_color #eef0fb;
+@define-color card_bg_color #171b31;
+@define-color card_fg_color #eef0fb;
+@define-color popover_bg_color #1f2442;
+@define-color popover_fg_color #eef0fb;
+@define-color dialog_bg_color #141728;
+@define-color dialog_fg_color #eef0fb;
+@define-color sidebar_bg_color #10142a;
+@define-color sidebar_fg_color #eef0fb;
+@define-color warning_color #fcd34d;
+@define-color error_color #f87171;
+@define-color success_color #4ade80;

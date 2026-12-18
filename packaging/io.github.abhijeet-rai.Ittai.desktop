@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Ittai
+GenericName=Productivity Toolkit
+Comment=Lightweight, private productivity tools
+Exec=ittai-dashboard
+Icon=io.github.abhijeet-rai.Ittai
+Terminal=false
+Categories=Utility;
+StartupWMClass=io.github.abhijeet-rai.Ittai

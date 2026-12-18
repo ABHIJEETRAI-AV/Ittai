@@ -2,12 +2,11 @@
 
 Ordered task list.
 
-1. Run the apt install command for the missing packages and confirm the versions.
-2. Enable mold in `.cargo/config.toml` and check `cargo build -p ittai-cli`.
-3. Define the tool pack manifest and the plugin SDK contract in `ittai-plugin-sdk`.
-4. Add `ittai-platform` tool detection for `tesseract`, `qpdf`, `gs`, `pdftoppm`, `ffmpeg`, `bwrap` and `flatpak`, with clear notices for missing tools.
-5. Add `ittai-storage` with rusqlite settings/history and trash-safe file operations.
-6. Build the `ittai-host` GTK4 shell with libadwaita and the `ittai-dashboard` launcher.
-7. Add the first tool pack under `tools/<pack>/` and the plugin manager discovery logic.
-8. Add Flatpak packaging under `packaging/` and the app ID to the manifest.
-9. At the release checkpoint: benchmark `opt-level = "s"` against `3` and record the result.
+1. User runs the apt install command for `libgtk-4-dev`, `libadwaita-1-dev`, `gettext`, `librsvg2-bin` and the other missing tools.
+2. User gives feedback on the app icon renders (16, 48, 256 px).
+3. Build `ittai-ui`: theme manager (system/light/dark via AdwStyleManager, accent color, glass mode, reduced motion) and widgets (Card, ToolCard, SectionHeader, SearchEntry, Toast, EmptyState, CapabilityNotice, PrimaryButton, ToggleRow, IconTile).
+4. Build `apps/ittai-dashboard`: AdwApplication, sidebar pages (Home, All Tools, Plugin Store, Installed Plugins, Favorites, Recent Activity, Settings), empty states, live theme and glass switching with persistence, brand header, icon in window and shell.
+5. Run `scripts/extract-strings.sh`, generate `po/ittai.pot` and test a translation compile.
+6. Launch the dashboard on Wayland and X11, check light, dark, system and all glass modes, take screenshots of both themes.
+7. Run fmt, clippy and tests; update `PROJECT_HANDOFF`; commit.
+8. Later: define plugin SDK contract, platform tool detection, first tool pack, Flatpak packaging.

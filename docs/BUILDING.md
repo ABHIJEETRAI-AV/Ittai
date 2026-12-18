@@ -55,13 +55,27 @@ The release `opt-level` is not chosen yet. Benchmark `opt-level = 3` against `op
 
 ## System packages
 
-Install packages for GTK4, libadwaita and the external tools:
+Install packages for GTK4, libadwaita, gettext, SVG rendering and the external tools:
 
 ```
-sudo apt install -y libgtk-4-dev libadwaita-1-dev tesseract-ocr qpdf ffmpeg flatpak flatpak-builder mold sccache
+sudo apt install -y libgtk-4-dev libadwaita-1-dev gettext librsvg2-bin tesseract-ocr qpdf ffmpeg flatpak flatpak-builder mold sccache
 ```
 
-Missing tools are not fatal in Phase 0. The platform layer must detect each tool at runtime and show a clear capability notice when a tool is absent.
+Missing external tools are not fatal. The platform layer must detect each tool at runtime and show a clear capability notice when a tool is absent.
+
+Icons are generated and rendered with Python (PyGObject Rsvg, which is already on this machine):
+
+```
+python3 scripts/generate-icons.py
+python3 scripts/render-brand.py
+./scripts/install-icons.sh
+```
+
+Extract translation strings with gettext:
+
+```
+./scripts/extract-strings.sh
+```
 
 ## Licenses
 
