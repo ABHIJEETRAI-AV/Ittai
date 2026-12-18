@@ -170,3 +170,53 @@ One entry per decision. Context, choice, alternatives, date.
 - Choice: One AdwApplication window with sidebar ListBox (Home, All Tools, Plugin Store, Installed Plugins, Favorites, Recent Activity, Settings), empty states for unimplemented pages, brand mark + app icon, keyboard focus starting in the sidebar, and accessible labels. Home reads only the embedded index. All Tools loads usage lazily when shown (first DB open, verified no data dir exists at startup before visiting All Tools), searches with frecency, and launches tools with a toast. Recent Activity reads `tool_usage` lazily on visit. Settings applies theme/accent/glass/reduced-motion live through ThemeManager::with_persist writing settings.toml; verified Light -> Dark changes the window and writes `theme = "dark"`. Screenshots via offscreen `WidgetPaintable` + CairoRenderer (`cargo run -p ittai-dashboard --example screenshot`), saved under `docs/screenshots/` for light/dark Home and All Tools/Settings.
 - Alternatives: Opening SQLite at startup (forbidden), applying theme only after restart.
 - Date: 2026-12-18
+
+## D-025: Simple app icon replaces the prism artwork
+
+- Context: User asked for a simpler app icon and to finish the icon install step.
+- Choice: Master `assets/branding/ittai.svg` is a rounded indigo-to-cyan square with one lowercase `i` mark (bright dot and rounded stem). Symbolic variant uses the same dot and stem. Rendered PNGs at 16, 24, 32, 48, 64, 128, 256 and 512 px plus scalable/symbolic SVGs. `scripts/install-icons.sh` copies the hicolor layout to `~/.local/share/icons/hicolor`, installs the desktop entry and runs `gtk-update-icon-cache -f -t`. Verified: `desktop-file-validate` exit 0; `Gtk.IconTheme` lookup resolves `io.github.abhijeet-rai.Ittai` to the installed 256 px PNG; icon visible in the sidebar/window screenshots; `gtk-launch io.github.abhijeet-rai.Ittai` starts the dashboard. Shell app-grid visual capture is a documented limitation (shell screenshot API not usable from this session); installed layout, cache, desktop entry and theme lookup are verified.
+- Alternatives: Keep the earlier prism/crystal artwork (rejected: too busy at small sizes and user asked for simple), logo text (fails at 16 px).
+- Date: 2026-12-18
+
+## D-026: Translation coverage check and string extraction
+
+- Context: xgettext now exists; UI strings must not bypass the translation function.
+- Choice: `scripts/extract-strings.sh` scans `apps/`, `crates/` and `tools/` from the workspace root so POT references are relative; ran it with xgettext and produced `po/ittai.pot` (105 message entries). Added `crates/ittai-core/tests/translation_check.rs`: scans non-test Rust sources for raw string literals in common GTK text constructors/setters (`Label::new(Some("...`, `Button::with_label("...`, `set_label`, `set_title`, `set_placeholder_text`, `set_tooltip_text`, `set_text`, `set_markup`, `set_subtitle`) and fails with file/line. Brand literals `ittai` and `Ittai` are the only allowed exceptions. A second test proves the scanner flags `Label::new(Some("Hello"))` and allows `Some(&tr("Hello"))`.
+- Alternatives: xgettext alone (does not fail when a direct literal is added), regex on POT contents (misses unextracted literals).
+- Date: 2026-12-18
+
+## D-027: Lazy dashboard pages, keyboard navigation and live theme following
+
+- Context: Prompt 1 requires pages built lazily, honest notices, full keyboard navigation and live persistent theme/glass switching including open tool windows.
+- Choice: Dashboard `build_page` constructs a page only when its sidebar row is selected and caches it. Plugin Store, Installed Plugins and Favorites use `placeholder_page`: a `CapabilityNotice` naming the missing dependency (plugin manifest/loader; tool detail page and star action) plus an `EmptyState`. Sidebar starts with focus on the first row; an EventControllerKey on the list handles Up/Down/Home/End and a window controller handles Ctrl+1..7. Widgets gained accessible labels (Card "Card panel", SectionHeader title/subtitle, PrimaryButton/button visible label, ToggleRow row + switch). `ThemeManager` gained `ThemeWatch`/`watch_theme_file`, and `ittai-plugin-sdk::watch_theme` reloads changed settings from the directory monitor. About and the new-tool template call `load_theme_state()` and `watch_theme(...)`, so open tool windows follow dashboard theme/glass changes.
+- Verification: Xvfb X11 isolated run: Down key moved Home -> All Tools and created the lazy DB; Ctrl+3 opened Plugin Store placeholder; dashboard PID 291845 spawned About PID 291937; switching Settings System -> Light updated `settings.toml`, changed dashboard luminance 36.6 -> 241.3 and About luminance 34.7 -> 239.1 with the same PIDs; switching back to Dark restored About to 34.7; glass `translucent` persisted; closing About left only dashboard, closing dashboard left no processes; direct About close exit code 0.
+- Alternatives: Eagerly building all pages (wastes startup time and risks DB/index work), polling settings timers (misses atomic renames/faster feedback), cross-process D-Bus theme service (more moving parts for one settings file).
+- Date: 2026-12-18
+
+## D-028: Widget gallery and screenshot matrix
+
+- Context: Every ittai-ui widget must be inspectable in every theme and glass mode.
+- Choice: `crates/ittai-ui/examples/gallery.rs` builds all widgets (Card variants, ToolCard, SectionHeader, SearchEntry, Toast auto-shown plus button, EmptyState, CapabilityNotice, PrimaryButton, button, ToggleRow, icon tiles) with live Theme and Glass dropdowns plus Reduce motion, and supports offscreen `--theme system|light|dark --glass auto|translucent|solid --out file`. `docs/screenshots/` holds 27 dashboard images (`dashboard-<page>-<theme>-<glass>.png` for home/all-tools/settings), 9 gallery images (`gallery-<theme>-<glass>.png`) and one Wayland probe (`wayland-probe-all-tools-dark-auto.png`). Image diffs confirm glass and theme images differ; system resolves to desktop `prefer-dark` so system matches dark. `docs/design.md` documents classes, accessible labels and screenshot names.
+- Alternatives: Screenshot only one mode, or hand-written HTML mockups (not the real GTK widgets).
+- Date: 2026-12-18
+
+## D-029: Plugin SDK re-exports used by about and tool scaffolding
+
+- Context: Prompt 2 item 8 requires the SDK to re-export ToolSpec, theme and launch helpers, with About ittai using them; item 7 requires scaffolded UI to compile.
+- Choice: `tools/core` depends on `ittai-plugin-sdk` instead of direct core/ui imports. About schema/contract/launch/theme imports come from the SDK; `about::json_command()` uses `command_for`; About UI uses `ThemeManager`, `load_theme_state` and `watch_theme`. SDK also re-exports `ToolIndex` and `ThemeWatch` and has tests for crates/helpers. `xtask` templates now generate packs depending on `ittai-plugin-sdk`, with a UI module using the re-exported ittai-ui widgets and live theme watch. Verified in a scratch copy: `cargo run -p xtask -- new-tool demo sample-tool`, `cargo check -p ittai-tools-demo --all-targets`, `cargo test -p ittai-tools-demo` all passed.
+- Alternatives: Keep direct crate imports in About (does not prove SDK surface), scaffold plain module without compiling (rejected by the "compiles" requirement).
+- Date: 2026-12-18
+
+## D-030: Performance documentation and latest search numbers
+
+- Context: Search benchmark numbers need to be recorded with machine, profile and method.
+- Choice: Added `docs/performance.md` with machine (Ubuntu 26.04.1, Linux 7.0.0-43-generic x86_64, 12th Gen Intel Core i5-1235U, 12 logical CPUs, 14 GiB RAM, rustc/cargo 1.100.1), release profile (thin LTO, codegen-units 1, panic abort, strip, opt-level 3), method (`cargo run --release -p ittai-core --example search_bench`, 6 queries x 200 iterations, 500/5,000 synthetic tools, warm-up, single-threaded, includes sorting/allocations) and verbatim output: 500 tools 1,126.8 ms total / 0.939 ms per search / 939.0 us; 5,000 tools 10,843.8 ms total / 9.037 ms per search / 9,036.5 us. D-019 remains the earlier run; difference is run-to-run variation (~4 percent at 5,000).
+- Alternatives: Update D-019 in place (loses history).
+- Date: 2026-12-18
+
+## D-031: Verification limits on this desktop (documented, not stubbed)
+
+- Context: Step 6 requires Wayland and X11 verification, icon in shell and clean process exit; some desktop interfaces are restricted.
+- Choice: Interactive automation (clicks, keys, window move, PID/theme switch) ran on an isolated Xvfb X11 display using the local Xvfb binary (xvfb-run is not installed). The real Wayland session was verified by launching the dashboard (`GDK_BACKEND=wayland`): it stayed running with no errors and no DB at startup, stopped on SIGTERM, and the offscreen screenshot example produced `wayland-probe-all-tools-dark-auto.png`. GNOME Shell screenshot access is not granted to unprivileged callers here, so the shell app-grid icon is verified through installed hicolor files, icon-theme cache, desktop entry validation, `gtk-launch` and `Gtk.IconTheme` lookup rather than a shell screenshot. `wl-clipboard` and `xclip`/`xsel` are missing; `ittai doctor` reports Clipboard backend `none` with apt hints instead of pretending a backend works.
+- Alternatives: Fake shell capture or mock clipboard (forbidden by AGENTS rules); demanding the user install tools before recording the limitation (no, the task asks to document what cannot work).
+- Date: 2026-12-18

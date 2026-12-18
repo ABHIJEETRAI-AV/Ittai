@@ -2,7 +2,12 @@
 
 | Tool id | Pack | Status | Tests | Platform notes |
 |---|---|---|---|---|
-| about | core | Working sample | 3 unit tests in `tools/core/src/about.rs`; pack index and launch tests | System, icon `star`, pack tier, no file arguments. Launches from dashboard as its own process and exits 0 on window close. |
+| about | core | Working sample | 6 tests in tools/core (4 in about.rs, 2 pack tests) | System, icon `star`, pack tier, no file arguments. Imports schema, contract, theme and launch helpers from `ittai-plugin-sdk`, follows live theme changes while open, launches from the dashboard as its own process and exits 0 on window close. |
+
+`cargo xtask new-tool` scaffolds a new pack/tool that depends on
+`ittai-plugin-sdk` and compiles its UI module against `ittai-ui`. Checked on a
+scratch copy with `cargo check -p ittai-tools-demo --all-targets` and
+`cargo test -p ittai-tools-demo`.
 
 ## External tools on this machine
 

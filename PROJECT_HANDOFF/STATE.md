@@ -1,70 +1,143 @@
 # State
 
-Phase: 2 - data model, tool contract, platform detection, search and dashboard shell (complete, ready for review)
+Phase: Prompt 1 closure and Prompt 2 audit complete. Prompt 3 not started.
 
-## What works
+## Prompt 1 closure
 
-- `ittai-core`: one `ToolSpec` schema (serde, validation, launch tier detection), tool contract parser (`run <id>`, `--json`, `--print-spec`, file args), launch command builders, compact generated index loader (`assets/index/tools.json` embedded with `include_str!`), fuzzy search with `nucleo-matcher` 0.3.1 + small-typo fallback + 7-day half-life frecency, shared theme enums.
-- `ittai-storage`: XDG paths, TOML settings with atomic save, SQLite migrations 1 and 2 (`favorites`, `activity`, `tool_usage`), `record_tool_launch`, `tool_usage`, `recent_tool_usage`. 17 tests.
-- `ittai-ui`: `ThemeManager` (tokens at priority 600, light/dark at 610, components at 620; AdwStyleManager scheme; accent and glass classes; reduced motion via `prefers-reduced-motion`; persistence callback), widgets (`card*`, `section_header`, `hairline`, `brand_mark`, `icon_tile`, `badge`, `ToolCard`, `SearchEntry`, `empty_state`, `capability_notice`, `primary_button`, `button`, `ToggleRow`, `Toast`), `ToolWindow`.
-- `ittai-platform`: `PlatformCapabilities` detection, 30 s cache, portal introspection, compositor/layer-shell heuristics, clipboard backend options, binary discovery with tesseract languages, distro-family install hints, doctor report; 10 tests.
-- `ittai doctor [--json]`: works on this machine; all 7 portals available, clipboard backend none (wl-clipboard missing), tesseract/qpdf/gs/pdftoppm/ffmpeg/bwrap present, hints for layer-shell and `sudo apt install -y wl-clipboard`.
-- `cargo xtask index` and `cargo xtask new-tool <pack> <id>` with unit tests. Index is generated and matches `tools/core`.
-- `ittai-tools-core` pack with About ittai (`about`): GUI window, `run about --json`, `--print-spec`, file args rejected with exit 2. 5 tests.
-- `ittai-plugin-sdk` stub re-exporting ToolSpec, contract, launch, theme/widget helpers, ToolWindow and settings loaders.
-- Dashboard: 7 pages (Home, All Tools, Plugin Store, Installed Plugins, Favorites, Recent Activity, Settings), empty states, live theme/accent/glass/reduced-motion saved to `settings.toml`, sidebar keyboard navigation, accessible labels, app icon in sidebar and default window icon. All Tools is wired to the embedded index with search and frecency; launches About as a separate process and records usage lazily. SQLite is not opened at startup (verified: no data dir before visiting All Tools).
-- Verified on Xvfb/X11: clicking All Tools opened the DB lazily, clicking the About card spawned `ittai-tools-core run about` as its own process, recorded `use_count`, showed a "Launched: About ittai" toast, and closing the About window ended the process. Direct window close exited with code 0. Live Settings Light -> Dark updated the window and wrote `theme = "dark"` to `settings.toml`.
-- Screenshots in `docs/screenshots/`: `light-home.png`, `dark-home.png`, `light-all-tools.png`, `dark-settings.png`, rendered offscreen from the real UI with `cargo run -p ittai-dashboard --example screenshot`.
-- Search benchmark recorded in `DECISIONS.md` D-019: 500 tools 0.938 ms/search, 5,000 tools 8.675 ms/search (release).
-- Pack vs standalone size recorded in `DECISIONS.md` D-023: pack 505,744 bytes vs standalone About 447,376 bytes (release, one tool).
-- Translation extraction now includes `tools/`; `po/ittai.pot` generated with `scripts/extract-strings.sh` (xgettext available).
-- Workspace checks pass: `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`.
+- Environment verified: `pkg-config --modversion gtk4 libadwaita-1` gives
+  4.22.4 and 1.9.1. `xgettext`, `rsvg-convert`, `tesseract`, `qpdf`, `ffmpeg`,
+  `flatpak`, `flatpak-builder`, `mold`, `sccache`, `gtk-update-icon-cache`,
+  `desktop-file-validate` and `gtk-launch` are on PATH. `xvfb-run` and
+  `wl-clipboard`/`xclip` are missing; X11 checks use the local Xvfb binary at
+  `/tmp/ittai-xvfb/root/usr/bin/Xvfb`. `wl-clipboard` is a tool requirement,
+  not a build dependency, so `ittai doctor` reports it as missing.
+- `AGENTS.md` now says: if a required system dependency is missing, stop and
+  ask with the exact apt command; never build around it with stubs or
+  untested code.
+- App icon changed to a simple mark: rounded indigo-to-cyan square with one
+  lowercase `i` (dot and rounded stem). Rendered PNGs 16, 24, 32, 48, 64, 128,
+  256, 512 plus scalable and symbolic SVGs. `./scripts/install-icons.sh`
+  installed them into `~/.local/share/icons/hicolor`, installed the desktop
+  entry and refreshed the cache with `gtk-update-icon-cache -f -t`. `Gtk.IconTheme`
+  lookup resolves `io.github.abhijeet-rai.Ittai` to the installed 256 px PNG.
+  `desktop-file-validate` passes and `gtk-launch io.github.abhijeet-rai.Ittai`
+  starts the dashboard. The icon shows in the dashboard sidebar header and
+  window title area (all new screenshots). Shell app-grid visual capture is a
+  documented limitation: the shell screenshot API is not usable from this
+  session (unprivileged access), so shell presence is verified by the
+  installed hicolor layout, cache, desktop entry and icon-theme lookup.
+- Strings: `scripts/extract-strings.sh` works with `xgettext` (now scans
+  `apps/`, `crates/` and `tools/`, and writes relative source paths). It
+  produced `po/ittai.pot` with 105 message entries (creation date
+  2026-12-19 00:42 +0530). `crates/ittai-core/tests/translation_check.rs`
+  scans UI source for raw string literals in common GTK text constructors and
+  fails unless they go through `tr`; brand words `ittai`/`Ittai` are the only
+  exceptions. Its unit test confirms the scanner detects bypasses.
+- `ittai-ui`: `ThemeManager` handles system/light/dark through `AdwStyleManager`,
+  accent classes, glass Auto/Translucent only/Solid, and reduced motion live.
+  `ThemeWatch`/`watch_theme_file` watch the settings directory for live
+  updates. Widgets: Card (`.ittai-card`), ToolCard (`button.ittai-tool-card`),
+  SectionHeader (`.ittai-section-header`), SearchEntry (`entry.ittai-search-entry`),
+  Toast (`.ittai-toast`), EmptyState (`.ittai-empty-state`), CapabilityNotice
+  (`.ittai-capability-notice`), PrimaryButton (`button.ittai-primary`), ToggleRow
+  (`.ittai-toggle-row`). Each has accessible labels documented in
+  `docs/design.md`. `cargo run -p ittai-ui --example gallery` shows every
+  widget with live theme and glass controls, renders offscreen with
+  `--theme/--glass/--out`, and includes an auto-shown toast.
+- Dashboard: 7 pages built lazily on first selection; placeholder pages show
+  CapabilityNotice + EmptyState naming the missing dependency/action
+  (Plugin Store and Installed Plugins depend on plugin manifest/loader;
+  Favorites depends on the tool detail page/star action). Sidebar starts on
+  the first row; Up/Down/Home/End move pages and Ctrl+1..7 jump directly.
+  Verified with Xvfb: Down moved Home -> All Tools and created the lazy DB;
+  Ctrl+3 opened Plugin Store with its notice and empty state.
+- Settings persists theme, accent, glass and reduce motion to `settings.toml`
+  and applies live. Open tool windows follow theme/glass changes through the
+  SDK settings watcher.
 
-## How to run it
+## Prompt 2 audit and finishes
 
-```
-cargo build -p ittai-dashboard -p ittai-tools-core -p ittai-cli
-PATH="$PWD/target/debug:$PATH" ./target/debug/ittai-dashboard
-./target/debug/ittai doctor
-./target/debug/ittai-tools-core run about --json
-cargo run --release -p ittai-core --example search_bench
-cargo run -p ittai-dashboard --example screenshot -- --theme dark --page all-tools --out /tmp/all-tools.png
-```
+| Item | Status | Evidence |
+|---|---|---|
+| 1 ToolSpec | Done | `crates/ittai-core/src/tool.rs`, serde roundtrip/default/validation tests (22 core tests pass). |
+| 2 Launch tiers | Done | `ToolSpec::tier`/`pack_name` tests, `DECISIONS.md` D-017 and D-023 size measurement. |
+| 3 Tool contract | Done | `contract.rs`, `docs/tool-contract.md`; checked `--print-spec`, `run about --json`, file rejection exit 2, GUI exit 0. |
+| 4 Tool index | Done | `xtask index`, `assets/index/tools.json` (1 tool, 499 bytes), `ToolIndex::embedded`, pack index test, `ToolIndex::validate` tests. |
+| 5 Search | Done | `search.rs` tests (name/keyword/category typo, frecency tie-break), SQLite `tool_usage` migration 2, `docs/performance.md` with machine/profile/method/numbers. |
+| 6 ittai-platform + doctor | Done | 10 platform tests; full `ittai doctor` output captured (7 portals ok, layer-shell unsupported, clipboard none, all binaries except wl-clipboard). |
+| 7 xtask new-tool | Done | Scaffold tested in a scratch workspace copy: `new-tool demo sample-tool`, `cargo check -p ittai-tools-demo --all-targets`, `cargo test -p ittai-tools-demo` passed. Template now uses SDK/UI and compiles. |
+| 8 plugin SDK | Done | `ittai-plugin-sdk` re-exports ToolSpec, contract, launch helpers, theme types, ThemeManager, ThemeWatch/watch_theme, widgets, ToolWindow, ToolIndex and settings helpers; About imports only the SDK for schema/contract/theme/launch and has a launch-helper test. |
+| 9 About ittai | Done | `tools/core` pack, All Tools from embedded index, launched as separate process from dashboard, closed cleanly; see verification below. |
 
-## Known problems
+## Verification on this machine
 
-- App icon artwork feedback from the user is still pending before the design is locked.
-- `wl-clipboard` (and `xclip`/`xsel`) are not installed, so `ittai doctor` reports clipboard backend `none`. Install with `sudo apt install -y wl-clipboard` (and `xclip` for X11).
-- Plugin loading and the plugin manifest are not implemented yet; the SDK is a stub.
-- Only the About sample tool exists; no heavy standalone tools yet, so the size measurement uses a temporary standalone About example (removed after measuring).
-- The dashboard Favorites/Plugin Store/Installed Plugins pages are honest empty states; favorites marking and plugin installation are later prompts.
-- `po/ittai.pot` exists but no translated `.po` files or compiled catalogs yet.
+- X11 (Xvfb `:99`, 1920x1400): fresh isolated config/data.
+  - Dashboard PID 291845. Before opening All Tools: `data/ittai` absent. After
+    clicking All Tools / pressing Down: `ittai.db` created.
+  - About launched from All Tools card: PID 291937, parent PID 291845
+    (`/home/abhijeet-rai/DEV/Ittai/target/debug/ittai-tools-core run about`).
+  - Moved About window to (1160, 40) and switched dashboard Settings
+    System -> Light while About stayed open: `settings.toml` changed to
+    `theme = "light"`; dashboard window luminance changed 36.6 -> 241.3 and
+    About window luminance changed 34.7 -> 239.1 with the same PIDs. Switching
+    back to Dark restored About luminance to 34.7. Glass changed to
+    `translucent` and was written to `settings.toml`.
+  - Closing About removed PID 291937; only dashboard 291845 remained. Closing
+    dashboard left no `ittai-dashboard` or `ittai-tools-core` processes.
+    SQLite `tool_usage` had `('about', 1, 1797621441)`.
+  - Direct `ittai-tools-core run about` + window close exited with code 0.
+- Wayland (`WAYLAND_DISPLAY=wayland-0`): dashboard launched with
+  `GDK_BACKEND=wayland`, stayed running with no startup errors and no DB at
+  startup. A Wayland offscreen screenshot probe rendered
+  `docs/screenshots/wayland-probe-all-tools-dark-auto.png`. Interactive
+  clicks and PID/theme checks cannot be automated on the live Wayland session
+  without controlling the user session, so those ran on Xvfb/X11.
+- Screenshots in `docs/screenshots/`:
+  - 27 dashboard images: `dashboard-<page>-<theme>-<glass>.png` for `home`,
+    `all-tools`, `settings`; themes `light`, `dark`, `system`; glass `auto`,
+    `translucent`, `solid`.
+  - 9 gallery images: `gallery-<theme>-<glass>.png`.
+  - 1 Wayland probe: `wayland-probe-all-tools-dark-auto.png`.
+  - System screenshots resolve to the desktop preference (`prefer-dark`), so
+    system matches dark; glass modes differ in pixels (checked with image
+    diff).
+
+## Search performance (latest)
+
+`docs/performance.md`: 500 tools 1,126.8 ms total / 0.939 ms per search;
+5,000 tools 10,843.8 ms total / 9.037 ms per search. Machine: Ubuntu 26.04.1,
+Linux 7.0.0-43-generic x86_64, 12th Gen Intel Core i5-1235U (12 logical
+CPUs), 14 GiB RAM, rustc/cargo 1.100.1. Release profile: thin LTO,
+codegen-units 1, panic abort, strip. Method: `search_bench`, 6 queries x 200,
+500/5,000 synthetic tools, warm-up, single-threaded.
+
+## Checks
+
+`cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets -- -D warnings`,
+`cargo test --workspace`, `cargo xtask index` pass (see final report for
+counts/output).
+
+## Known limitations
+
+- `wl-clipboard` and `xclip`/`xsel` are not installed, so the Clipboard
+  backend is `none`; documented with apt hints in `ittai doctor`.
+- Shell app-grid icon capture is not possible from this session (shell
+  screenshot API unavailable/denied); icon installation and lookup are
+  verified.
+- Task automation under Wayland is not available; Wayland launch + render
+  probe verified, interactive checks done under Xvfb X11.
+- Plugin loading/manifest and real standalone tools are later work; only the
+  About sample tool exists.
+- `po/ittai.pot` exists; no translated `.po` files or compiled catalogs yet.
 
 ## Environment report (2026-12-18)
 
 | Item | Value |
 |---|---|
 | Distro | Ubuntu 26.04.1 LTS (Resolute Raccoon) |
-| Desktop | GNOME (`ubuntu:GNOME`) |
+| Desktop | GNOME (`ubuntu:GNOME`), color-scheme `prefer-dark` |
 | Session | Wayland (`XDG_SESSION_TYPE=wayland`, `wayland-0`) |
-| Rust | rustc 1.100.1, cargo 1.100.1 (`stable-x86_64-unknown-linux-gnu`) |
-| GTK runtime | 4.22.4 |
-| libadwaita runtime | 1.9.1 |
-| GTK4/libadwaita dev files | now found by pkg-config (4.22.4 / 1.9.1) |
-| Python GI | Gtk 4.0, Adw 1, Rsvg 2.61.3, GdkPixbuf available |
-| xgettext / rsvg-convert | available |
-
-| Tool | Status | Source |
-|---|---|---|
-| tesseract | present | /usr/bin/tesseract (eng, osd) |
-| qpdf | present | /usr/bin/qpdf |
-| gs | present | /usr/bin/gs |
-| pdftoppm | present | /usr/bin/pdftoppm |
-| ffmpeg | present | /usr/bin/ffmpeg |
-| bwrap | present | /usr/bin/bwrap |
-| flatpak | present | /usr/bin/flatpak |
-| flatpak-builder | present | /usr/bin/flatpak-builder |
-| mold | present | /usr/bin/mold |
-| sccache | present | /usr/bin/sccache |
-| wl-clipboard | missing | `sudo apt install -y wl-clipboard` |
-| xclip/xsel | missing | `sudo apt install -y xclip` for the X11 clipboard backend |
+| Rust | rustc 1.100.1, cargo 1.100.1 |
+| GTK / libadwaita | 4.22.4 / 1.9.1 (dev files found by pkg-config) |
+| Tools on PATH | xgettext, rsvg-convert, tesseract, qpdf, gs, pdftoppm, ffmpeg, bwrap, flatpak, flatpak-builder, mold, sccache |
+| Missing | wl-clipboard, xclip/xsel, xvfb-run (local Xvfb binary used) |
