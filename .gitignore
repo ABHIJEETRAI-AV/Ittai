@@ -1,0 +1,6 @@
+/target/
+**/*.rs.bk
+.freebuff/
+*.swp
+.idea/
+.vscode/

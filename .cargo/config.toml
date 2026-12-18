@@ -1,0 +1,7 @@
+# Shared target directory for all workspace members and crates.
+[build]
+target-dir = "target"
+
+# Enable the mold linker once mold is installed (see docs/BUILDING.md):
+# [target.x86_64-unknown-linux-gnu]
+# rustflags = ["-C", "link-arg=-fuse-ld=mold"]

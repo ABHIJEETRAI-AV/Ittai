@@ -1,0 +1,47 @@
+# AGENTS.md
+
+Rules for everyone who works on ittai. Read this before you change code.
+
+## Product
+- ittai is lightweight, offline-first and private.
+- No accounts, no analytics, no root.
+- Build only what the current task asks for.
+
+## Stack
+- Rust stable, gtk4-rs, libadwaita, gio/glib, ashpd, rusqlite, serde.
+- Banned: Electron, Tauri, webviews, Node, dynamic loading of third-party Rust libraries as plugins.
+- One process per tool. A tool never initializes another tool.
+
+## Dependencies
+- Every new crate gets a one-line justification in `PROJECT_HANDOFF/DECISIONS.md`.
+- Run a cargo-deny license check for new crates (`deny.toml` holds the allowlist).
+- Look at what the crate pulls in before you add it.
+- No async runtime in GTK apps unless an ADR justifies it. Use the glib main context and gio async.
+
+## Honesty
+- No dead buttons, no fake progress, no mocked success.
+- If a feature cannot work on this desktop, show a clear capability notice that says what to do.
+- Never fake a feature to tick a checklist.
+
+## File safety
+- Never delete or overwrite a file without a preview and explicit confirmation.
+- Move files to the trash instead of deleting them.
+- Never modify originals in place by default.
+
+## Design and docs
+- Follow the tokens in `assets/styles` once they exist.
+- No emoji in UI chrome or docs.
+- Write docs plainly, without template phrasing.
+
+## Workflow
+- Small commits with clear messages.
+- Run `cargo fmt`, clippy and tests before every commit.
+- Build only what you touch. Use `cargo check -p <crate>` while iterating.
+- Release builds only at checkpoints.
+- Update `PROJECT_HANDOFF/` at the end of every session.
+
+## Build profiles
+- Dev: `debug = 1`, `split-debuginfo`, dependencies at `opt-level = 1`.
+- Release: `lto = "thin"`, `codegen-units = 1`, `panic = "abort"`, `strip = true`.
+- Choose `opt-level = "s"` or `3` for release by benchmark later, not by guess.
+- Use the mold linker when it is installed. See `docs/BUILDING.md`.
