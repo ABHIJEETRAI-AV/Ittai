@@ -64,6 +64,25 @@ The release profile uses thin LTO, one codegen unit, abort on panic and stripped
 
 The release `opt-level` is not chosen yet. Benchmark `opt-level = 3` against `opt-level = "s"` on real workloads before you pick one, and record the result in `PROJECT_HANDOFF/DECISIONS.md`.
 
+## Debian package
+
+Build an installable `.deb` for the current host architecture:
+
+```
+scripts/build-deb.sh
+sudo apt install ./dist/ittai_0.1.0_amd64.deb
+```
+
+The script builds the release `ittai` binary, stages `/usr/bin/ittai`, the
+desktop entry, the D-Bus host service, the hicolor icon theme and license
+files, then computes runtime dependencies with `dpkg-shlibdeps`. Output goes to
+`dist/` (ignored by git) unless you pass another output directory. Set
+`SKIP_BUILD=1` to reuse an existing `target/release/ittai`.
+
+The binary links GTK 4.22 and libadwaita 1.9, so build and install the package
+on a distribution with those library versions (for example Ubuntu 26.04 or
+newer). After install, open "Ittai" from the app grid or run `ittai dashboard`.
+
 ## System packages
 
 Install packages for GTK4, libadwaita, gettext, SVG rendering and the external tools:

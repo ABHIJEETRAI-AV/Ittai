@@ -122,6 +122,10 @@ Home bento, All Tools grid, marked app icon reset-a, feel gates and smoke.
   692x467). Representative tool windows reviewed in light and dark. Chosen
   mark reset-a replaced the old icon assets; user pick recorded in
   `docs/branding-options/reset-sheet.png`.
+- Release packaging: `scripts/build-deb.sh` creates
+  `dist/ittai_0.1.0_amd64.deb` (2.5 MB). Package metadata, desktop entry and
+  icon/license layout verified; extracted binary opened the dashboard and
+  launcher under Xvfb without errors. Release `v0.1.0` carries the `.deb`.
 
 ## Known gaps
 

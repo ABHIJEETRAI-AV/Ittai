@@ -357,3 +357,15 @@ One entry per decision. Context, choice, alternatives, date.
 - **D-072 App mark A installed.** Master `assets/branding/ittai.svg` is the chosen reset-a geometry: yellow `#FFD000` square, black pill stem (`x14 y26 w16 h30 rx8`) and offset black square dot (`x34 y10 16x16`). Rendered PNGs at 16-512 px replace the old icon in `assets/icons/hicolor/<size>x<size>/apps/io.github.abhijeet-rai.Ittai.png`; scalable and symbolic SVGs installed; previews in `assets/branding/renders/`. Earlier option/reset sources stay for history.
 - **D-073 Rollout through shared UI and tools.** `ittai-ui` added `display_font.rs`, `motifs.rs`, `riso_glyph`/`riso_glyph_from_name`, `glyph_button`/`set_glyph_icon`, updated `brand_mark`, `icon_tile`, `empty_state`, `ToolCard`, `header_button` and capability/error icons. Tool inline icon call sites in calculator, quick notes, world clock and unit converter switched to Phosphor action glyphs. Generic `button` CSS restyles plain tool buttons; header window controls, dropdown and spin buttons reset. Dashboard gained `Page::Home` (default), Home bento with search, 4-column All Tools grid with mixed card shapes/fills and category motifs, yellow dotted nav rail, updated Plugin Store empty state and `dashboard [home|tools|plugin-store|settings]` CLI mapping. Launcher got an inner `ittai-launcher-frame` so the hard shadow is inside the window bounds. `launcher_screenshot.rs` example added.
 - **Verification.** `cargo xtask feel all`: 15/15 pass, zero stalls, visible 133-185 ms (baseline 123-156, budget 250). `cargo xtask smoke`: 30/30 light/dark pass under Xvfb cairo, widget counts 35-472. `cargo clippy --workspace --all-targets -- -D warnings` and `translation_check` pass. CSS loads with no parser warnings. Screenshots: `docs/screenshots/{home,all-tools,plugin-store,settings,launcher}-{light,dark}.png` plus 30 tool images. `po/ittai.pot` re-extracted. Not checked on a live GL/Vulkan desktop; `reference/` still missing.
+
+## Release packaging (2026-12-20): Debian package
+
+- **D-074 Debian package script.** `scripts/build-deb.sh` builds the release
+  `ittai` binary and stages `/usr/bin/ittai`, the desktop entry, the D-Bus host
+  service, the full hicolor icon theme and project/asset license texts. Runtime
+  dependencies come from `dpkg-shlibdeps` on the build host. Output goes to
+  `dist/ittai_<version>_<arch>.deb` (ignored by git). Built `ittai_0.1.0_amd64.deb`
+  (2.5 MB, installed size 8,636 KiB); `dpkg-deb --info`, `desktop-file-validate`
+  and extracted-binary dashboard/launcher launches under Xvfb passed. The
+  binary requires GTK 4.22 (`libgtk-4-1 >= 4.21.5` from shlibdeps) and glibc
+  2.39, so install on Ubuntu 26.04 or newer. Published as release `v0.1.0`.
