@@ -687,6 +687,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "ittai-fileops"
+version = "0.1.0"
+dependencies = [
+ "gio",
+ "ittai-storage",
+ "rusqlite",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ittai-host"
 version = "0.1.0"
 dependencies = [
