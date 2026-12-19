@@ -249,5 +249,5 @@ pub fn run() -> ExitCode {
             });
         }
     });
-    ExitCode::from(app.run().get())
+    ExitCode::from(app.run_with_args::<&str>(&[]).get())
 }

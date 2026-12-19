@@ -965,7 +965,7 @@ fn run_dashboard_app(initial_page: Page) -> ExitCode {
             window.present();
         }
     });
-    ExitCode::from(app.run().get())
+    ExitCode::from(app.run_with_args::<&str>(&[]).get())
 }
 
 /// Entry point for `ittai dashboard [page]`.

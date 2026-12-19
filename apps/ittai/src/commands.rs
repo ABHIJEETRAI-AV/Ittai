@@ -19,6 +19,7 @@ pub const PAGES: [&str; 3] = ["tools", "plugin-store", "settings"];
 
 pub fn usage() -> String {
     "Usage:
+  ittai                                           Open the dashboard
   ittai tool <id> [--json] [options] [files...]   Run one tool (own process)
   ittai daemon                                    Background daemon and global shortcut
   ittai toggle                                    Show or hide the search bar (starts the daemon)

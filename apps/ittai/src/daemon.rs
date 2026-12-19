@@ -787,5 +787,5 @@ pub fn run() -> ExitCode {
         let _ = state;
     });
     app.connect_activate(|_| {});
-    ExitCode::from(app.run().get())
+    ExitCode::from(app.run_with_args::<&str>(&[]).get())
 }

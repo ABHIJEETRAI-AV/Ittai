@@ -14,8 +14,16 @@ fn main() -> ExitCode {
         return ExitCode::SUCCESS;
     }
     let Some(command) = args.first().map(String::as_str) else {
-        print!("{}", ittai::commands::usage());
-        return ExitCode::SUCCESS;
+        // Running the app file with no arguments opens the dashboard.
+        #[cfg(feature = "dashboard")]
+        {
+            return ittai::dashboard::run_command(&[]);
+        }
+        #[cfg(not(feature = "dashboard"))]
+        {
+            print!("{}", ittai::commands::usage());
+            return ExitCode::SUCCESS;
+        }
     };
     let rest = &args[1..];
     match command {
