@@ -6,6 +6,7 @@ use std::process::ExitCode;
 use ittai_plugin_sdk::{RunRequest, ToolSpec};
 
 pub mod common;
+pub mod organizer_ui;
 pub mod renamer_ui;
 
 /// Tool specs in this pack, from the GUI-free logic crate.
@@ -35,14 +36,14 @@ fn print_json(result: Result<serde_json::Value, String>, tool: &str) -> ExitCode
 /// Dispatch a `run <id>` request to the matching UI or headless module.
 pub fn run_tool(request: &RunRequest) -> ExitCode {
     match request.id.as_str() {
-        "bulk-renamer" => {
+        "smart-organizer" => {
             if request.json {
                 print_json(
-                    ittai_files_logic::renamer::run_headless(&request.extra),
-                    "bulk-renamer",
+                    ittai_files_logic::organizer::run_headless(&request.extra),
+                    "smart-organizer",
                 )
             } else {
-                renamer_ui::run(&request.extra)
+                organizer_ui::run(&request.extra)
             }
         }
         other => {

@@ -3,11 +3,17 @@
 //! `ittai-fileops` plans.
 
 pub mod media;
+pub mod organizer;
 pub mod renamer;
+
+use std::path::PathBuf;
+use std::time::{SystemTime, UNIX_EPOCH};
+
+use ittai_core::tool::ToolSpec;
 
 /// Tool specs for this pack.
 pub fn specs() -> Vec<ToolSpec> {
-    vec![renamer::spec()]
+    vec![renamer::spec(), organizer::spec()]
 }
 
 /// Current unix time in seconds.
