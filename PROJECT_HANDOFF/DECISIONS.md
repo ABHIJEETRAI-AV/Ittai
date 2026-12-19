@@ -286,3 +286,45 @@ One entry per decision. Context, choice, alternatives, date.
 - Choice: `tools/files-logic` adds `regex 1.13.2` (bulk renamer regex replace with captures), `toml 1.2.3` (organizer rule file parse and write), `jiff 1.1.1` (modified-date formatting in local time; already in the workspace lockfile from earlier prompts) and `blake3 1.8.9` (new crate, pure Rust, no runtime deps except `arrayvec` and `constant_time_eq`; MIT/Apache-2.0/CC0-1.0, allowed by `deny.toml` checked with `cargo deny check`). `serde`, `serde_json` and `ittai-core` were already workspace dependencies. MIME typing for organizer rules uses a small extension table in the logic crate instead of a MIME database crate, and EXIF capture dates use a bounded built-in JPEG/TIFF DateTimeOriginal parser with a 1 MiB read limit instead of an EXIF crate.
 - Alternatives: `walkdir` for folder walks (custom parallel walk gives thread cap, cancel, progress and one-filesystem control), a MIME library (pulls a large database and shared-mime-info dependency), an EXIF crate (adds dependencies for one tag).
 - Date: 2026-12-19
+
+## D-039: Quick tools storage, color gathering and portal fallback
+
+- Context: Color Picker needs recent colors and named palettes, Emoji Picker needs favorites and recents, and QR Studio needs optional history, all with honest behavior when desktop portals or clipboard features are missing.
+- Choice: Each tool keeps its own SQLite file under `Paths::data_dir/quick` (`colors.db`, `emoji.db`, `qr.db`) through `rusqlite 0.44.0`, which was already used by `ittai-storage` and `ittai-fileops`. Color Picker calls the xdg-desktop-portal `PickColor` method through `ittai-portals::pick_color()` using `ashpd 0.14.3` feature `screenshot`; when the portal call fails, the window shows a CapabilityNotice and keeps manual HEX entry and `gtk::ColorDialog` working. The GTK color dialog is used directly from `gtk4 0.11.5` and needs no portal. Recent colors are capped at 24; palettes are rebuilt after each change; GPL export follows the GIMP palette header and plain export writes `#RRGGBB` lines. Palette colors are replaced by hex on re-add so duplicates do not pile up.
+- Alternatives: storing colors in a JSON file (no ordering or queries), using the portal color dialog for the fallback (defeats the fallback when portals are unavailable), or requiring a portal for all color entry.
+- Date: 2026-12-19
+
+## D-040: Bundled compact emoji dataset and lazy loading
+
+- Context: Emoji Picker must search emoji by name and keywords plus special characters, math symbols, arrows, currency and Latin extensions without a heavy runtime download.
+- Choice: Bundle a single TSV file `tools/quick-logic/data/emoji.tsv` with 2584 entries in 96,710 bytes (about 94 KiB of source, compiled into the binary). It was generated once with Python `unicodedata` and covers Smileys & People, Animals & Nature, Food & Drink, Activity, Travel & Places, Objects, Symbols, Special characters, Math, Arrows, Currency and Latin, with extra search keywords for common emoji. Columns are character, lower-case name, comma-separated keywords and category. Parsing happens once on first use through `OnceLock`; the headless and UI search functions share the same `ittai_quick_logic::emoji::search` / `search_with` API so the launcher can show emoji results later. Skin tones are applied from an explicit `TONE_CAPABLE` base list so modifiers are not appended to symbols that have no tone variants.
+- Alternatives: full Unicode emoji-test plus CLDR annotation data (larger and needs a generation step from network data), an emoji crate with a large generated table (more code and compile time), or fetching data at runtime (requires network and breaks offline use).
+- Date: 2026-12-19
+
+## D-041: QR encoding, decoding and image dependencies
+
+- Context: QR Studio needs reliable QR generation with selectable error correction, PNG and SVG output at a chosen size, and scanning from image files and clipboard images without a heavy imaging stack.
+- Choice: Add `qrcode 0.15.0` (features `std`, `svg`, no image dependency) for the matrix and SVG, `rqrr 0.11.0` with default features off for decoding, and `png 0.18.1` for PNG encode and decode in the logic crate. PNG output is drawn directly from the matrix with a 4-module quiet zone and whole-module scaling clamped to 32..=4096; SVG uses the crate renderer with a minimum size. The scanner accepts RGBA pixels from `gdk-pixbuf` (image files, through the UI crate) and PNG bytes from the clipboard texture, with hard limits of 20 MiB input, 4096 pixels per edge and 16 million pixels so untrusted images cannot allocate without bound. No image, OpenCV or ZXing native dependency is added. `cargo deny check` passes with these crates.
+- Alternatives: a full QR crate with image support (pulls image and encoder crates not needed here), shelling out to `zbarimg` (external tool dependency), or using GStreamer for image decoding (heavy for file and clipboard scans).
+- Date: 2026-12-19
+
+## D-042: Webcam QR scanning stays out of the default install
+
+- Context: Webcam scanning needs PipeWire or GStreamer camera access, which is a large runtime and build dependency for a single feature. Screen-region scanning is scheduled after Prompt 8.
+- Choice: Do not bundle PipeWire/GStreamer camera support now. The QR Studio scan section shows a CapabilityNotice that states the dependency cost, says camera scanning is planned as an optional official plugin, and says screen-region scanning is wired after Prompt 8. Image-file scanning and clipboard-image scanning work now with the shared scanner. The UI does not simulate or fake a camera preview.
+- Alternatives: pulling GStreamer or PipeWire into the default build (dependency cost not justified for one optional flow), a hidden external helper (unreliable packaging), or removing the scan section (less honest about the planned path).
+- Date: 2026-12-19
+
+## D-043: System Monitor reads /proc and /sys directly; rustix only for statvfs
+
+- Context: The standalone System Monitor should read kernel facts directly and avoid unsafe code; filesystem usage still needs `statvfs`.
+- Choice: New crates `tools/monitor-logic` (`ittai-monitor-logic`, GUI-free) and `tools/monitor` (`ittai-monitor` standalone binary, not `ittai-tools-*`, so `ToolSpec::tier()` is Standalone). CPU, memory, swap, uptime, load average, mounts, network counters, hardware facts and process data are parsed directly from `/proc` and `/sys` with bounded reads and no `unsafe`. Disk usage calls safe `rustix::fs::statvfs` using `rustix 1.1.6` feature `fs`; `libc` is not added and no `unsafe` is allowed by the workspace lint. Process CPU uses `/proc/<pid>/stat` utime+stime with Linux USER_HZ 100 and starttime to avoid pid-reuse errors; RSS uses pages * 4 KiB. Ending a process re-checks that the pid is greater than 1, is not the monitor itself and is owned by the current uid from `/proc/self/status`, then sends SIGTERM through the `kill` command; no root is used. The Processes page hides the list and shows a CapabilityNotice when `FLATPAK_ID` or `/.flatpak-info` is present, because the Flatpak pid namespace limits `/proc` (verified with bwrap and `FLATPAK_ID`). Refresh runs on a 100 ms timer but collects only when the window reports both visible and active (focused), at the configurable 0.25..10 s interval; idle measurement is available with `--idle-measure <seconds>`.
+- Alternatives: adding `sysinfo` or `procfs` crates (more dependencies than the direct readers need), `libc` for `kill` and `statvfs` (unsafe and extra crate), reading `ps`/`df` output (slower, locale-dependent), or refreshing on a timer regardless of focus (wastes CPU when hidden).
+- Date: 2026-12-19
+
+## D-044: Emoji auto-paste is X11 + xdotool only and detected honestly
+
+- Context: Wayland has no general mechanism for a background picker to inject text into the previously focused window.
+- Choice: `detect_autopaste` checks `XDG_SESSION_TYPE`/`WAYLAND_DISPLAY`, `DISPLAY` and whether `xdotool` exists in PATH. Only X11 with a display and xdotool reports `available = true`; then the window enables an opt-in auto-paste checkbox that sends `xdotool key ctrl+v` after copying. On Wayland, on missing DISPLAY and without xdotool the checkbox is disabled and the UI shows the specific reason, including that the character is only copied to the clipboard. Selecting always copies. The details are in the tool description and this record; no synthetic paste path is claimed.
+- Alternatives: always enabling auto-paste (fails silently on Wayland and most X11 setups), adding a uinput/ydotool dependency (needs system permissions and is not portable), or omitting auto-paste entirely (the prompt asks for a supported mechanism where one exists).
+- Date: 2026-12-19

@@ -1,6 +1,6 @@
 # State
 
-Phase: Prompt 1 closure, Prompt 2 audit, Prompt 2B plumbing, Prompt 3 (host, launcher, CLI, shortcuts) and Prompt 4 (six essentials tools) complete.
+Phase: Prompt 1 closure, Prompt 2 audit, Prompt 2B plumbing, Prompt 3 (host, launcher, CLI, shortcuts), Prompt 4 (six essentials tools), Prompt 5 (safe file tools) and Prompt 6 (Color Picker, Emoji Picker, QR Studio, System Monitor) complete.
 
 ## Prompt 3: host, launcher, CLI and shortcuts
 
@@ -355,3 +355,47 @@ Safe file operations and the file tools are complete.
 - Not checked: interactive visual review of the four windows on the live
   desktop (Broadway/Xvfb not used for Prompt 5); all runs used headless
   `--json` and logic/UI unit tests.
+
+## Prompt 6 (2026-12-19)
+
+Color Picker, Emoji and Symbol Picker, QR Studio and System Monitor are
+complete.
+
+- `ittai-portals`: added `ashpd` feature `screenshot` and
+  `pick_color()` calling the desktop portal PickColor method.
+- `ittai-quick-logic` (GUI-free) and `ittai-tools-quick` pack: Color Picker,
+  Emoji Picker and QR Studio, with headless `--json` mode for each and
+  shared UI helpers in `tools/quick/src/common.rs`.
+- Color Picker: portal PickColor with CapabilityNotice fallback, manual HEX
+  entry and GTK color dialog, HEX/RGB/HSL/OKLCH with copy, recent colors and
+  named palettes in SQLite with GPL and plain export, WCAG AA/AAA contrast
+  checker.
+- Emoji Picker: bundled compact TSV dataset (2584 entries, 96,710 bytes)
+  lazy-parsed on first use, search by name and keywords, categories, skin
+  tones, favorites and recents, copy on selection, honest X11+xdotool
+  auto-paste support detection, launcher-facing `search` function.
+- QR Studio: URL, text, escaped Wi-Fi, vCard contact and email generators,
+  live preview, L/M/Q/H error correction, size option, PNG/SVG export, copy
+  image, history with Wi-Fi password redaction unless opted in, image-file
+  and clipboard-image scanning, webcam CapabilityNotice with optional-plugin
+  plan, screen-region scanning left for after Prompt 8.
+- `ittai-monitor-logic` and standalone `ittai-monitor` binary: direct /proc
+  and /sys readers with bounded reads, safe statvfs through rustix for disk
+  usage, CPU total/per-core, memory/swap, disks, network live throughput,
+  hardware info, process sort/filter with per-process CPU/memory, snapshot
+  GTK bar charts, visible-and-focused refresh gate with configurable
+  interval, confirmed termination of own processes only, Flatpak pid
+  namespace CapabilityNotice.
+- Recorded runs and measurements: `docs/prompt6-recorded-runs.md`. Idle
+  measurement: 0 CPU ticks (0.0%, 0 collections) over 10 s with the gate
+  closed. All four tools started as separate processes (three pack tools
+  plus the standalone binary) under Broadway; headless runs recorded for
+  every conversion/format including QR PNG scan roundtrip.
+- New glyphs: color-picker, emoji-picker, qr-studio, system-monitor. Tool
+  index regenerated: 15 tools.
+- D-039 to D-044 record quick-tool storage/portal fallback, the emoji
+  dataset, QR dependencies, the webcam plugin decision, System Monitor data
+  sources and the auto-paste limits.
+- Not checked: interactive visual review on a real desktop, live portal
+  PickColor/GTK color dialog/clipboard clicking, and a real Flatpak bundle
+  (pid namespace behavior verified with bwrap and `FLATPAK_ID`).

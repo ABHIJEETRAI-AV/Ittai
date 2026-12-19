@@ -1,6 +1,6 @@
 # Next
 
-Ordered task list. Prompt 3, Prompt 4 and Prompt 5 are complete.
+Ordered task list. Prompt 3, Prompt 4, Prompt 5 and Prompt 6 are complete.
 1. Review the six Prompt 4 tool windows on a real desktop: dashboard and
    launcher launch for each tool, calculator pad and keyboard flow, notes
    autosave and trash, text toolbox large-file progress and cancel, converter
@@ -23,8 +23,8 @@ Ordered task list. Prompt 3, Prompt 4 and Prompt 5 are complete.
 3. Plugin manifest and plugin loading/discovery on top of `ToolSpec` and
    `ittai-plugin-sdk`; wire Plugin Store and Installed Plugins placeholders.
 4. First heavy standalone tools (clipboard, PDF, screenshot, OCR, image
-   toolbox, system monitor, quick look), then a real standalone-vs-pack size
-   comparison with several tools.
+   toolbox, quick look), then a real standalone-vs-pack size comparison with
+   several tools including `ittai-monitor`.
 5. Tool detail page with quick actions and Favorites marking; wire the
    Favorites placeholder and Recent Activity actions.
 6. Translation workflow: re-run `./scripts/extract-strings.sh` for Prompt 3
@@ -47,3 +47,12 @@ Ordered task list. Prompt 3, Prompt 4 and Prompt 5 are complete.
    organizer TOML editor, duplicate scan cancel and the Flatpak portal
    notice. Headless runs and undo are already recorded in
    `docs/prompt5-recorded-runs.md`.
+
+7. Prompt 6 follow-ups: review Color Picker, Emoji Picker, QR Studio and
+   System Monitor on a real desktop (portal PickColor and ColorDialog,
+   clipboard copy/image scan, PNG/SVG save dialogs, process-end confirmation,
+   chart rendering and focus-loss pause). Wire screen-region QR scanning
+   after Prompt 8 and plan webcam scanning as an optional official plugin
+   (PipeWire/GStreamer) as decided in D-042. Re-run
+   `./scripts/extract-strings.sh` for the new UI strings and re-measure the
+   System Monitor in a release build on a real display.
