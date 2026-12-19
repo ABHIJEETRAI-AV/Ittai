@@ -2,6 +2,7 @@
 //! duplicate finder and folder size analyzer. All file changes go through
 //! `ittai-fileops` plans.
 
+pub mod duplicates;
 pub mod media;
 pub mod organizer;
 pub mod renamer;
@@ -13,7 +14,7 @@ use ittai_core::tool::ToolSpec;
 
 /// Tool specs for this pack.
 pub fn specs() -> Vec<ToolSpec> {
-    vec![renamer::spec(), organizer::spec()]
+    vec![renamer::spec(), organizer::spec(), duplicates::spec()]
 }
 
 /// Current unix time in seconds.

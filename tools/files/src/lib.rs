@@ -6,6 +6,7 @@ use std::process::ExitCode;
 use ittai_plugin_sdk::{RunRequest, ToolSpec};
 
 pub mod common;
+pub mod duplicates_ui;
 pub mod organizer_ui;
 pub mod renamer_ui;
 
@@ -36,14 +37,14 @@ fn print_json(result: Result<serde_json::Value, String>, tool: &str) -> ExitCode
 /// Dispatch a `run <id>` request to the matching UI or headless module.
 pub fn run_tool(request: &RunRequest) -> ExitCode {
     match request.id.as_str() {
-        "smart-organizer" => {
+        "duplicate-finder" => {
             if request.json {
                 print_json(
-                    ittai_files_logic::organizer::run_headless(&request.extra),
-                    "smart-organizer",
+                    ittai_files_logic::duplicates::run_headless(&request.extra),
+                    "duplicate-finder",
                 )
             } else {
-                organizer_ui::run(&request.extra)
+                duplicates_ui::run(&request.extra)
             }
         }
         other => {
