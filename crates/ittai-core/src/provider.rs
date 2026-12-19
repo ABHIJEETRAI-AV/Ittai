@@ -180,7 +180,7 @@ mod tests {
             keywords: vec![],
             icon: "star".into(),
             launch: LaunchTarget {
-                binary: "ittai-tools-core".into(),
+                binary: "ittai".into(),
                 args: vec!["run".into(), id.into()],
             },
             file_types: vec![],

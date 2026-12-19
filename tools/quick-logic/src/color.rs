@@ -554,8 +554,8 @@ pub fn spec() -> ToolSpec {
         ],
         icon: "color-picker".into(),
         launch: LaunchTarget {
-            binary: "ittai-tools-quick".into(),
-            args: vec!["run".into(), "color-picker".into()],
+            binary: "ittai".into(),
+            args: vec!["tool".into(), "color-picker".into()],
         },
         file_types: vec![],
         quick_actions: vec![],

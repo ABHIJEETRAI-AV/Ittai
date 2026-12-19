@@ -73,3 +73,29 @@ pub fn run_tool(request: &RunRequest) -> ExitCode {
         }
     }
 }
+
+/// Entry point for the tool contract: `run <id> [--json] [options] [files...]`,
+/// `--print-spec` and `--help`.
+pub fn run(args: &[String]) -> ExitCode {
+    match ittai_plugin_sdk::parse_invocation(args) {
+        Ok(ittai_plugin_sdk::ToolInvocation::Help) => {
+            print!("{}", ittai_plugin_sdk::usage("ittai"));
+            ExitCode::SUCCESS
+        }
+        Ok(ittai_plugin_sdk::ToolInvocation::PrintSpec) => match serde_json::to_string(&specs()) {
+            Ok(text) => {
+                println!("{text}");
+                ExitCode::SUCCESS
+            }
+            Err(error) => {
+                eprintln!("ittai: {error}");
+                ExitCode::FAILURE
+            }
+        },
+        Ok(ittai_plugin_sdk::ToolInvocation::Run(request)) => run_tool(&request),
+        Err(error) => {
+            eprintln!("ittai: {error}");
+            ExitCode::from(2)
+        }
+    }
+}

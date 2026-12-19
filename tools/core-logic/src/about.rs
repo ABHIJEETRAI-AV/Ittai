@@ -25,8 +25,8 @@ pub fn spec() -> ToolSpec {
         ],
         icon: "star".into(),
         launch: LaunchTarget {
-            binary: "ittai-tools-core".into(),
-            args: vec!["run".into(), "about".into()],
+            binary: "ittai".into(),
+            args: vec!["tool".into(), "about".into()],
         },
         file_types: vec![],
         quick_actions: vec![],
@@ -107,8 +107,11 @@ mod tests {
         let spec = spec();
         spec.validate().unwrap();
         assert_eq!(spec.id, "about");
-        assert_eq!(spec.launch.binary, "ittai-tools-core");
-        assert_eq!(spec.launch.args, vec!["run", "about"]);
+        assert_eq!(spec.launch.binary, "ittai");
+        assert_eq!(
+            spec.launch.args,
+            vec!["tool".to_string(), "about".to_string()]
+        );
         assert!(spec.file_types.is_empty());
     }
 
@@ -116,11 +119,11 @@ mod tests {
     fn json_command_uses_launch_helper() {
         let command = json_command();
         let args: Vec<_> = command.get_args().collect();
-        assert_eq!(command.get_program(), "ittai-tools-core");
+        assert_eq!(command.get_program(), "ittai");
         assert_eq!(
             args,
             vec![
-                std::ffi::OsStr::new("run"),
+                std::ffi::OsStr::new("tool"),
                 std::ffi::OsStr::new("about"),
                 std::ffi::OsStr::new("--json"),
             ]

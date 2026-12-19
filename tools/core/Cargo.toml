@@ -11,9 +11,6 @@ repository.workspace = true
 name = "ittai_tools_core"
 path = "src/lib.rs"
 
-[[bin]]
-name = "ittai-tools-core"
-path = "src/main.rs"
 
 [lints]
 workspace = true

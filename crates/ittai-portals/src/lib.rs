@@ -17,9 +17,9 @@ pub const SHORTCUT_ID: &str = "toggle-launcher";
 /// Shortcut description shown by the portal.
 pub const SHORTCUT_DESCRIPTION: &str = "Toggle the ittai launcher";
 /// Proposed trigger in XDG shortcuts trigger syntax.
-pub const PREFERRED_TRIGGER: &str = "CTRL+ALT+space";
+pub const PREFERRED_TRIGGER: &str = "CTRL+k";
 /// Human-readable version of [`PREFERRED_TRIGGER`].
-pub const PREFERRED_TRIGGER_LABEL: &str = "Ctrl+Alt+Space";
+pub const PREFERRED_TRIGGER_LABEL: &str = "Ctrl+K";
 
 /// Autostart desktop file basename.
 pub const AUTOSTART_FILE: &str = "io.github.abhijeet-rai.Ittai.Host.desktop";
@@ -207,11 +207,11 @@ pub fn shortcut_help(caps: &PlatformCapabilities) -> ShortcutHelp {
     } else if key.contains("kde") || key.contains("plasma") || key.contains("kwin") {
         "The GlobalShortcuts portal is unavailable. In System Settings > Keyboard > Shortcuts, choose Add New > Command or Script, set the command to `ittai toggle`, and assign Ctrl+Alt+Space.".to_string()
     } else if key.contains("sway") {
-        "The GlobalShortcuts portal is unavailable. Add `bindsym Ctrl+Alt+space exec ittai toggle` to ~/.config/sway/config and reload Sway.".to_string()
+        "The GlobalShortcuts portal is unavailable. Add `bindsym Ctrl+k exec ittai toggle` to ~/.config/sway/config and reload Sway.".to_string()
     } else if key.contains("hyprland") {
-        "The GlobalShortcuts portal is unavailable. Add `bind = CTRL ALT, space, exec, ittai toggle` to ~/.config/hypr/hyprland.conf.".to_string()
+        "The GlobalShortcuts portal is unavailable. Add `bind = CTRL, k, exec, ittai toggle` to ~/.config/hypr/hyprland.conf.".to_string()
     } else if key.contains("i3") {
-        "The GlobalShortcuts portal is unavailable. Add `bindsym Ctrl+Alt+space exec --no-startup-id ittai toggle` to ~/.config/i3/config and reload i3.".to_string()
+        "The GlobalShortcuts portal is unavailable. Add `bindsym Ctrl+k exec --no-startup-id ittai toggle` to ~/.config/i3/config and reload i3.".to_string()
     } else if key.contains("xfce") {
         "The GlobalShortcuts portal is unavailable. In Settings Manager > Keyboard > Application Shortcuts, add command `ittai toggle` and press Ctrl+Alt+Space, or run the xfconf-query command in docs/shortcuts.md.".to_string()
     } else if key.contains("cinnamon") {
@@ -274,15 +274,9 @@ mod tests {
         assert!(gnome.detail.contains("ittai toggle"));
         assert!(gnome.detail.contains("gsettings") || gnome.detail.contains("GNOME Settings"));
         let sway = shortcut_help(&caps("sway", "Sway"));
-        assert!(
-            sway.detail
-                .contains("bindsym Ctrl+Alt+space exec ittai toggle")
-        );
+        assert!(sway.detail.contains("bindsym Ctrl+k exec ittai toggle"));
         let hypr = shortcut_help(&caps("Hyprland", "Hyprland"));
-        assert!(
-            hypr.detail
-                .contains("bind = CTRL ALT, space, exec, ittai toggle")
-        );
+        assert!(hypr.detail.contains("bind = CTRL, k, exec, ittai toggle"));
         let i3 = shortcut_help(&caps("i3", "i3"));
         assert!(i3.detail.contains("exec --no-startup-id ittai toggle"));
         let unknown = shortcut_help(&caps("Other", "Other"));

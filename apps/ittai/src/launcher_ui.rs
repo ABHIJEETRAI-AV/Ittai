@@ -6,7 +6,6 @@
 //! spawned binary maps to the host IPC actions.
 
 use std::cell::RefCell;
-use std::collections::HashMap;
 use std::rc::Rc;
 use std::time::Duration;
 
@@ -15,7 +14,6 @@ use gtk::{Align, Orientation};
 use gtk4 as gtk;
 use ittai_core::i18n::tr;
 use ittai_core::provider::LauncherResult;
-use ittai_core::tool::ToolCategory;
 use ittai_storage::Logger;
 use ittai_ui::{BadgeTone, SearchEntry, ThemeManager, badge, icon_tile};
 
@@ -24,8 +22,6 @@ pub const RESULT_LIMIT: usize = 9;
 
 /// Query provider callback: `(text, limit)` to result list.
 pub type QueryFn = Rc<dyn Fn(&str, usize) -> Vec<LauncherResult>>;
-/// Category lookup callback: tool id to category.
-pub type CategoryFn = Rc<dyn Fn(&str) -> ToolCategory>;
 /// Launch callback.
 pub type LaunchFn = Rc<dyn Fn(LaunchRequest)>;
 /// Dismiss callback.
@@ -55,8 +51,6 @@ pub enum LaunchRequest {
 pub struct LauncherContext {
     /// Query provider, called on each keystroke with `(text, limit)`.
     pub query: QueryFn,
-    /// Category lookup for the icon tile.
-    pub category_for: CategoryFn,
     /// Called when the user launches a result or quick action.
     pub on_launch: LaunchFn,
     /// Called when the window is dismissed with Escape or closed.
@@ -304,8 +298,6 @@ impl Launcher {
             refresh,
         };
         launcher.refresh();
-        #[cfg(feature = "layer-shell")]
-        apply_layer_shell(&launcher.window);
         launcher
     }
 
@@ -427,8 +419,7 @@ fn build_row(
     content.set_margin_start(12);
     content.set_margin_end(12);
 
-    let category = (ctx.category_for)(&result.id);
-    content.append(&icon_tile(&result.icon, category, false));
+    content.append(&icon_tile(&result.icon, false));
 
     let text = gtk::Box::new(Orientation::Vertical, 2);
     text.set_hexpand(true);
@@ -503,30 +494,4 @@ fn launch(window: &gtk::Window, ctx: &Rc<LauncherContext>, request: LaunchReques
 fn dismiss(window: &gtk::Window, ctx: &Rc<LauncherContext>) {
     window.set_visible(false);
     (ctx.on_dismiss)();
-}
-
-#[cfg(feature = "layer-shell")]
-fn apply_layer_shell(window: &gtk::Window) {
-    use gtk4_layer_shell::{Edge, KeyboardMode, Layer, LayerShell};
-
-    let caps = ittai_platform::detect();
-    if !caps.layer_shell {
-        return;
-    }
-    window.init_layer_shell();
-    window.set_namespace(Some("ittai-launcher"));
-    window.set_layer(Layer::Overlay);
-    window.set_anchor(Edge::Top, true);
-    window.set_margin(Edge::Top, 72);
-    window.set_keyboard_mode(KeyboardMode::Exclusive);
-}
-
-/// Category lookup table for the launcher.
-pub fn category_map(index: &ittai_core::index::ToolIndex) -> Rc<dyn Fn(&str) -> ToolCategory> {
-    let map: HashMap<String, ToolCategory> = index
-        .tools
-        .iter()
-        .map(|tool| (tool.id.clone(), tool.category))
-        .collect();
-    Rc::new(move |id: &str| map.get(id).copied().unwrap_or(ToolCategory::System))
 }

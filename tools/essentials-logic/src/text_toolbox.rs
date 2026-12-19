@@ -30,8 +30,8 @@ pub fn spec() -> ToolSpec {
         ],
         icon: "text-tools".into(),
         launch: LaunchTarget {
-            binary: "ittai-tools-essentials".into(),
-            args: vec!["run".into(), "text-toolbox".into()],
+            binary: "ittai".into(),
+            args: vec!["tool".into(), "text-toolbox".into()],
         },
         file_types: vec![
             "text/plain".into(),

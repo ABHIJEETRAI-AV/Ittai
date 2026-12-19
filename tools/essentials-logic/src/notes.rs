@@ -38,8 +38,8 @@ pub fn spec() -> ToolSpec {
         ],
         icon: "notes".into(),
         launch: LaunchTarget {
-            binary: "ittai-tools-essentials".into(),
-            args: vec!["run".into(), "quick-notes".into()],
+            binary: "ittai".into(),
+            args: vec!["tool".into(), "quick-notes".into()],
         },
         file_types: vec!["text/markdown".into(), ".md".into(), "text/plain".into()],
         quick_actions: vec![QuickAction {

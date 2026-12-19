@@ -367,8 +367,8 @@ pub fn spec() -> ToolSpec {
         ],
         icon: "emoji-picker".into(),
         launch: LaunchTarget {
-            binary: "ittai-tools-quick".into(),
-            args: vec!["run".into(), "emoji-picker".into()],
+            binary: "ittai".into(),
+            args: vec!["tool".into(), "emoji-picker".into()],
         },
         file_types: vec![],
         quick_actions: vec![],

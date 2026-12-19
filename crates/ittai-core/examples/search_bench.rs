@@ -57,8 +57,8 @@ fn synthetic_tools(count: usize) -> Vec<ToolSpec> {
                 ],
                 icon: "star".into(),
                 launch: LaunchTarget {
-                    binary: "ittai-tools-core".into(),
-                    args: vec!["run".into(), id],
+                    binary: "ittai".into(),
+                    args: vec!["tool".into(), id],
                 },
                 file_types: vec![],
                 quick_actions: vec![],

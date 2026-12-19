@@ -9,10 +9,7 @@ pub use database::{Database, MIGRATIONS, Migration};
 pub use ittai_core::search::ToolUsage;
 pub use logging::{DEFAULT_MAX_BYTES, LogLevel, Logger};
 pub use paths::Paths;
-pub use settings::{
-    AccentColor, DashboardCloseBehavior, DashboardSettings, GlassMode, LauncherMode,
-    LauncherSettings, Settings, SettingsStore, ThemeMode,
-};
+pub use settings::{DashboardCloseBehavior, DashboardSettings, Settings, SettingsStore, ThemeMode};
 
 use std::fmt;
 use std::io;

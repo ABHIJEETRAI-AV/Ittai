@@ -1,9 +1,6 @@
-//! ittai-host: single background process that owns the tool index, the
-//! launcher modes, tool process tracking and host IPC actions.
-//!
-//! The host uses a plain `gio::Application` so it can start without a
-//! display. GTK is initialized only when the resident launcher is needed.
-//! Tools and the spawned launcher run in separate processes.
+//! Background daemon: owns the global shortcut (default Ctrl+K), spawns the
+//! launcher window and tool processes, and answers D-Bus actions for `toggle`.
+//! Uses a plain `gio::Application`; GTK is never initialized here.
 
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -11,7 +8,7 @@ use std::ffi::{OsStr, OsString};
 use std::path::PathBuf;
 use std::process::ExitCode;
 use std::rc::Rc;
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use ashpd::desktop::ResponseError;
 use ashpd::desktop::Session;
@@ -21,7 +18,7 @@ use gio::prelude::*;
 use glib::ControlFlow;
 use glib::variant::ToVariant;
 use ittai_core::index::ToolIndex;
-use ittai_core::provider::{ToolIndexProvider, query_within_budget};
+use ittai_core::provider::ToolIndexProvider;
 use ittai_core::search::ToolUsage;
 use ittai_core::tool::ToolCategory;
 use ittai_ipc::{
@@ -29,15 +26,13 @@ use ittai_ipc::{
     ACTION_LIST_RUNNING, ACTION_OPEN_DASHBOARD, ACTION_QUIT, ACTION_REBIND_SHORTCUT,
     ACTION_RELOAD_INDEX, ACTION_SHORTCUT_STATUS, ACTION_SHOW_LAUNCHER, ACTION_TOGGLE_LAUNCHER,
     APP_ID_HOST, APP_ID_LAUNCHER, INDEX_PATH_ENV, IPC_PROTOCOL_VERSION, LauncherRequest,
-    RunningState, RunningTool, ShortcutStatus, launch_quick_action_param, launch_tool_param,
-    running_state_variant, send_action, shortcut_status_variant,
+    RunningState, RunningTool, ShortcutStatus, running_state_variant, send_action,
+    shortcut_status_variant,
 };
-use ittai_launcher::{LaunchRequest, Launcher, LauncherContext};
 use ittai_portals::{
     PREFERRED_TRIGGER, PREFERRED_TRIGGER_LABEL, SHORTCUT_DESCRIPTION, SHORTCUT_ID, ashpd,
 };
-use ittai_storage::{Database, LauncherMode, Logger, Paths, SettingsStore};
-use ittai_ui::ThemeManager;
+use ittai_storage::{Database, Logger, Paths};
 
 struct QueryState {
     index: ToolIndex,
@@ -63,16 +58,14 @@ struct ShortcutRuntime {
     trigger: String,
 }
 
-struct HostState {
+struct DaemonState {
     _hold_guard: gio::ApplicationHoldGuard,
     query: Rc<RefCell<QueryState>>,
-    mode: LauncherMode,
     paths: Option<Paths>,
     logger: Option<Logger>,
     list_running: gio::SimpleAction,
     shortcut_status: gio::SimpleAction,
-    resident: Option<Rc<Launcher>>,
-    spawned_launcher: Option<LauncherChild>,
+    launcher: Option<LauncherChild>,
     tools: Vec<TrackedTool>,
     shortcut: Option<Rc<ShortcutRuntime>>,
 }
@@ -84,13 +77,13 @@ fn now_unix() -> u64 {
         .unwrap_or(0)
 }
 
-fn log_info(state: &HostState, message: &str) {
+fn log_info(state: &DaemonState, message: &str) {
     if let Some(logger) = &state.logger {
         logger.info(message);
     }
 }
 
-fn log_error(state: &HostState, message: &str) {
+fn log_error(state: &DaemonState, message: &str) {
     if let Some(logger) = &state.logger {
         logger.error(message);
     }
@@ -103,7 +96,7 @@ fn load_index_from_env() -> ToolIndex {
         return match ToolIndex::load(&path) {
             Ok(index) => index,
             Err(error) => {
-                eprintln!("ittai-host: {error}");
+                eprintln!("ittai daemon: {error}");
                 ToolIndex::embedded().unwrap_or_else(|_| ToolIndex {
                     version: ittai_core::index::INDEX_VERSION,
                     tools: Vec::new(),
@@ -112,7 +105,7 @@ fn load_index_from_env() -> ToolIndex {
         };
     }
     ToolIndex::embedded().unwrap_or_else(|error| {
-        eprintln!("ittai-host: cannot load index: {error}");
+        eprintln!("ittai daemon: cannot load index: {error}");
         ToolIndex {
             version: ittai_core::index::INDEX_VERSION,
             tools: Vec::new(),
@@ -128,7 +121,7 @@ fn load_usage(paths: Option<&Paths>) -> HashMap<String, ToolUsage> {
     if let Some(parent) = path.parent()
         && let Err(error) = std::fs::create_dir_all(parent)
     {
-        eprintln!("ittai-host: cannot create data directory: {error}");
+        eprintln!("ittai daemon: cannot create data directory: {error}");
         return HashMap::new();
     }
     let Ok(mut db) = Database::open(&path) else {
@@ -170,7 +163,7 @@ fn resolve_binary(name: &str) -> PathBuf {
     PathBuf::from(name)
 }
 
-fn update_list_running(state: &HostState) {
+fn update_list_running(state: &DaemonState) {
     let running = RunningState {
         protocol: IPC_PROTOCOL_VERSION,
         tools: state
@@ -187,7 +180,7 @@ fn update_list_running(state: &HostState) {
     state.list_running.set_state(&variant);
 }
 
-fn set_shortcut_status(state: &HostState, status: &ShortcutStatus) {
+fn set_shortcut_status(state: &DaemonState, status: &ShortcutStatus) {
     let variant = shortcut_status_variant(status);
     state.shortcut_status.set_state(&variant);
     if let Some(logger) = &state.logger {
@@ -198,12 +191,8 @@ fn set_shortcut_status(state: &HostState, status: &ShortcutStatus) {
     }
 }
 
-fn active_tool_count(state: &HostState) -> usize {
-    state.tools.len()
-}
-
 fn launch_tool(
-    state: &Rc<RefCell<HostState>>,
+    state: &Rc<RefCell<DaemonState>>,
     tool_id: &str,
     files: &[String],
     quick_action: Option<&str>,
@@ -274,7 +263,6 @@ fn launch_tool(
         update_list_running(&guard);
     }
 
-    // Reap the child and remove it from the running list.
     {
         let state_wait = state.clone();
         let pid_wait = pid;
@@ -284,10 +272,7 @@ fn launch_tool(
             if let Err(error) = result {
                 log_error(
                     &guard,
-                    &format!(
-                        "wait failed for tool={} pid={pid_wait}: {error}",
-                        guard_tool(&guard, pid_wait)
-                    ),
+                    &format!("wait failed for tool pid={pid_wait}: {error}"),
                 );
             }
             guard.tools.retain(|tool| tool.pid != pid_wait);
@@ -310,7 +295,7 @@ fn launch_tool(
             if let Some(parent) = path.parent()
                 && let Err(error) = std::fs::create_dir_all(parent)
             {
-                eprintln!("ittai-host: cannot create data directory: {error}");
+                eprintln!("ittai daemon: cannot create data directory: {error}");
             } else if let Ok(mut db) = Database::open(&path)
                 && db.migrate().is_ok()
                 && db.record_tool_launch(&tool_id_db, now_unix()).is_ok()
@@ -320,164 +305,49 @@ fn launch_tool(
         }
         let _ = tx.send(result);
     });
-    glib::timeout_add_local(std::time::Duration::from_millis(20), move || {
-        match rx.try_recv() {
-            Ok(Some(usage)) => {
-                state_poll
-                    .borrow()
-                    .query
-                    .borrow_mut()
-                    .provider
-                    .update_usage(usage, now_unix());
-                ControlFlow::Break
-            }
-            Ok(None) => ControlFlow::Break,
-            Err(std::sync::mpsc::TryRecvError::Empty) => ControlFlow::Continue,
-            Err(std::sync::mpsc::TryRecvError::Disconnected) => ControlFlow::Break,
+    glib::timeout_add_local(Duration::from_millis(20), move || match rx.try_recv() {
+        Ok(Some(usage)) => {
+            state_poll
+                .borrow()
+                .query
+                .borrow_mut()
+                .provider
+                .update_usage(usage, now_unix());
+            ControlFlow::Break
         }
+        Ok(None) => ControlFlow::Break,
+        Err(std::sync::mpsc::TryRecvError::Empty) => ControlFlow::Continue,
+        Err(std::sync::mpsc::TryRecvError::Disconnected) => ControlFlow::Break,
     });
 }
 
-fn guard_tool(guard: &HostState, pid: i32) -> String {
-    guard
-        .tools
-        .iter()
-        .find(|tool| tool.pid == pid)
-        .map(|tool| tool.tool_id.clone())
-        .unwrap_or_else(|| "unknown".into())
-}
-
-fn open_dashboard_for(state: &HostState, page: &str) {
-    let page = if page.is_empty() { "home" } else { page };
+fn open_dashboard_for(state: &DaemonState, page: &str) {
+    let page = if page.is_empty() { "tools" } else { page };
     match ittai_ipc::open_dashboard(page) {
         Ok(()) => log_info(state, "dashboard activation requested"),
         Err(error) => log_error(state, &format!("cannot open dashboard: {error}")),
     }
 }
 
-fn ensure_resident_launcher(
-    app: &gio::Application,
-    state: &Rc<RefCell<HostState>>,
-) -> Option<Rc<Launcher>> {
-    if let Some(launcher) = state.borrow().resident.clone() {
-        return Some(launcher);
+fn show_launcher(state: &Rc<RefCell<DaemonState>>, request: &LauncherRequest, toggle: bool) {
+    let running = state.borrow().launcher.is_some();
+    if running {
+        if toggle {
+            let _ = send_action(APP_ID_LAUNCHER, ACTION_HIDE_LAUNCHER, None, 1_000);
+            return;
+        }
+        let param = (request.timestamp_us, request.activation_token.as_str()).to_variant();
+        if send_action(APP_ID_LAUNCHER, ACTION_SHOW_LAUNCHER, Some(&param), 1_000).is_ok() {
+            return;
+        }
+        state.borrow_mut().launcher = None;
     }
-    if let Err(error) = gtk4::init() {
-        let guard = state.borrow();
-        log_error(
-            &guard,
-            &format!("cannot initialize GTK for resident launcher: {error}"),
-        );
-        return None;
-    }
-    let paths = state.borrow().paths.clone();
-    let store = paths
-        .as_ref()
-        .map(|paths| SettingsStore::new(paths.settings_file()));
-    let settings = store
-        .as_ref()
-        .and_then(|store| store.load().ok())
-        .unwrap_or_default();
-    let theme = ThemeManager::new();
-    theme.apply(ittai_core::theme::ThemeState {
-        theme: settings.theme,
-        accent: settings.accent,
-        glass: settings.glass,
-        reduce_motion: settings.reduce_motion,
-    });
-    let query_state = state.borrow().query.clone();
-    let query_state_for_query = query_state.clone();
-    let query_state_for_category = query_state.clone();
-    let state_for_launch = state.clone();
-    let launcher = Launcher::new(
-        None,
-        LauncherContext {
-            query: Rc::new(move |text: &str, limit: usize| {
-                let guard = query_state_for_query.borrow();
-                query_within_budget(&guard.provider, text, limit)
-            }),
-            category_for: Rc::new(move |id: &str| {
-                query_state_for_category
-                    .borrow()
-                    .categories
-                    .get(id)
-                    .copied()
-                    .unwrap_or(ToolCategory::System)
-            }),
-            on_launch: Rc::new(move |request: LaunchRequest| match request {
-                LaunchRequest::Tool { id } => launch_tool(&state_for_launch, &id, &[], None),
-                LaunchRequest::QuickAction { tool_id, action_id } => {
-                    launch_tool(&state_for_launch, &tool_id, &[], Some(&action_id))
-                }
-            }),
-            on_dismiss: Rc::new(|| {}),
-            theme,
-        },
-    );
-    let launcher = Rc::new(launcher);
-    {
-        let mut guard = state.borrow_mut();
-        guard.resident = Some(launcher.clone());
-        let _ = app;
-    }
-    Some(launcher)
+    spawn_launcher(state, request);
 }
 
-fn show_launcher(
-    app: &gio::Application,
-    state: &Rc<RefCell<HostState>>,
-    request: &LauncherRequest,
-    toggle: bool,
-) {
-    let mode = state.borrow().mode;
-    match mode {
-        LauncherMode::Resident => {
-            let Some(launcher) = ensure_resident_launcher(app, state) else {
-                return;
-            };
-            if toggle && launcher.is_visible() {
-                launcher.hide();
-                if let Some(logger) = state.borrow().logger.clone() {
-                    logger.info("launcher hide mode=resident");
-                }
-                return;
-            }
-            let logger = state.borrow().logger.clone();
-            launcher.show(
-                Some(request.timestamp_us),
-                &request.activation_token,
-                "resident",
-                logger,
-            );
-        }
-        LauncherMode::Spawned => {
-            let running = {
-                let guard = state.borrow();
-                guard.spawned_launcher.is_some()
-            };
-            if running {
-                if toggle {
-                    // Existing launcher is visible: dismiss it.
-                    let _ = send_action(APP_ID_LAUNCHER, ACTION_HIDE_LAUNCHER, None, 1_000);
-                    return;
-                }
-                // show-launcher while it is already open: ask it to present
-                // again with the new timestamp.
-                let param = (request.timestamp_us, request.activation_token.as_str()).to_variant();
-                if send_action(APP_ID_LAUNCHER, ACTION_SHOW_LAUNCHER, Some(&param), 1_000).is_ok() {
-                    return;
-                }
-                state.borrow_mut().spawned_launcher = None;
-            }
-            spawn_launcher(state, request);
-        }
-    }
-}
-
-fn spawn_launcher(state: &Rc<RefCell<HostState>>, request: &LauncherRequest) {
-    let program = resolve_binary("ittai-launcher");
+fn spawn_launcher(state: &Rc<RefCell<DaemonState>>, request: &LauncherRequest) {
+    let program = resolve_binary("ittai");
     let launcher = gio::SubprocessLauncher::new(gio::SubprocessFlags::NONE);
-    launcher.setenv("ITTAI_LAUNCHER_MODE", "spawned", true);
     launcher.setenv(
         "ITTAI_TOGGLE_TIMESTAMP_US",
         request.timestamp_us.to_string(),
@@ -486,7 +356,7 @@ fn spawn_launcher(state: &Rc<RefCell<HostState>>, request: &LauncherRequest) {
     if !request.activation_token.is_empty() {
         launcher.setenv("ITTAI_ACTIVATION_TOKEN", &request.activation_token, true);
     }
-    let subprocess = match launcher.spawn(&[program.as_os_str()]) {
+    let subprocess = match launcher.spawn(&[program.as_os_str(), OsStr::new("launcher-window")]) {
         Ok(subprocess) => subprocess,
         Err(error) => {
             let guard = state.borrow();
@@ -503,7 +373,7 @@ fn spawn_launcher(state: &Rc<RefCell<HostState>>, request: &LauncherRequest) {
         .unwrap_or(-1);
     {
         let mut guard = state.borrow_mut();
-        guard.spawned_launcher = Some(LauncherChild {
+        guard.launcher = Some(LauncherChild {
             pid,
             _subprocess: subprocess.clone(),
         });
@@ -522,31 +392,20 @@ fn spawn_launcher(state: &Rc<RefCell<HostState>>, request: &LauncherRequest) {
         if let Err(error) = result {
             log_error(&guard, &format!("spawned launcher wait failed: {error}"));
         }
-        if guard.spawned_launcher.as_ref().map(|child| child.pid) == Some(pid_wait) {
-            guard.spawned_launcher = None;
+        if guard.launcher.as_ref().map(|child| child.pid) == Some(pid_wait) {
+            guard.launcher = None;
         }
         log_info(&guard, &format!("spawned launcher exited pid={pid_wait}"));
     });
 }
 
-fn hide_launcher(state: &Rc<RefCell<HostState>>) {
-    let mode = state.borrow().mode;
-    match mode {
-        LauncherMode::Resident => {
-            if let Some(launcher) = state.borrow().resident.clone() {
-                launcher.hide();
-            }
-        }
-        LauncherMode::Spawned => {
-            let running = state.borrow().spawned_launcher.is_some();
-            if running {
-                let _ = send_action(APP_ID_LAUNCHER, ACTION_HIDE_LAUNCHER, None, 1_000);
-            }
-        }
+fn hide_launcher(state: &Rc<RefCell<DaemonState>>) {
+    if state.borrow().launcher.is_some() {
+        let _ = send_action(APP_ID_LAUNCHER, ACTION_HIDE_LAUNCHER, None, 1_000);
     }
 }
 
-fn reload_index(state: &Rc<RefCell<HostState>>) {
+fn reload_index(state: &Rc<RefCell<DaemonState>>) {
     let index = load_index_from_env();
     let count = index.tools.len();
     {
@@ -564,7 +423,7 @@ fn reload_index(state: &Rc<RefCell<HostState>>) {
     }
 }
 
-fn bind_shortcut(app: &gio::Application, state: &Rc<RefCell<HostState>>) {
+fn bind_shortcut(app: &gio::Application, state: &Rc<RefCell<DaemonState>>) {
     let caps = ittai_platform::detect();
     if !caps.portals.global_shortcuts {
         let help = ittai_portals::shortcut_help(&caps);
@@ -652,7 +511,8 @@ fn bind_shortcut(app: &gio::Application, state: &Rc<RefCell<HostState>>) {
         };
         let bound = match request.response() {
             Ok(bound) => bound,
-            Err(ashpd::Error::Response(ResponseError::Cancelled)) => {
+            Err(ashpd::Error::Response(ResponseError::Cancelled))
+            | Err(ashpd::Error::Response(ResponseError::Other)) => {
                 set_shortcut_status(
                     &state.borrow(),
                     &ShortcutStatus {
@@ -661,17 +521,6 @@ fn bind_shortcut(app: &gio::Application, state: &Rc<RefCell<HostState>>) {
                         message:
                             "The shortcut binding was refused or cancelled in the portal dialog."
                                 .into(),
-                    },
-                );
-                return;
-            }
-            Err(ashpd::Error::Response(ResponseError::Other)) => {
-                set_shortcut_status(
-                    &state.borrow(),
-                    &ShortcutStatus {
-                        state: "refused".into(),
-                        trigger: PREFERRED_TRIGGER_LABEL.into(),
-                        message: "The desktop portal refused the shortcut binding.".into(),
                     },
                 );
                 return;
@@ -725,16 +574,16 @@ fn bind_shortcut(app: &gio::Application, state: &Rc<RefCell<HostState>>) {
                         timestamp_us: glib::monotonic_time(),
                         activation_token: String::new(),
                     };
-                    show_launcher(&app_listener, &state_listener, &request, true);
+                    show_launcher(&state_listener, &request, true);
+                    let _ = &app_listener;
                 }
             }
         });
     });
 }
 
-fn rebind_shortcut(app: &gio::Application, state: &Rc<RefCell<HostState>>) {
-    let runtime = state.borrow().shortcut.clone();
-    let Some(runtime) = runtime else {
+fn rebind_shortcut(app: &gio::Application, state: &Rc<RefCell<DaemonState>>) {
+    let Some(runtime) = state.borrow().shortcut.clone() else {
         bind_shortcut(app, state);
         return;
     };
@@ -785,38 +634,31 @@ where
     app.add_action(&action);
 }
 
-fn build_host_state(
+fn build_state(
     hold_guard: gio::ApplicationHoldGuard,
     paths: Option<Paths>,
     list_running: gio::SimpleAction,
     shortcut_status: gio::SimpleAction,
-) -> HostState {
-    let settings = paths
-        .as_ref()
-        .map(|paths| SettingsStore::new(paths.settings_file()))
-        .and_then(|store| store.load().ok())
-        .unwrap_or_default();
+) -> DaemonState {
     let logger = paths
         .as_ref()
         .map(|paths| Logger::from_env(paths.log_file()));
     let index = load_index_from_env();
     let query = Rc::new(RefCell::new(build_query_state(index, paths.as_ref())));
-    HostState {
+    DaemonState {
         _hold_guard: hold_guard,
         query,
-        mode: settings.launcher.mode,
         paths,
         logger,
         list_running,
         shortcut_status,
-        resident: None,
-        spawned_launcher: None,
+        launcher: None,
         tools: Vec::new(),
         shortcut: None,
     }
 }
 
-/// Run the host application.
+/// Run the daemon application.
 pub fn run() -> ExitCode {
     let app = gio::Application::builder()
         .application_id(APP_ID_HOST)
@@ -824,7 +666,6 @@ pub fn run() -> ExitCode {
     app.connect_startup(|app| {
         let hold_guard = app.hold();
         let paths = Paths::from_env().ok();
-
         let list_running = gio::SimpleAction::new_stateful(
             ACTION_LIST_RUNNING,
             None,
@@ -838,7 +679,7 @@ pub fn run() -> ExitCode {
         );
         app.add_action(&shortcut_status);
 
-        let state = Rc::new(RefCell::new(build_host_state(
+        let state = Rc::new(RefCell::new(build_state(
             hold_guard,
             paths,
             list_running,
@@ -848,11 +689,7 @@ pub fn run() -> ExitCode {
             let guard = state.borrow();
             log_info(
                 &guard,
-                &format!(
-                    "host startup pid={} mode={} transport=dbus",
-                    std::process::id(),
-                    guard.mode.as_str()
-                ),
+                &format!("daemon startup pid={} transport=dbus", std::process::id()),
             );
         }
 
@@ -862,7 +699,7 @@ pub fn run() -> ExitCode {
             let state_signal = state.clone();
             glib_unix::unix_signal_add_local(signum, move || {
                 if let Ok(guard) = state_signal.try_borrow() {
-                    log_info(&guard, &format!("host signal={signum} quit"));
+                    log_info(&guard, &format!("daemon signal={signum} quit"));
                 }
                 app_signal.quit();
                 ControlFlow::Break
@@ -870,7 +707,6 @@ pub fn run() -> ExitCode {
         }
 
         add_action(app, ACTION_TOGGLE_LAUNCHER, Some("(xs)"), {
-            let app = app.clone();
             let state = state.clone();
             move |_, parameter| {
                 let timestamp = parameter
@@ -880,11 +716,10 @@ pub fn run() -> ExitCode {
                     timestamp_us: timestamp.0,
                     activation_token: timestamp.1,
                 };
-                show_launcher(&app, &state, &request, true);
+                show_launcher(&state, &request, true);
             }
         });
         add_action(app, ACTION_SHOW_LAUNCHER, Some("(xs)"), {
-            let app = app.clone();
             let state = state.clone();
             move |_, parameter| {
                 let timestamp = parameter
@@ -894,7 +729,7 @@ pub fn run() -> ExitCode {
                     timestamp_us: timestamp.0,
                     activation_token: timestamp.1,
                 };
-                show_launcher(&app, &state, &request, false);
+                show_launcher(&state, &request, false);
             }
         });
         add_action(app, ACTION_HIDE_LAUNCHER, None, {
@@ -904,9 +739,8 @@ pub fn run() -> ExitCode {
         add_action(app, ACTION_OPEN_DASHBOARD, Some("s"), {
             let state = state.clone();
             move |_, parameter| {
-                let page = parameter.and_then(|value| value.str()).unwrap_or("home");
-                let guard = state.borrow();
-                open_dashboard_for(&guard, page);
+                let page = parameter.and_then(|value| value.str()).unwrap_or("tools");
+                open_dashboard_for(&state.borrow(), page);
             }
         });
         add_action(app, ACTION_LAUNCH_TOOL, Some("(sas)"), {
@@ -935,19 +769,7 @@ pub fn run() -> ExitCode {
         });
         add_action(app, ACTION_QUIT, None, {
             let app = app.clone();
-            let state = state.clone();
-            move |_, _| {
-                if let Ok(guard) = state.try_borrow() {
-                    log_info(
-                        &guard,
-                        &format!(
-                            "host quit requested, tools_left_running={}",
-                            active_tool_count(&guard)
-                        ),
-                    );
-                }
-                app.quit();
-            }
+            move |_, _| app.quit()
         });
         add_action(app, ACTION_BIND_SHORTCUT, None, {
             let app = app.clone();
@@ -960,26 +782,10 @@ pub fn run() -> ExitCode {
             move |_, _| rebind_shortcut(&app, &state)
         });
 
-        // Keep the action parameter helpers referenced so the IPC contract
-        // signatures stay compiled for CLI and tests.
-        let _ = (launch_tool_param, launch_quick_action_param);
+        // Bind the default Ctrl+K shortcut when the desktop portal is present.
+        bind_shortcut(app, &state);
         let _ = state;
     });
     app.connect_activate(|_| {});
     ExitCode::from(app.run().get())
-}
-
-fn main() -> ExitCode {
-    run()
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn loads_mode_and_time_helpers() {
-        assert!(now_unix() > 1_000_000);
-        assert_eq!(LauncherMode::default().as_str(), "spawned");
-    }
 }

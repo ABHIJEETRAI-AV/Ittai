@@ -236,8 +236,8 @@ pub fn spec() -> ToolSpec {
         ],
         icon: "rename".into(),
         launch: LaunchTarget {
-            binary: "ittai-tools-files".into(),
-            args: vec!["run".into(), "bulk-renamer".into()],
+            binary: "ittai".into(),
+            args: vec!["tool".into(), "bulk-renamer".into()],
         },
         file_types: vec![],
         quick_actions: vec![],
@@ -393,7 +393,7 @@ mod tests {
         spec.validate().unwrap();
         assert_eq!(spec.id, "bulk-renamer");
         assert_eq!(spec.icon, "rename");
-        assert_eq!(spec.launch.binary, "ittai-tools-files");
+        assert_eq!(spec.launch.binary, "ittai");
     }
 
     #[test]

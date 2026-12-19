@@ -170,30 +170,22 @@ impl Ui {
             .compositor
             .clone()
             .unwrap_or_else(|| tr("unknown compositor"));
-        let notice = gtk::Label::new(Some(&tr(
-            "This compositor supports layer-shell. The optional layer-shell build can pin this window.",
-        )));
-        let show_layer_shell = cfg!(feature = "layer-shell") && caps.layer_shell;
-        if show_layer_shell {
-            content.append(&notice);
-        } else {
-            let environment = format!(
-                "{} {compositor}. {}",
-                tr("Detected compositor:"),
-                tr(
-                    "GTK 4 has no cross-desktop keep-above API. GNOME and X11 have no public API; wlr-layer-shell compositors can support it."
-                )
-            );
-            let detail = format!(
-                "{} {environment}",
-                tr("Always on top is not available here.")
-            );
-            content.append(&capability_notice(
-                &tr("Always on top is unavailable"),
-                &detail,
-                None::<(&str, fn())>,
-            ));
-        }
+        let environment = format!(
+            "{} {compositor}. {}",
+            tr("Detected compositor:"),
+            tr(
+                "GTK 4 has no cross-desktop keep-above API. GNOME and X11 have no public API; wlr-layer-shell compositors can support it."
+            )
+        );
+        let detail = format!(
+            "{} {environment}",
+            tr("Always on top is not available here.")
+        );
+        content.append(&capability_notice(
+            &tr("Always on top is unavailable"),
+            &detail,
+            None::<(&str, fn())>,
+        ));
 
         open_preferences_window(parent, &tr("Calculator preferences"), &content);
     }

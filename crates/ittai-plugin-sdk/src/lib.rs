@@ -5,7 +5,7 @@ pub use ittai_core::contract::{RunRequest, ToolInvocation, parse_invocation, usa
 pub use ittai_core::i18n::{tr, tr_plural};
 pub use ittai_core::index::ToolIndex;
 pub use ittai_core::launch::{command_for, command_for_action};
-pub use ittai_core::theme::{AccentColor, GlassMode, ThemeMode, ThemeState};
+pub use ittai_core::theme::{ThemeMode, ThemeState};
 pub use ittai_core::tool::{
     LaunchTarget, LaunchTier, PortalInterface, QuickAction, ToolCapabilities, ToolCategory,
     ToolOrigin, ToolSpec,
@@ -14,9 +14,9 @@ pub use ittai_storage::settings::{Settings, SettingsStore};
 pub use ittai_ui::{
     BadgeTone, PlanPreview, SearchEntry, ThemeManager, ThemeWatch, Toast, ToggleRow, ToolCard,
     ToolSettings, ToolWindow, accept_file_drop, accept_text_drop, badge, brand_mark, button,
-    capability_notice, card, card_list, card_tight, copy_to_clipboard, empty_state, glass_classes,
-    hairline, header_button, icon_tile, install_standard_shortcuts, open_preferences_window,
-    primary_button, remember_window_size, section_header, show_help_dialog,
+    capability_notice, card, card_list, card_tight, copy_to_clipboard, empty_state, hairline,
+    header_button, icon_tile, install_standard_shortcuts, open_preferences_window, primary_button,
+    remember_window_size, section_header, show_help_dialog,
 };
 
 use std::path::PathBuf;
@@ -36,8 +36,6 @@ pub fn load_theme_state() -> ThemeState {
 pub fn theme_state_from_settings(settings: &Settings) -> ThemeState {
     ThemeState {
         theme: settings.theme,
-        accent: settings.accent,
-        glass: settings.glass,
         reduce_motion: settings.reduce_motion,
     }
 }
@@ -48,8 +46,6 @@ pub fn save_theme_state(state: ThemeState) -> Result<(), ittai_storage::StorageE
     let store = SettingsStore::new(paths.settings_file());
     let mut settings = store.load().unwrap_or_default();
     settings.theme = state.theme;
-    settings.accent = state.accent;
-    settings.glass = state.glass;
     settings.reduce_motion = state.reduce_motion;
     store.save(&settings)
 }
@@ -87,15 +83,11 @@ mod tests {
     fn settings_convert_to_theme_state() {
         let settings = Settings {
             theme: ThemeMode::Dark,
-            accent: AccentColor::Cyan,
-            glass: GlassMode::Solid,
             reduce_motion: true,
             ..Default::default()
         };
         let state = theme_state_from_settings(&settings);
         assert_eq!(state.theme, ThemeMode::Dark);
-        assert_eq!(state.accent, AccentColor::Cyan);
-        assert_eq!(state.glass, GlassMode::Solid);
         assert!(state.reduce_motion);
     }
 
@@ -113,8 +105,8 @@ mod tests {
             keywords: vec![],
             icon: "star".into(),
             launch: LaunchTarget {
-                binary: "ittai-demo".into(),
-                args: vec!["run".into(), "demo".into()],
+                binary: "ittai".into(),
+                args: vec!["tool".into(), "demo".into()],
             },
             file_types: vec![],
             quick_actions: vec![],
@@ -128,21 +120,17 @@ mod tests {
             &[PathBuf::from("file.txt")],
         );
         let args: Vec<_> = command.get_args().collect();
-        assert_eq!(args[0], "run");
+        assert_eq!(args[0], "tool");
         assert_eq!(args[1], "demo");
         assert_eq!(args[2], "--json");
         assert_eq!(args[3], "file.txt");
 
         let state = ThemeState {
             theme: ThemeMode::Light,
-            accent: AccentColor::Amber,
-            glass: GlassMode::Translucent,
             reduce_motion: true,
         };
         let settings = Settings {
             theme: state.theme,
-            accent: state.accent,
-            glass: state.glass,
             reduce_motion: state.reduce_motion,
             ..Default::default()
         };
@@ -160,8 +148,8 @@ mod tests {
             keywords: vec![],
             icon: "star".into(),
             launch: LaunchTarget {
-                binary: "ittai-demo".into(),
-                args: vec!["run".into(), "demo".into()],
+                binary: "ittai".into(),
+                args: vec!["tool".into(), "demo".into()],
             },
             file_types: vec![],
             quick_actions: vec![],

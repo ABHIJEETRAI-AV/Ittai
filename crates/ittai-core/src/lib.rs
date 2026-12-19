@@ -8,4 +8,5 @@ pub mod launch;
 pub mod provider;
 pub mod search;
 pub mod theme;
+pub mod timing;
 pub mod tool;

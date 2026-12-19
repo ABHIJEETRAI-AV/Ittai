@@ -886,8 +886,8 @@ pub fn spec() -> ToolSpec {
         ],
         icon: "converter".into(),
         launch: LaunchTarget {
-            binary: "ittai-tools-essentials".into(),
-            args: vec!["run".into(), "unit-converter".into()],
+            binary: "ittai".into(),
+            args: vec!["tool".into(), "unit-converter".into()],
         },
         file_types: vec![],
         quick_actions: vec![],

@@ -2,7 +2,7 @@
 //! notice fallback), manual hex entry, GTK color dialog, HEX/RGB/HSL/OKLCH
 //! copy rows, recent colors, palettes with GPL/plain export and WCAG contrast.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::process::ExitCode;
 use std::rc::Rc;
 
@@ -424,13 +424,16 @@ fn build_window(app: &adw::Application) -> adw::ApplicationWindow {
         });
     }
 
-    // Palettes wiring.
+    // Palettes wiring. `updating` stops the model swap from feeding back into
+    // the selection handler, which would reload the palettes in a loop.
+    let updating_palettes = Rc::new(Cell::new(false));
     let reload_palettes: Rc<dyn Fn()> = {
         let store = store.clone();
         let palette_names = palette_names.clone();
         let palette_drop = palette_drop.clone();
         let palette_list = palette_list.clone();
         let palette_drop_reload = palette_drop.clone();
+        let updating = updating_palettes.clone();
         Rc::new(move || {
             let Some(store) = &store else {
                 return;
@@ -444,7 +447,10 @@ fn build_window(app: &adw::Application) -> adw::ApplicationWindow {
             };
             let refs: Vec<&str> = labels.iter().map(String::as_str).collect();
             let model = gtk::StringList::new(&refs);
+            updating.set(true);
             palette_drop_reload.set_model(Some(&model));
+            palette_drop_reload.set_selected(0);
+            updating.set(false);
             rebuild_palette_list(
                 &palette_list,
                 store,
@@ -577,8 +583,25 @@ fn build_window(app: &adw::Application) -> adw::ApplicationWindow {
         });
     }
     {
-        let reload = reload_palettes.clone();
-        palette_drop.connect_selected_notify(move |_| reload());
+        let store = store.clone();
+        let palette_names = palette_names.clone();
+        let palette_list = palette_list.clone();
+        let palette_drop = palette_drop.clone();
+        let handler_drop = palette_drop.clone();
+        let updating = updating_palettes.clone();
+        palette_drop.connect_selected_notify(move |_| {
+            if updating.get() {
+                return;
+            }
+            let Some(store) = &store else {
+                return;
+            };
+            rebuild_palette_list(
+                &palette_list,
+                store,
+                palette_id_at(&palette_names, handler_drop.selected()),
+            );
+        });
     }
 
     hex_entry.set_text(DEFAULT_CURRENT_HEX);

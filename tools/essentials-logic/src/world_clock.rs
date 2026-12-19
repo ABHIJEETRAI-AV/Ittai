@@ -590,8 +590,8 @@ pub fn spec() -> ToolSpec {
         ],
         icon: "clock".into(),
         launch: LaunchTarget {
-            binary: "ittai-tools-essentials".into(),
-            args: vec!["run".into(), "world-clock".into()],
+            binary: "ittai".into(),
+            args: vec!["tool".into(), "world-clock".into()],
         },
         file_types: vec![],
         quick_actions: vec![],

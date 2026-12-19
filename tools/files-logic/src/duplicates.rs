@@ -502,8 +502,8 @@ pub fn spec() -> ToolSpec {
         ],
         icon: "duplicates".into(),
         launch: LaunchTarget {
-            binary: "ittai-tools-files".into(),
-            args: vec!["run".into(), "duplicate-finder".into()],
+            binary: "ittai".into(),
+            args: vec!["tool".into(), "duplicate-finder".into()],
         },
         file_types: vec![],
         quick_actions: vec![],

@@ -684,8 +684,8 @@ pub fn spec() -> ToolSpec {
         ],
         icon: "qr-studio".into(),
         launch: LaunchTarget {
-            binary: "ittai-tools-quick".into(),
-            args: vec!["run".into(), "qr-studio".into()],
+            binary: "ittai".into(),
+            args: vec!["tool".into(), "qr-studio".into()],
         },
         file_types: vec![],
         quick_actions: vec![],

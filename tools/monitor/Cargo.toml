@@ -11,20 +11,13 @@ repository.workspace = true
 name = "ittai_monitor"
 path = "src/lib.rs"
 
-[[bin]]
-name = "ittai-monitor"
-path = "src/main.rs"
 
-[features]
-default = []
-layer-shell = ["dep:gtk4-layer-shell"]
 
 [lints]
 workspace = true
 
 [dependencies]
 gtk4 = { version = "0.11.5", features = ["v4_22"] }
-gtk4-layer-shell = { version = "0.8.1", features = ["v1_3"], optional = true }
 libadwaita = { version = "0.9.2", features = ["v1_9", "gtk_v4_22"] }
 gio = "0.22.11"
 ittai-monitor-logic = { path = "../monitor-logic" }

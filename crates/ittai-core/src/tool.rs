@@ -318,8 +318,8 @@ mod tests {
             keywords: vec!["sample".into(), "demo".into()],
             icon: "star".into(),
             launch: LaunchTarget {
-                binary: "ittai-tools-core".into(),
-                args: vec!["run".into(), "sample-tool".into()],
+                binary: "ittai".into(),
+                args: vec!["tool".into(), "sample-tool".into()],
             },
             file_types: vec!["text/plain".into()],
             quick_actions: vec![QuickAction {
@@ -380,8 +380,8 @@ mod tests {
     #[test]
     fn detects_launch_tier() {
         let spec = sample();
-        assert_eq!(spec.pack_name(), Some("core"));
-        assert_eq!(spec.tier(), LaunchTier::Pack);
+        assert_eq!(spec.pack_name(), None);
+        assert_eq!(spec.tier(), LaunchTier::Standalone);
 
         let mut standalone = sample();
         standalone.launch.binary = "ittai-sample-tool".into();

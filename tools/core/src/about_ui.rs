@@ -10,7 +10,6 @@ use ittai_plugin_sdk::{
 use libadwaita as adw;
 
 use gtk::prelude::*;
-use ittai_plugin_sdk::ToolCategory;
 
 fn info_row(title: &str, value: &str) -> gtk::Box {
     let row = gtk::Box::new(gtk::Orientation::Horizontal, 16);
@@ -43,7 +42,7 @@ pub fn build_content() -> gtk::Box {
 
     let hero = gtk::Box::new(gtk::Orientation::Vertical, 12);
     hero.append(&brand_mark());
-    hero.append(&icon_tile("star", ToolCategory::System, true));
+    hero.append(&icon_tile("star", true));
 
     let title = gtk::Label::new(Some(&tr("About ittai")));
     title.add_css_class("ittai-page-title");
@@ -78,7 +77,7 @@ pub fn build_content() -> gtk::Box {
 
     content.append(&section_header(&tr("This window"), None, None));
     let note = gtk::Label::new(Some(&tr(
-        "About ittai runs from the ittai-tools-core pack as its own process. Closing this window ends the process.",
+        "About ittai runs as `ittai tool about` in its own process. Closing this window ends the process.",
     )));
     note.add_css_class("ittai-page-description");
     note.set_xalign(0.0);
@@ -127,7 +126,7 @@ pub fn run_app() -> ExitCode {
         let window = ToolWindow::new(app, &tr("About ittai"), &scroller);
         manager.attach_window(window.window().upcast_ref::<gtk::Window>());
 
-        // Follow theme and glass changes saved by the dashboard while open.
+        // Follow theme changes saved by the dashboard while open.
         let watch = watch_theme({
             let manager = manager.clone();
             move |state| manager.apply(state)

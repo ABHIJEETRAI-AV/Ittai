@@ -259,7 +259,7 @@ mod tests {
             keywords: keywords.iter().map(|k| (*k).to_string()).collect(),
             icon: "star".into(),
             launch: LaunchTarget {
-                binary: "ittai-tools-core".into(),
+                binary: "ittai".into(),
                 args: vec!["run".into(), id.into()],
             },
             file_types: vec![],

@@ -11,20 +11,12 @@ repository.workspace = true
 name = "ittai_tools_essentials"
 path = "src/lib.rs"
 
-[[bin]]
-name = "ittai-tools-essentials"
-path = "src/main.rs"
-
-[features]
-default = []
-layer-shell = ["dep:gtk4-layer-shell"]
 
 [lints]
 workspace = true
 
 [dependencies]
 gtk4 = { version = "0.11.5", features = ["v4_22"] }
-gtk4-layer-shell = { version = "0.8.1", features = ["v1_3"], optional = true }
 ittai-essentials-logic = { path = "../essentials-logic" }
 ittai-platform = { path = "../../crates/ittai-platform" }
 ittai-plugin-sdk = { path = "../../crates/ittai-plugin-sdk" }

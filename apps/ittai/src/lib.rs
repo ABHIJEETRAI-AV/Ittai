@@ -1,0 +1,16 @@
+//! ittai: one package, one executable.
+//!
+//! `main()` parses the arguments before any GTK module runs, so `toggle`,
+//! `search`, `doctor`, `ps` and headless tool runs never initialize GTK.
+
+pub mod commands;
+#[cfg(feature = "daemon")]
+pub mod daemon;
+#[cfg(feature = "dashboard")]
+pub mod dashboard;
+#[cfg(feature = "launcher")]
+pub mod launcher;
+#[cfg(feature = "launcher")]
+pub mod launcher_ui;
+pub mod procs;
+pub mod tools;

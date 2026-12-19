@@ -84,7 +84,7 @@ impl Ui {
             return;
         };
         let spawned = Command::new(exe)
-            .args(["run", "pomodoro", "--timer-daemon"])
+            .args(["tool", "pomodoro", "--timer-daemon"])
             .arg(format!("--work={}", config.work_minutes))
             .arg(format!("--short={}", config.short_break_minutes))
             .arg(format!("--long={}", config.long_break_minutes))

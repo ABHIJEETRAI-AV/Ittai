@@ -426,8 +426,8 @@ pub fn spec() -> ToolSpec {
         ],
         icon: "timer".into(),
         launch: LaunchTarget {
-            binary: "ittai-tools-essentials".into(),
-            args: vec!["run".into(), "pomodoro".into()],
+            binary: "ittai".into(),
+            args: vec!["tool".into(), "pomodoro".into()],
         },
         file_types: vec![],
         quick_actions: vec![],

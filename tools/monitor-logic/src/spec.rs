@@ -24,8 +24,8 @@ pub fn spec() -> ToolSpec {
         ],
         icon: "system-monitor".into(),
         launch: LaunchTarget {
-            binary: "ittai-monitor".into(),
-            args: vec![],
+            binary: "ittai".into(),
+            args: vec!["tool".into(), "system-monitor".into()],
         },
         file_types: vec![],
         quick_actions: vec![],

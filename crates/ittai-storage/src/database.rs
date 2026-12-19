@@ -160,6 +160,39 @@ impl Database {
         Ok(usage)
     }
 
+    /// Return favorite tool ids, newest first.
+    pub fn favorites(&self) -> Result<Vec<String>, StorageError> {
+        let mut statement = self
+            .conn
+            .prepare("SELECT tool_id FROM favorites ORDER BY created_at DESC")?;
+        let rows = statement.query_map([], |row| row.get::<_, String>(0))?;
+        let mut favorites = Vec::new();
+        for row in rows {
+            favorites.push(row?);
+        }
+        Ok(favorites)
+    }
+
+    /// Add or remove a favorite tool id.
+    pub fn set_favorite(
+        &self,
+        tool_id: &str,
+        favorite: bool,
+        now_unix: u64,
+    ) -> Result<(), StorageError> {
+        if favorite {
+            self.conn.execute(
+                "INSERT INTO favorites (tool_id, created_at) VALUES (?1, ?2)
+                 ON CONFLICT(tool_id) DO NOTHING",
+                rusqlite::params![tool_id, i64::try_from(now_unix).unwrap_or(i64::MAX)],
+            )?;
+        } else {
+            self.conn
+                .execute("DELETE FROM favorites WHERE tool_id = ?1", [tool_id])?;
+        }
+        Ok(())
+    }
+
     /// Apply a custom ordered migration list. Each migration runs in its own
     /// transaction and updates `PRAGMA user_version`.
     pub fn apply_migrations(&mut self, migrations: &[Migration]) -> Result<u32, StorageError> {

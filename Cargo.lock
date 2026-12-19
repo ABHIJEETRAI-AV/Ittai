@@ -369,7 +369,6 @@ dependencies = [
  "gdk-pixbuf",
  "gdk4-sys",
  "gio",
- "gl",
  "glib",
  "libc",
  "pango",
@@ -452,26 +451,6 @@ dependencies = [
  "libc",
  "system-deps 9.0.1",
  "windows-sys",
-]
-
-[[package]]
-name = "gl"
-version = "0.14.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a94edab108827d67608095e269cf862e60d920f144a5026d3dbcfd8b877fb404"
-dependencies = [
- "gl_generator",
-]
-
-[[package]]
-name = "gl_generator"
-version = "0.14.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1a95dfc23a2b4a9a2f5ab41d194f8bfda3cabec42af4e39f08c339eb2a0c124d"
-dependencies = [
- "khronos_api",
- "log",
- "xml-rs",
 ]
 
 [[package]]
@@ -624,34 +603,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "gtk4-layer-shell"
-version = "0.8.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "17c28ea0f4676fdaaae7ff2413a24d0d35c8657424f84856c1103c73454c9da4"
-dependencies = [
- "bitflags",
- "gdk4",
- "glib",
- "glib-sys",
- "gtk4",
- "gtk4-layer-shell-sys",
- "libc",
-]
-
-[[package]]
-name = "gtk4-layer-shell-sys"
-version = "0.6.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "bcf19bb884ef0ef55b9e6b2b369c39b4fcc0c41e3a0c1cbc8c267720338b690b"
-dependencies = [
- "gdk4-sys",
- "glib-sys",
- "gtk4-sys",
- "libc",
- "system-deps 8.0.0",
-]
-
-[[package]]
 name = "gtk4-macros"
 version = "0.11.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -729,15 +680,27 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4"
 
 [[package]]
-name = "ittai-cli"
+name = "ittai"
 version = "0.1.0"
 dependencies = [
+ "futures-util",
  "gio",
  "glib",
+ "glib-unix",
+ "gtk4",
  "ittai-core",
  "ittai-ipc",
+ "ittai-monitor",
  "ittai-platform",
+ "ittai-portals",
  "ittai-storage",
+ "ittai-tools-core",
+ "ittai-tools-essentials",
+ "ittai-tools-files",
+ "ittai-tools-quick",
+ "ittai-ui",
+ "libadwaita",
+ "serde",
  "serde_json",
 ]
 
@@ -758,20 +721,6 @@ dependencies = [
  "ittai-core",
  "serde",
  "serde_json",
-]
-
-[[package]]
-name = "ittai-dashboard"
-version = "0.1.0"
-dependencies = [
- "gtk4",
- "ittai-core",
- "ittai-ipc",
- "ittai-platform",
- "ittai-portals",
- "ittai-storage",
- "ittai-ui",
- "libadwaita",
 ]
 
 [[package]]
@@ -814,25 +763,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "ittai-host"
-version = "0.1.0"
-dependencies = [
- "futures-util",
- "gio",
- "glib",
- "glib-unix",
- "gtk4",
- "ittai-core",
- "ittai-ipc",
- "ittai-launcher",
- "ittai-platform",
- "ittai-portals",
- "ittai-storage",
- "ittai-ui",
- "serde_json",
-]
-
-[[package]]
 name = "ittai-ipc"
 version = "0.1.0"
 dependencies = [
@@ -843,26 +773,11 @@ dependencies = [
 ]
 
 [[package]]
-name = "ittai-launcher"
-version = "0.1.0"
-dependencies = [
- "glib",
- "gtk4",
- "gtk4-layer-shell",
- "ittai-core",
- "ittai-ipc",
- "ittai-platform",
- "ittai-storage",
- "ittai-ui",
-]
-
-[[package]]
 name = "ittai-monitor"
 version = "0.1.0"
 dependencies = [
  "gio",
  "gtk4",
- "gtk4-layer-shell",
  "ittai-monitor-logic",
  "ittai-plugin-sdk",
  "libadwaita",
@@ -936,10 +851,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "ittai-store"
-version = "0.1.0"
-
-[[package]]
 name = "ittai-tools-core"
 version = "0.1.0"
 dependencies = [
@@ -956,7 +867,6 @@ version = "0.1.0"
 dependencies = [
  "gio",
  "gtk4",
- "gtk4-layer-shell",
  "ittai-essentials-logic",
  "ittai-platform",
  "ittai-plugin-sdk",
@@ -970,7 +880,6 @@ version = "0.1.0"
 dependencies = [
  "gio",
  "gtk4",
- "gtk4-layer-shell",
  "ittai-fileops",
  "ittai-files-logic",
  "ittai-plugin-sdk",
@@ -985,7 +894,6 @@ dependencies = [
  "gdk-pixbuf",
  "gio",
  "gtk4",
- "gtk4-layer-shell",
  "ittai-plugin-sdk",
  "ittai-portals",
  "ittai-quick-logic",
@@ -997,6 +905,7 @@ dependencies = [
 name = "ittai-ui"
 version = "0.1.0"
 dependencies = [
+ "gio",
  "gtk4",
  "ittai-core",
  "ittai-fileops",
@@ -1051,12 +960,6 @@ dependencies = [
  "futures-util",
  "wasm-bindgen",
 ]
-
-[[package]]
-name = "khronos_api"
-version = "3.1.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e2db585e1d738fc771bf08a151420d3ed193d9d895a36df7f6f8a9456b911ddc"
 
 [[package]]
 name = "lazy_static"
@@ -1572,19 +1475,6 @@ dependencies = [
 
 [[package]]
 name = "system-deps"
-version = "8.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "83779a5c956bcb6ba627a4ecf0a9d7625db47d7537e0892d97f712ac995648a3"
-dependencies = [
- "cfg-expr",
- "heck",
- "pkg-config",
- "toml",
- "version-compare",
-]
-
-[[package]]
-name = "system-deps"
 version = "9.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "db551ad38aac61d5e0343e0eeeb0163be3115c4e23b6a025959570ee0c03c67d"
@@ -1833,12 +1723,6 @@ checksum = "8c3b93199df0ab874cdf0c6a94f0a0dc3423fe41f1cafb62b8bd7b1deb277aef"
 dependencies = [
  "memchr",
 ]
-
-[[package]]
-name = "xml-rs"
-version = "0.8.29"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7"
 
 [[package]]
 name = "xtask"

@@ -39,8 +39,8 @@ mod tests {
             keywords: vec![],
             icon: "star".into(),
             launch: LaunchTarget {
-                binary: "ittai-tools-core".into(),
-                args: vec!["run".into(), "about".into()],
+                binary: "ittai".into(),
+                args: vec!["tool".into(), "about".into()],
             },
             file_types: vec![],
             quick_actions: vec![QuickAction {
@@ -62,11 +62,11 @@ mod tests {
             &[PathBuf::from("/tmp/a.txt")],
         );
         let args: Vec<_> = command.get_args().collect();
-        assert_eq!(command.get_program(), "ittai-tools-core");
+        assert_eq!(command.get_program(), "ittai");
         assert_eq!(
             args,
             vec![
-                std::ffi::OsStr::new("run"),
+                std::ffi::OsStr::new("tool"),
                 std::ffi::OsStr::new("about"),
                 std::ffi::OsStr::new("--json"),
                 std::ffi::OsStr::new("/tmp/a.txt"),
@@ -82,7 +82,7 @@ mod tests {
         assert_eq!(
             args,
             vec![
-                std::ffi::OsStr::new("run"),
+                std::ffi::OsStr::new("tool"),
                 std::ffi::OsStr::new("about"),
                 std::ffi::OsStr::new("--json"),
             ]

@@ -470,8 +470,8 @@ pub fn spec() -> ToolSpec {
         ],
         icon: "folder-size".into(),
         launch: LaunchTarget {
-            binary: "ittai-tools-files".into(),
-            args: vec!["run".into(), "folder-size".into()],
+            binary: "ittai".into(),
+            args: vec!["tool".into(), "folder-size".into()],
         },
         file_types: vec![],
         quick_actions: vec![],

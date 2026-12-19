@@ -1,12 +1,11 @@
-//! Spawned launcher process. Starts on demand, shows the compact launcher and
-//! exits on launch or dismiss. Launch requests go to the host so the host can
-//! track and reap tool processes.
+//! Spawned launcher window (`ittai launcher-window`). The daemon starts it on
+//! Ctrl+K or `ittai toggle`. Picking a result starts `ittai tool <id>` as its
+//! own process and exits. The launcher never starts the dashboard.
 
 use std::cell::RefCell;
-use std::collections::HashMap;
 use std::process::ExitCode;
 use std::rc::Rc;
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::time::Duration;
 
 use gtk::prelude::*;
 use gtk4 as gtk;
@@ -14,17 +13,17 @@ use ittai_core::index::ToolIndex;
 use ittai_core::provider::{ToolIndexProvider, query_within_budget};
 use ittai_core::search::ToolUsage;
 use ittai_ipc::{
-    ACTION_HIDE_LAUNCHER, ACTION_LAUNCH_QUICK_ACTION, ACTION_LAUNCH_TOOL, ACTION_SHOW_LAUNCHER,
-    APP_ID_HOST, APP_ID_LAUNCHER, INDEX_PATH_ENV, activation_token_from_env,
-    launch_quick_action_param, launch_tool_param, send_action,
+    ACTION_HIDE_LAUNCHER, ACTION_SHOW_LAUNCHER, APP_ID_LAUNCHER, INDEX_PATH_ENV,
+    activation_token_from_env,
 };
-use ittai_launcher::{LaunchRequest, Launcher, LauncherContext, category_map};
 use ittai_storage::{Database, Logger, Paths, Settings, SettingsStore};
 use ittai_ui::ThemeManager;
 
+use crate::launcher_ui::{LaunchRequest, Launcher, LauncherContext};
+
 fn now_unix() -> u64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
         .map(|duration| duration.as_secs())
         .unwrap_or(0)
 }
@@ -36,7 +35,7 @@ fn load_index() -> ToolIndex {
         return match ToolIndex::load(&path) {
             Ok(index) => index,
             Err(error) => {
-                eprintln!("ittai-launcher: {error}");
+                eprintln!("ittai launcher: {error}");
                 ToolIndex::embedded().unwrap_or_else(|_| ToolIndex {
                     version: ittai_core::index::INDEX_VERSION,
                     tools: Vec::new(),
@@ -45,7 +44,7 @@ fn load_index() -> ToolIndex {
         };
     }
     ToolIndex::embedded().unwrap_or_else(|error| {
-        eprintln!("ittai-launcher: cannot load index: {error}");
+        eprintln!("ittai launcher: cannot load index: {error}");
         ToolIndex {
             version: ittai_core::index::INDEX_VERSION,
             tools: Vec::new(),
@@ -53,22 +52,19 @@ fn load_index() -> ToolIndex {
     })
 }
 
-fn load_usage() -> HashMap<String, ToolUsage> {
+fn load_usage() -> std::collections::HashMap<String, ToolUsage> {
     let Ok(paths) = Paths::from_env() else {
-        return HashMap::new();
+        return Default::default();
     };
     let path = paths.database_file();
-    if let Some(parent) = path.parent()
-        && let Err(error) = std::fs::create_dir_all(parent)
-    {
-        eprintln!("ittai-launcher: cannot create data directory: {error}");
-        return HashMap::new();
+    if !path.is_file() {
+        return Default::default();
     }
     let Ok(mut db) = Database::open(&path) else {
-        return HashMap::new();
+        return Default::default();
     };
     if db.migrate().is_err() {
-        return HashMap::new();
+        return Default::default();
     }
     db.tool_usage().unwrap_or_default()
 }
@@ -90,8 +86,6 @@ fn load_theme() -> (ThemeManager, Settings) {
     let theme = ThemeManager::new();
     theme.apply(ittai_core::theme::ThemeState {
         theme: settings.theme,
-        accent: settings.accent,
-        glass: settings.glass,
         reduce_motion: settings.reduce_motion,
     });
     (theme, settings)
@@ -100,26 +94,22 @@ fn load_theme() -> (ThemeManager, Settings) {
 struct SpawnedState {
     launcher: Option<Rc<Launcher>>,
     logger: Option<Logger>,
-    mode: String,
     activation_token: String,
 }
 
-fn main() -> ExitCode {
-    let _ = ittai_core::i18n::init(None);
+pub fn run() -> ExitCode {
     let app = gtk::Application::builder()
         .application_id(APP_ID_LAUNCHER)
         .build();
     let state = Rc::new(RefCell::new(SpawnedState {
         launcher: None,
         logger: None,
-        mode: "spawned".into(),
         activation_token: String::new(),
     }));
 
     app.connect_startup({
         let state = state.clone();
         move |app| {
-            gtk::Window::set_default_icon_name(ittai_ipc::APP_ID_DASHBOARD);
             let hide = gtk::gio::SimpleAction::new(ACTION_HIDE_LAUNCHER, None);
             let app_for_hide = app.clone();
             let state_for_hide = state.clone();
@@ -144,7 +134,7 @@ fn main() -> ExitCode {
                 };
                 let state = state_for_show.borrow();
                 if let Some(launcher) = &state.launcher {
-                    launcher.show(Some(timestamp), &token, &state.mode, state.logger.clone());
+                    launcher.show(Some(timestamp), &token, "daemon", state.logger.clone());
                 }
             });
             app.add_action(&show);
@@ -159,18 +149,21 @@ fn main() -> ExitCode {
                 launcher.show(
                     None,
                     &state.activation_token,
-                    &state.mode,
+                    "daemon",
                     state.logger.clone(),
                 );
                 return;
             }
             let (theme, settings) = load_theme();
+            let _ = settings;
             let index = load_index();
-            let usage = load_usage();
-            let provider = ToolIndexProvider::new(index.clone(), usage, now_unix());
-            let categories = category_map(&index);
+            let usage_cell = Rc::new(RefCell::new(
+                std::collections::HashMap::<String, ToolUsage>::new(),
+            ));
+            let usage_for_query = usage_cell.clone();
+            let index_for_query = index.clone();
+            let index_for_launch = index.clone();
             let logger = load_logger();
-            let mode = std::env::var("ITTAI_LAUNCHER_MODE").unwrap_or_else(|_| "spawned".into());
             let started_us = std::env::var("ITTAI_TOGGLE_TIMESTAMP_US")
                 .ok()
                 .and_then(|value| value.parse::<i64>().ok());
@@ -181,28 +174,41 @@ fn main() -> ExitCode {
 
             let context = LauncherContext {
                 query: Rc::new(move |text: &str, limit: usize| {
+                    let provider = ToolIndexProvider::new(
+                        index_for_query.clone(),
+                        usage_for_query.borrow().clone(),
+                        now_unix(),
+                    );
                     query_within_budget(&provider, text, limit)
                 }),
-                category_for: categories,
                 on_launch: Rc::new({
                     let app = app.clone();
                     move |request: LaunchRequest| {
-                        let result = match request {
-                            LaunchRequest::Tool { id } => send_action(
-                                APP_ID_HOST,
-                                ACTION_LAUNCH_TOOL,
-                                Some(&launch_tool_param(&id, &[])),
-                                5_000,
-                            ),
-                            LaunchRequest::QuickAction { tool_id, action_id } => send_action(
-                                APP_ID_HOST,
-                                ACTION_LAUNCH_QUICK_ACTION,
-                                Some(&launch_quick_action_param(&tool_id, &action_id, &[])),
-                                5_000,
-                            ),
-                        };
-                        if let Err(error) = result {
-                            eprintln!("ittai-launcher: cannot reach host: {error}");
+                        match request {
+                            LaunchRequest::Tool { id } => {
+                                if let Err(error) = crate::tools::spawn_tool(&id, &[], &[]) {
+                                    eprintln!("ittai launcher: {error}");
+                                } else {
+                                    crate::tools::record_usage(&id);
+                                }
+                            }
+                            LaunchRequest::QuickAction { tool_id, action_id } => {
+                                let extra = index_for_launch
+                                    .get(&tool_id)
+                                    .and_then(|spec| {
+                                        spec.quick_actions
+                                            .iter()
+                                            .find(|action| action.id == action_id)
+                                    })
+                                    .map(|action| action.arguments.clone())
+                                    .unwrap_or_default();
+                                if let Err(error) = crate::tools::spawn_tool(&tool_id, &extra, &[])
+                                {
+                                    eprintln!("ittai launcher: {error}");
+                                } else {
+                                    crate::tools::record_usage(&tool_id);
+                                }
+                            }
                         }
                         app.quit();
                     }
@@ -219,11 +225,28 @@ fn main() -> ExitCode {
                 let mut state = state.borrow_mut();
                 state.launcher = Some(launcher.clone());
                 state.logger = logger.clone();
-                state.mode = mode.clone();
                 state.activation_token = activation_token.clone();
             }
-            let _ = settings;
-            launcher.show(started_us, &activation_token, &mode, logger);
+            launcher.show(started_us, &activation_token, "daemon", logger);
+
+            // Load usage counters after the window is up, then refresh once.
+            let launcher_refresh = launcher.clone();
+            let usage_cell = usage_cell.clone();
+            let (tx, rx) = std::sync::mpsc::channel();
+            std::thread::spawn(move || {
+                let _ = tx.send(load_usage());
+            });
+            gtk::glib::timeout_add_local(Duration::from_millis(25), move || match rx.try_recv() {
+                Ok(usage) => {
+                    *usage_cell.borrow_mut() = usage;
+                    if launcher_refresh.is_visible() {
+                        launcher_refresh.refresh();
+                    }
+                    gtk::glib::ControlFlow::Break
+                }
+                Err(std::sync::mpsc::TryRecvError::Empty) => gtk::glib::ControlFlow::Continue,
+                Err(std::sync::mpsc::TryRecvError::Disconnected) => gtk::glib::ControlFlow::Break,
+            });
         }
     });
     ExitCode::from(app.run().get())

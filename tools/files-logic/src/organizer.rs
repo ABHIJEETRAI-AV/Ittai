@@ -445,8 +445,8 @@ pub fn spec() -> ToolSpec {
         ],
         icon: "organize".into(),
         launch: LaunchTarget {
-            binary: "ittai-tools-files".into(),
-            args: vec!["run".into(), "smart-organizer".into()],
+            binary: "ittai".into(),
+            args: vec!["tool".into(), "smart-organizer".into()],
         },
         file_types: vec![],
         quick_actions: vec![QuickAction {

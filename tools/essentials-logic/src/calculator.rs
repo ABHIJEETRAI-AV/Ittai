@@ -41,8 +41,8 @@ pub fn spec() -> ToolSpec {
         ],
         icon: "calculator".into(),
         launch: LaunchTarget {
-            binary: "ittai-tools-essentials".into(),
-            args: vec!["run".into(), "calculator".into()],
+            binary: "ittai".into(),
+            args: vec!["tool".into(), "calculator".into()],
         },
         file_types: vec![],
         quick_actions: vec![QuickAction {
@@ -1066,7 +1066,7 @@ mod tests {
         let spec = spec();
         spec.validate().unwrap();
         assert_eq!(spec.id, "calculator");
-        assert_eq!(spec.launch.binary, "ittai-tools-essentials");
+        assert_eq!(spec.launch.binary, "ittai");
         assert_eq!(spec.quick_actions.len(), 1);
     }
 

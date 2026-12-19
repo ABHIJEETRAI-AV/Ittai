@@ -164,7 +164,11 @@ fn build_window(app: &adw::Application) -> adw::ApplicationWindow {
     let results: Rc<RefCell<Vec<(String, String)>>> = Rc::new(RefCell::new(Vec::new()));
     let suppress = Rc::new(Cell::new(false));
 
-    // Refresh results from the current controls.
+    // Refresh results from the current controls. Search and the first dataset
+    // parse run on a worker thread so the GTK main loop never stalls. The first
+    // layout shows 30 rows (emoji glyph loading is costly in cairo); typing
+    // searches up to 80.
+    let generation = Rc::new(Cell::new(0u64));
     let refresh: Rc<dyn Fn()> = {
         let search = search.clone();
         let category_drop = category_drop.clone();
@@ -173,9 +177,9 @@ fn build_window(app: &adw::Application) -> adw::ApplicationWindow {
         let list = list.clone();
         let results = results.clone();
         let suppress = suppress.clone();
-        let store = store.clone();
         let status = status.clone();
         let categories_for = all_categories.clone();
+        let generation = generation.clone();
         Rc::new(move || {
             let query = search.text().to_string();
             let tone = tone_drop.selected() as usize;
@@ -184,72 +188,91 @@ fn build_window(app: &adw::Application) -> adw::ApplicationWindow {
                 index => categories_for.get(index - 1).copied(),
             };
             let scope = scope_drop.selected();
-            let mut found: Vec<(String, String)> = Vec::new();
-            if scope == 0 {
-                for emoji in search_with(&query, category, 300) {
-                    found.push((
-                        apply_skin_tone(emoji.character, tone),
-                        emoji.name.to_string(),
-                    ));
-                }
-            } else {
-                let stored = if scope == 1 {
-                    store
-                        .as_ref()
-                        .and_then(|store| store.favorites().ok())
-                        .unwrap_or_default()
-                } else {
-                    store
-                        .as_ref()
-                        .and_then(|store| store.recents().ok())
-                        .unwrap_or_default()
-                };
-                let needle = query.trim().to_lowercase();
-                for character in stored {
-                    let Some(entry) = dataset().iter().find(|entry| entry.character == character)
-                    else {
-                        continue;
-                    };
-                    if let Some(category) = category
-                        && entry.category != category
-                    {
-                        continue;
+            let next_generation = generation.get() + 1;
+            generation.set(next_generation);
+            let done_list = list.clone();
+            let done_results = results.clone();
+            let done_suppress = suppress.clone();
+            let done_status = status.clone();
+            let done_generation = generation.clone();
+            common::run_in_background(
+                move || -> Vec<(String, String)> {
+                    let mut found: Vec<(String, String)> = Vec::new();
+                    let limit = if query.trim().is_empty() { 30 } else { 80 };
+                    if scope == 0 {
+                        for emoji in search_with(&query, category, limit) {
+                            found.push((
+                                apply_skin_tone(emoji.character, tone),
+                                emoji.name.to_string(),
+                            ));
+                        }
+                    } else {
+                        let stored = EmojiStore::open(&store_path())
+                            .ok()
+                            .map(|store| {
+                                if scope == 1 {
+                                    store.favorites().unwrap_or_default()
+                                } else {
+                                    store.recents().unwrap_or_default()
+                                }
+                            })
+                            .unwrap_or_default();
+                        let needle = query.trim().to_lowercase();
+                        for character in stored {
+                            let Some(entry) =
+                                dataset().iter().find(|entry| entry.character == character)
+                            else {
+                                continue;
+                            };
+                            if let Some(category) = category
+                                && entry.category != category
+                            {
+                                continue;
+                            }
+                            if !needle.is_empty()
+                                && !entry.name.to_lowercase().contains(&needle)
+                                && !entry.keywords.to_lowercase().contains(&needle)
+                                && entry.character != needle
+                            {
+                                continue;
+                            }
+                            found.push((
+                                apply_skin_tone(entry.character, tone),
+                                entry.name.to_string(),
+                            ));
+                        }
                     }
-                    if !needle.is_empty()
-                        && !entry.name.to_lowercase().contains(&needle)
-                        && !entry.keywords.to_lowercase().contains(&needle)
-                        && entry.character != needle
-                    {
-                        continue;
+                    found.truncate(limit);
+                    found
+                },
+                move |found| {
+                    if done_generation.get() != next_generation {
+                        return;
                     }
-                    found.push((
-                        apply_skin_tone(entry.character, tone),
-                        entry.name.to_string(),
-                    ));
-                }
-            }
-            let labels: Vec<String> = found
-                .iter()
-                .map(|(character, name)| format!("{character}   {name}"))
-                .collect();
-            let refs: Vec<&str> = labels.iter().map(String::as_str).collect();
-            suppress.set(true);
-            let selection = gtk::SingleSelection::new(Some(gtk::StringList::new(&refs)));
-            selection.set_autoselect(false);
-            selection.set_can_unselect(true);
-            list.set_model(Some(&selection));
-            suppress.set(false);
-            *results.borrow_mut() = found;
-            let text = format!(
-                "{} {}{} {}{} {}",
-                results.borrow().len(),
-                tr("results from"),
-                dataset().len(),
-                tr("characters; bundled dataset"),
-                DATASET_BYTES / 1024,
-                tr("KiB loaded on first use")
+                    let labels: Vec<String> = found
+                        .iter()
+                        .map(|(character, name)| format!("{character}   {name}"))
+                        .collect();
+                    let refs: Vec<&str> = labels.iter().map(String::as_str).collect();
+                    done_suppress.set(true);
+                    let selection = gtk::SingleSelection::new(Some(gtk::StringList::new(&refs)));
+                    selection.set_autoselect(false);
+                    selection.set_can_unselect(true);
+                    done_list.set_model(Some(&selection));
+                    done_suppress.set(false);
+                    *done_results.borrow_mut() = found;
+                    let text = format!(
+                        "{} {}{} {}{} {}",
+                        done_results.borrow().len(),
+                        tr("results from"),
+                        dataset().len(),
+                        tr("characters; bundled dataset"),
+                        DATASET_BYTES / 1024,
+                        tr("KiB loaded on first use")
+                    );
+                    done_status.set_text(&text);
+                },
             );
-            status.set_text(&text);
         })
     };
 

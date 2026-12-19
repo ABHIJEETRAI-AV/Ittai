@@ -21,7 +21,33 @@ pub fn run_tool(request: &RunRequest) -> ExitCode {
         "about" => about_ui::run_request(request),
         // xtask: dispatch end
         other => {
-            eprintln!("ittai-tools-core: unknown tool `{other}`");
+            eprintln!("ittai: unknown tool `{other}`");
+            ExitCode::from(2)
+        }
+    }
+}
+
+/// Entry point for the tool contract: `run <id> [--json] [options] [files...]`,
+/// `--print-spec` and `--help`.
+pub fn run(args: &[String]) -> ExitCode {
+    match ittai_plugin_sdk::parse_invocation(args) {
+        Ok(ittai_plugin_sdk::ToolInvocation::Help) => {
+            print!("{}", ittai_plugin_sdk::usage("ittai"));
+            ExitCode::SUCCESS
+        }
+        Ok(ittai_plugin_sdk::ToolInvocation::PrintSpec) => match serde_json::to_string(&specs()) {
+            Ok(text) => {
+                println!("{text}");
+                ExitCode::SUCCESS
+            }
+            Err(error) => {
+                eprintln!("ittai: {error}");
+                ExitCode::FAILURE
+            }
+        },
+        Ok(ittai_plugin_sdk::ToolInvocation::Run(request)) => run_tool(&request),
+        Err(error) => {
+            eprintln!("ittai: {error}");
             ExitCode::from(2)
         }
     }
@@ -38,7 +64,8 @@ mod tests {
         assert!(!specs.is_empty());
         for spec in &specs {
             spec.validate().unwrap();
-            assert_eq!(spec.launch.binary, "ittai-tools-core");
+            assert_eq!(spec.launch.binary, "ittai");
+            assert_eq!(spec.launch.args, vec!["tool".to_string(), spec.id.clone()]);
         }
         assert_eq!(specs, ittai_core_logic::specs());
     }
@@ -47,10 +74,11 @@ mod tests {
     fn embedded_index_matches_pack_specs() {
         let index = ToolIndex::embedded().unwrap();
         // The index holds every built-in pack; this test owns the core pack.
+        let ids: Vec<String> = specs().into_iter().map(|spec| spec.id).collect();
         let mut indexed: Vec<_> = index
             .tools
             .iter()
-            .filter(|tool| tool.launch.binary == "ittai-tools-core")
+            .filter(|tool| ids.contains(&tool.id))
             .cloned()
             .collect();
         let mut expected = specs();

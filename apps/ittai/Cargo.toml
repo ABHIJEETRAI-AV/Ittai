@@ -1,0 +1,65 @@
+[package]
+name = "ittai"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[lib]
+name = "ittai"
+path = "src/lib.rs"
+
+[[bin]]
+name = "ittai"
+path = "src/main.rs"
+
+[features]
+default = [
+    "daemon",
+    "dashboard",
+    "launcher",
+    "tools-core",
+    "tools-essentials",
+    "tools-files",
+    "tools-quick",
+    "tools-monitor",
+]
+# Background process and global shortcut. No GTK dependencies.
+daemon = ["dep:futures-util", "dep:glib-unix", "dep:ittai-portals"]
+# Dashboard window (GTK/libadwaita).
+dashboard = ["dep:gtk4", "dep:libadwaita", "dep:ittai-ui"]
+# Launcher search bar (GTK).
+launcher = ["dep:gtk4", "dep:libadwaita", "dep:ittai-ui"]
+# Heavy tool dependencies live behind one feature per pack so their cost can
+# be measured by building with --no-default-features.
+tools-core = ["dep:ittai-tools-core"]
+tools-essentials = ["dep:ittai-tools-essentials"]
+tools-files = ["dep:ittai-tools-files"]
+tools-quick = ["dep:ittai-tools-quick"]
+tools-monitor = ["dep:ittai-monitor"]
+
+[lints]
+workspace = true
+
+[dependencies]
+serde_json = "1.0.157"
+serde = { version = "1.0.230", features = ["derive"] }
+gio = "0.22.11"
+glib = "0.22.11"
+glib-unix = { version = "0.22.8", optional = true }
+futures-util = { version = "0.3", optional = true }
+ittai-core = { path = "../../crates/ittai-core" }
+ittai-ipc = { path = "../../crates/ittai-ipc" }
+ittai-platform = { path = "../../crates/ittai-platform" }
+ittai-portals = { path = "../../crates/ittai-portals", optional = true }
+ittai-storage = { path = "../../crates/ittai-storage" }
+gtk4 = { version = "0.11.5", features = ["v4_22"], optional = true }
+libadwaita = { version = "0.9.2", features = ["v1_9", "gtk_v4_22"], optional = true }
+ittai-ui = { path = "../../crates/ittai-ui", optional = true }
+ittai-tools-core = { path = "../../tools/core", optional = true }
+ittai-tools-essentials = { path = "../../tools/essentials", optional = true }
+ittai-tools-files = { path = "../../tools/files", optional = true }
+ittai-tools-quick = { path = "../../tools/quick", optional = true }
+ittai-monitor = { path = "../../tools/monitor", optional = true }
