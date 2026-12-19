@@ -1,79 +1,34 @@
-/* ittai light theme. Designed for daylight surfaces, not an inversion of dark. */
+/* ittai light theme. Designed for daylight surfaces, not an inversion of dark.
+ * Pure grayscale paper, white cards, black text, yellow as a fill only.
+ */
 
-:root {
-  /* Accent palette values for light surfaces. */
-  --ittai-p-indigo: #4338ca;
-  --ittai-p-indigo-text: #4338ca;
-  --ittai-p-violet: #6d28d9;
-  --ittai-p-violet-text: #6d28d9;
-  --ittai-p-blue: #1d4ed8;
-  --ittai-p-blue-text: #1d4ed8;
-  --ittai-p-cyan: #0e7490;
-  --ittai-p-cyan-text: #0e7490;
-  --ittai-p-amber: #b45309;
-  --ittai-p-amber-text: #92400e;
-
-  /* Surfaces: cool lavender paper with brighter translucent cards. */
-  --ittai-window: #f2f3fb;
-  --ittai-window-wash-1: rgba(99, 102, 241, 0.16);
-  --ittai-window-wash-2: rgba(34, 211, 238, 0.14);
-  --ittai-window-wash-3: rgba(139, 92, 246, 0.1);
-  --ittai-text: #14162b;
-  --ittai-text-muted: #50556f;
-  --ittai-text-subtle: #5a607a;
-
-  --ittai-card-glass: rgba(255, 255, 255, 0.72);
-  --ittai-card-solid: #ffffff;
-  --ittai-card: var(--ittai-card-glass);
-  --ittai-panel-glass: rgba(255, 255, 255, 0.58);
-  --ittai-panel-solid: #e9ecf7;
-  --ittai-panel: var(--ittai-panel-glass);
-  --ittai-raised-glass: rgba(255, 255, 255, 0.9);
-  --ittai-raised-solid: #ffffff;
-  --ittai-raised: var(--ittai-raised-glass);
-
-  --ittai-hairline: rgba(20, 22, 43, 0.1);
-  --ittai-hairline-strong: rgba(20, 22, 43, 0.18);
-  --ittai-highlight: rgba(255, 255, 255, 0.7);
-  --ittai-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0) 60%);
-  --ittai-input-bg: rgba(255, 255, 255, 0.74);
-  --ittai-hover: rgba(20, 22, 43, 0.05);
-  --ittai-active: rgba(20, 22, 43, 0.09);
-  --ittai-selection: rgba(99, 102, 241, 0.16);
-
-  --ittai-shadow-1: 0 1px 2px rgba(24, 28, 64, 0.06), 0 2px 6px rgba(24, 28, 64, 0.08);
-  --ittai-shadow-2: 0 2px 6px rgba(24, 28, 64, 0.08), 0 10px 24px rgba(24, 28, 64, 0.12);
-  --ittai-shadow-3: 0 4px 12px rgba(24, 28, 64, 0.1), 0 20px 48px rgba(24, 28, 64, 0.16);
-
-  --ittai-success: var(--ittai-green-700);
-  --ittai-success-soft: rgba(21, 128, 61, 0.1);
-  --ittai-warning: var(--ittai-amber-700);
-  --ittai-warning-soft: rgba(245, 158, 11, 0.16);
-  --ittai-notice-border: rgba(180, 83, 9, 0.3);
-  --ittai-danger: var(--ittai-red-700);
-  --ittai-danger-soft: rgba(185, 28, 28, 0.09);
-  --ittai-info: var(--ittai-cyan-700);
-  --ittai-info-soft: rgba(14, 116, 144, 0.1);
+window.theme-light {
+  --surface-0: #ffffff;
+  --surface-1: #f5f5f5;
+  --surface-2: #ededed;
+  --surface-hover: #f0f0f0;
+  --surface-active: #e6e6e6;
+  --border: #d4d4d4;
+  --border-strong: #bdbdbd;
+  --text: #0a0a0a;
+  --text-muted: #525252;
+  --text-subtle: #6b6b6b;
+  --primary: #ffd000;
+  --primary-hover: #e6b800;
+  --primary-active: #b38f00;
+  --primary-fg: #0a0a0a;
+  --accent-text: #0a0a0a;
+  --tile-bg: #fff3b8;
+  --tile-fg: #0a0a0a;
+  --tile-border: #ffe066;
+  --chip-bg: #f5f5f5;
+  --chip-border: #d4d4d4;
+  --chip-active-bg: #0a0a0a;
+  --chip-active-fg: #ffffff;
+  --focus-ring: #0a0a0a;
+  --overlay-bg: #0a0a0a;
+  --overlay-fg: #ffffff;
+  --notice-bg: #fffbe6;
+  --notice-border: #ffe066;
+  --shadow-float: 0 2px 8px rgba(0, 0, 0, 0.16);
 }
-
-/* libadwaita named colors used by stock widgets and dialogs. */
-@define-color accent_bg_color #4f46e5;
-@define-color accent_fg_color #ffffff;
-@define-color accent_color #4338ca;
-@define-color window_bg_color #f2f3fb;
-@define-color window_fg_color #14162b;
-@define-color view_bg_color #fbfcfe;
-@define-color view_fg_color #14162b;
-@define-color headerbar_bg_color #f2f3fb;
-@define-color headerbar_fg_color #14162b;
-@define-color card_bg_color #ffffff;
-@define-color card_fg_color #14162b;
-@define-color popover_bg_color #ffffff;
-@define-color popover_fg_color #14162b;
-@define-color dialog_bg_color #f7f8fd;
-@define-color dialog_fg_color #14162b;
-@define-color sidebar_bg_color #e9ecf7;
-@define-color sidebar_fg_color #14162b;
-@define-color warning_color #b45309;
-@define-color error_color #b91c1c;
-@define-color success_color #15803d;

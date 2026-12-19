@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gresources>
+  <gresource prefix="/io/github/abhijeet-rai/Ittai/icons">
+    <file alias="scalable/actions/ittai-calculator-symbolic.svg">icons/lucide/ittai-calculator-symbolic.svg</file>
+    <file alias="scalable/actions/ittai-check-symbolic.svg">icons/lucide/ittai-check-symbolic.svg</file>
+    <file alias="scalable/actions/ittai-clock-symbolic.svg">icons/lucide/ittai-clock-symbolic.svg</file>
+    <file alias="scalable/actions/ittai-close-symbolic.svg">icons/lucide/ittai-close-symbolic.svg</file>
+    <file alias="scalable/actions/ittai-color-picker-symbolic.svg">icons/lucide/ittai-color-picker-symbolic.svg</file>
+    <file alias="scalable/actions/ittai-converter-symbolic.svg">icons/lucide/ittai-converter-symbolic.svg</file>
+    <file alias="scalable/actions/ittai-duplicates-symbolic.svg">icons/lucide/ittai-duplicates-symbolic.svg</file>
+    <file alias="scalable/actions/ittai-emoji-picker-symbolic.svg">icons/lucide/ittai-emoji-picker-symbolic.svg</file>
+    <file alias="scalable/actions/ittai-folder-size-symbolic.svg">icons/lucide/ittai-folder-size-symbolic.svg</file>
+    <file alias="scalable/actions/ittai-hash-symbolic.svg">icons/lucide/ittai-hash-symbolic.svg</file>
+    <file alias="scalable/actions/ittai-history-symbolic.svg">icons/lucide/ittai-history-symbolic.svg</file>
+    <file alias="scalable/actions/ittai-info-symbolic.svg">icons/lucide/ittai-info-symbolic.svg</file>
+    <file alias="scalable/actions/ittai-merge-symbolic.svg">icons/lucide/ittai-merge-symbolic.svg</file>
+    <file alias="scalable/actions/ittai-notes-symbolic.svg">icons/lucide/ittai-notes-symbolic.svg</file>
+    <file alias="scalable/actions/ittai-organize-symbolic.svg">icons/lucide/ittai-organize-symbolic.svg</file>
+    <file alias="scalable/actions/ittai-qr-studio-symbolic.svg">icons/lucide/ittai-qr-studio-symbolic.svg</file>
+    <file alias="scalable/actions/ittai-rename-symbolic.svg">icons/lucide/ittai-rename-symbolic.svg</file>
+    <file alias="scalable/actions/ittai-search-symbolic.svg">icons/lucide/ittai-search-symbolic.svg</file>
+    <file alias="scalable/actions/ittai-settings-symbolic.svg">icons/lucide/ittai-settings-symbolic.svg</file>
+    <file alias="scalable/actions/ittai-star-symbolic.svg">icons/lucide/ittai-star-symbolic.svg</file>
+    <file alias="scalable/actions/ittai-store-symbolic.svg">icons/lucide/ittai-store-symbolic.svg</file>
+    <file alias="scalable/actions/ittai-system-monitor-symbolic.svg">icons/lucide/ittai-system-monitor-symbolic.svg</file>
+    <file alias="scalable/actions/ittai-text-tools-symbolic.svg">icons/lucide/ittai-text-tools-symbolic.svg</file>
+    <file alias="scalable/actions/ittai-timer-symbolic.svg">icons/lucide/ittai-timer-symbolic.svg</file>
+    <file alias="scalable/actions/ittai-tools-symbolic.svg">icons/lucide/ittai-tools-symbolic.svg</file>
+  </gresource>
+</gresources>

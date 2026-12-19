@@ -6,7 +6,7 @@ use gtk4 as gtk;
 use gtk::prelude::*;
 use gtk::{Align, Orientation};
 use ittai_core::i18n::tr;
-use ittai_core::tool::{ToolCategory, ToolSpec};
+use ittai_core::tool::ToolSpec;
 
 /// Glass card container with 24 px padding. Append children to the returned box.
 pub fn card() -> gtk::Box {
@@ -91,12 +91,11 @@ pub fn brand_mark() -> gtk::Box {
     mark
 }
 
-/// Category icon tile using a symbolic glyph from the ittai icon set.
-pub fn icon_tile(icon: &str, category: ToolCategory, large: bool) -> gtk::Box {
-    let size = if large { 64 } else { 44 };
+/// Tool tile: a pale-yellow square with a black Lucide glyph, no decoration.
+pub fn icon_tile(icon: &str, large: bool) -> gtk::Box {
+    let size = if large { 56 } else { 40 };
     let tile = gtk::Box::new(Orientation::Vertical, 0);
     tile.add_css_class("ittai-icon-tile");
-    tile.add_css_class(category.css_class());
     if large {
         tile.add_css_class("large");
     }
@@ -104,13 +103,8 @@ pub fn icon_tile(icon: &str, category: ToolCategory, large: bool) -> gtk::Box {
     tile.set_halign(Align::Center);
     tile.set_valign(Align::Center);
 
-    let glyph_name = if icon.is_empty() {
-        "star".to_string()
-    } else {
-        icon.to_string()
-    };
-    let image = gtk::Image::from_icon_name(&format!("ittai-{glyph_name}-symbolic"));
-    image.set_pixel_size(if large { 32 } else { 22 });
+    let glyph_name = if icon.is_empty() { "star" } else { icon };
+    let image = crate::theme::glyph_image(glyph_name, if large { 28 } else { 20 });
     image.set_halign(Align::Center);
     image.set_valign(Align::Center);
     tile.append(&image);
@@ -147,14 +141,14 @@ pub struct ToolCard {
 }
 
 impl ToolCard {
-    /// Build a tool card. `category_label` is the translated category name.
-    pub fn new<F: Fn() + 'static>(spec: &ToolSpec, category_label: &str, on_activate: F) -> Self {
+    /// Build a tool card.
+    pub fn new<F: Fn() + 'static>(spec: &ToolSpec, on_activate: F) -> Self {
         let button = gtk::Button::new();
         button.add_css_class("ittai-tool-card");
         button.set_halign(Align::Fill);
 
         let row = gtk::Box::new(Orientation::Horizontal, 16);
-        row.append(&icon_tile(&spec.icon, spec.category, false));
+        row.append(&icon_tile(&spec.icon, false));
 
         let text = gtk::Box::new(Orientation::Vertical, 4);
         text.set_hexpand(true);
@@ -174,7 +168,6 @@ impl ToolCard {
         text.append(&description);
         row.append(&text);
 
-        row.append(&badge(category_label, BadgeTone::Muted));
         button.set_child(Some(&row));
 
         let accessible = format!("{}: {}", spec.name, spec.short_description);

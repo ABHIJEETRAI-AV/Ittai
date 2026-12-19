@@ -1,716 +1,590 @@
-/* ittai shared components.
- *
- * Load after tokens.css and light.css or dark.css. The window root carries
- * one glass class (glass-auto, glass-translucent or glass-solid) and one
- * accent class (accent-indigo, accent-violet, accent-electric-blue,
- * accent-cyan or accent-amber).
- */
-
-/* ---------------------------------------------------------------- Glass -- */
-
-/* Auto adds backdrop blur when GTK supports it; theme.rs adds glass-blur.
- * Translucent keeps the RGBA surfaces without blur. Solid swaps glass
- * surface aliases for opaque, finished surfaces. */
-.glass-blur .ittai-card,
-.glass-blur button.ittai-tool-card,
-.glass-blur .ittai-sidebar,
-.glass-blur .ittai-empty-state,
-.glass-blur .ittai-capability-notice,
-.glass-blur .ittai-toast,
-.glass-blur entry.ittai-search-entry {
-  backdrop-filter: blur(var(--ittai-glass-blur));
-}
-
-.glass-solid {
-  --ittai-card: var(--ittai-card-solid);
-  --ittai-panel: var(--ittai-panel-solid);
-  --ittai-raised: var(--ittai-raised-solid);
-}
-
-/* --------------------------------------------------------------- Accents -- */
-
-.accent-indigo {
-  --ittai-accent: var(--ittai-p-indigo);
-  --ittai-accent-text: var(--ittai-p-indigo-text);
-  --ittai-accent-gradient: linear-gradient(135deg, #4338ca 0%, #1d4ed8 100%);
-  --ittai-accent-fg: #ffffff;
-  --ittai-accent-soft: rgba(99, 102, 241, 0.16);
-  --ittai-accent-border: rgba(99, 102, 241, 0.48);
-}
-
-.accent-violet {
-  --ittai-accent: var(--ittai-p-violet);
-  --ittai-accent-text: var(--ittai-p-violet-text);
-  --ittai-accent-gradient: linear-gradient(135deg, #6d28d9 0%, #4f46e5 100%);
-  --ittai-accent-fg: #ffffff;
-  --ittai-accent-soft: rgba(139, 92, 246, 0.16);
-  --ittai-accent-border: rgba(139, 92, 246, 0.48);
-}
-
-.accent-electric-blue {
-  --ittai-accent: var(--ittai-p-blue);
-  --ittai-accent-text: var(--ittai-p-blue-text);
-  --ittai-accent-gradient: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
-  --ittai-accent-fg: #ffffff;
-  --ittai-accent-soft: rgba(59, 130, 246, 0.16);
-  --ittai-accent-border: rgba(59, 130, 246, 0.48);
-}
-
-.accent-cyan {
-  --ittai-accent: var(--ittai-p-cyan);
-  --ittai-accent-text: var(--ittai-p-cyan-text);
-  --ittai-accent-gradient: linear-gradient(135deg, #0e7490 0%, #0369a1 100%);
-  --ittai-accent-fg: #ffffff;
-  --ittai-accent-soft: rgba(6, 182, 212, 0.16);
-  --ittai-accent-border: rgba(6, 182, 212, 0.48);
-}
-
-.accent-amber {
-  --ittai-accent: var(--ittai-p-amber);
-  --ittai-accent-text: var(--ittai-p-amber-text);
-  --ittai-accent-gradient: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
-  --ittai-accent-fg: #231703;
-  --ittai-accent-soft: rgba(245, 158, 11, 0.18);
-  --ittai-accent-border: rgba(245, 158, 11, 0.48);
-}
-
-/* ---------------------------------------------------------------- Window -- */
+/* ittai components. Flat surfaces, 1 px solid borders, radius 8 / 12,
+ * 8 px grid, one shadow level for floating windows only. */
 
 window.ittai-window {
-  background-color: var(--ittai-window);
-  background-image:
-    radial-gradient(circle at 12% 0%, var(--ittai-window-wash-1), transparent 46%),
-    radial-gradient(circle at 90% 8%, var(--ittai-window-wash-2), transparent 42%),
-    radial-gradient(circle at 52% 108%, var(--ittai-window-wash-3), transparent 52%);
-  color: var(--ittai-text);
+  background-color: var(--surface-0);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--font-body);
 }
 
+window.ittai-window headerbar,
 headerbar.ittai-header {
-  background-color: transparent;
+  background-color: var(--surface-0);
   background-image: none;
   border: none;
+  border-bottom: 1px solid var(--border);
   box-shadow: none;
+  min-height: 44px;
 }
 
-/* ------------------------------------------------------------- Branding -- */
-
-.ittai-brand-word {
-  color: var(--ittai-text);
-  font-size: var(--ittai-font-brand);
-  font-weight: 800;
-  letter-spacing: 0.4px;
-}
-
-.ittai-hairline {
-  background-image: var(--ittai-hairline-gradient);
-  border-radius: 2px;
-  min-height: 2px;
-  min-width: 28px;
-}
-
-/* ------------------------------------------------------------- Sidebar -- */
-
-.ittai-sidebar {
-  background-color: var(--ittai-panel);
-  background-image: var(--ittai-sheen);
-  border: 1px solid var(--ittai-hairline);
-  border-radius: var(--ittai-radius-lg);
-  box-shadow: var(--ittai-shadow-1), inset 0 1px 0 var(--ittai-highlight);
-  padding: var(--ittai-space-1);
-}
-
-.ittai-sidebar list,
-.ittai-sidebar row {
-  background-color: transparent;
-  background-image: none;
-  border: none;
-  box-shadow: none;
-}
-
-.ittai-sidebar-row {
-  border-radius: var(--ittai-radius-sm);
-  color: var(--ittai-text-muted);
-  min-height: 0;
-  padding: 8px 16px;
-  background-color: transparent;
-  background-image: none;
-  border: none;
-  box-shadow: none;
-}
-
-.ittai-sidebar-row:hover {
-  background-color: var(--ittai-hover);
-  color: var(--ittai-text);
-}
-
-.ittai-sidebar-row.is-active {
-  background-color: var(--ittai-accent-soft);
-  background-image: var(--ittai-hairline-gradient);
-  background-size: 3px 100%;
-  background-position: left;
-  background-repeat: no-repeat;
-  color: var(--ittai-text);
-  box-shadow: inset 0 1px 0 var(--ittai-highlight), 0 0 0 1px var(--ittai-accent-border);
-}
-
-.ittai-sidebar-row label {
-  font-weight: 600;
-}
-
-.ittai-sidebar-row:focus-visible {
-  outline: 2px solid var(--ittai-accent-text);
-  outline-offset: -2px;
-}
-
-.ittai-sidebar-caption {
-  color: var(--ittai-text-subtle);
-  font-size: var(--ittai-font-badge);
+headerbar.ittai-header .ittai-tool-name {
   font-weight: 700;
-  letter-spacing: 1px;
-  padding: 8px 16px 4px 16px;
 }
 
-/* ----------------------------------------------------------- Page layout -- */
+/* ------------------------------------------------------------ Typography -- */
 
 .ittai-page-title {
-  color: var(--ittai-text);
-  font-size: var(--ittai-font-page-title);
+  font-size: var(--font-page-title);
   font-weight: 700;
-  letter-spacing: -0.4px;
+  color: var(--text);
 }
 
 .ittai-page-description {
-  color: var(--ittai-text-muted);
-  font-size: var(--ittai-font-body);
+  color: var(--text-muted);
+  font-size: var(--font-body);
+}
+
+.ittai-section-header {
+  margin-top: var(--space-1);
 }
 
 .ittai-section-title {
-  color: var(--ittai-text);
-  font-size: var(--ittai-font-section);
+  font-size: var(--font-section);
   font-weight: 700;
-  letter-spacing: -0.2px;
+  color: var(--text);
 }
 
 .ittai-section-subtitle {
-  color: var(--ittai-text-muted);
-  font-size: var(--ittai-font-small);
+  font-size: var(--font-small);
+  color: var(--text-muted);
 }
 
-/* ---------------------------------------------------------------- Cards -- */
-
-.ittai-card {
-  background-color: var(--ittai-card);
-  background-image: var(--ittai-sheen);
-  border: 1px solid var(--ittai-hairline);
-  border-radius: var(--ittai-radius-md);
-  box-shadow: var(--ittai-shadow-1), inset 0 1px 0 var(--ittai-highlight);
-  color: var(--ittai-text);
-  padding: var(--ittai-space-3);
+.ittai-brand-word {
+  color: var(--text);
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.2px;
 }
 
-.ittai-card.tight {
-  padding: var(--ittai-space-2);
-}
-
-.ittai-card.list {
-  padding: var(--ittai-space-1);
-}
-
-.ittai-card.is-active,
-.ittai-card:focus-visible {
-  background-image: var(--ittai-hairline-gradient), var(--ittai-sheen);
-  background-size: 100% 2px, 100% 100%;
-  background-position: top, center;
-  background-repeat: no-repeat, no-repeat;
-  border-color: var(--ittai-hairline-strong);
-  box-shadow: var(--ittai-shadow-2), 0 0 0 1px var(--ittai-accent-border), inset 0 1px 0 var(--ittai-highlight);
-}
-
-button.ittai-tool-card {
-  background-color: var(--ittai-card);
-  background-image: var(--ittai-sheen);
-  border: 1px solid var(--ittai-hairline);
-  border-radius: var(--ittai-radius-md);
-  box-shadow: var(--ittai-shadow-1), inset 0 1px 0 var(--ittai-highlight);
-  color: var(--ittai-text);
-  min-height: 0;
-  padding: var(--ittai-space-2);
-}
-
-button.ittai-tool-card:hover {
-  border-color: var(--ittai-hairline-strong);
-  box-shadow: var(--ittai-shadow-2), inset 0 1px 0 var(--ittai-highlight);
-}
-
-button.ittai-tool-card:active {
-  box-shadow: var(--ittai-shadow-1), inset 0 1px 0 var(--ittai-highlight);
-}
-
-button.ittai-tool-card.is-active,
-button.ittai-tool-card:focus-visible {
-  background-image: var(--ittai-hairline-gradient), var(--ittai-sheen);
-  background-size: 100% 2px, 100% 100%;
-  background-position: top, center;
-  background-repeat: no-repeat, no-repeat;
-  border-color: var(--ittai-hairline-strong);
-  box-shadow: var(--ittai-shadow-2), 0 0 0 1px var(--ittai-accent-border), inset 0 1px 0 var(--ittai-highlight);
-  outline: 2px solid var(--ittai-accent-text);
-  outline-offset: 2px;
+.ittai-hairline {
+  background-color: var(--yellow-500);
+  border-radius: 2px;
+  min-height: 3px;
+  min-width: 24px;
 }
 
 .ittai-tool-name {
-  color: var(--ittai-text);
-  font-size: var(--ittai-font-body);
   font-weight: 700;
+  color: var(--text);
 }
 
-.ittai-tool-description {
-  color: var(--ittai-text-muted);
-  font-size: var(--ittai-font-small);
+.ittai-tool-description,
+.ittai-status,
+.ittai-setting-description,
+.ittai-empty-description,
+.ittai-capability-detail,
+.ittai-toggle-description {
+  font-size: var(--font-small);
+  color: var(--text-muted);
 }
 
-/* --------------------------------------------------------- Icon tiles -- */
-
-.ittai-icon-tile {
-  --ittai-tile-a: var(--ittai-indigo-500);
-  --ittai-tile-b: var(--ittai-indigo-700);
-  --ittai-tile-fg: #ffffff;
-  background-color: var(--ittai-tile-b);
-  background-image: linear-gradient(135deg, var(--ittai-tile-a) 0%, var(--ittai-tile-b) 100%), linear-gradient(160deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 52%);
-  border-radius: var(--ittai-radius-sm);
-  box-shadow: var(--ittai-shadow-1), inset 0 0 0 1px rgba(255, 255, 255, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-  color: var(--ittai-tile-fg);
-  min-height: 44px;
-  min-width: 44px;
-}
-
-.ittai-icon-tile.large {
-  border-radius: var(--ittai-radius-md);
-  min-height: 64px;
-  min-width: 64px;
-}
-
-.ittai-icon-tile.category-documents {
-  --ittai-tile-a: #6366f1;
-  --ittai-tile-b: #4338ca;
-}
-
-.ittai-icon-tile.category-images {
-  --ittai-tile-a: #22d3ee;
-  --ittai-tile-b: #0369a1;
-}
-
-.ittai-icon-tile.category-media {
-  --ittai-tile-a: #8b5cf6;
-  --ittai-tile-b: #5b21b6;
-}
-
-.ittai-icon-tile.category-text {
-  --ittai-tile-a: #3b82f6;
-  --ittai-tile-b: #1d4ed8;
-}
-
-.ittai-icon-tile.category-files {
-  --ittai-tile-a: #64748b;
-  --ittai-tile-b: #3f4a63;
-}
-
-.ittai-icon-tile.category-system {
-  --ittai-tile-a: #fbbf24;
-  --ittai-tile-b: #d97706;
-  --ittai-tile-fg: #231703;
-}
-
-/* --------------------------------------------------------------- Badges -- */
-
-.ittai-badge {
-  background-color: var(--ittai-accent-soft);
-  border: 1px solid var(--ittai-accent-border);
-  border-radius: var(--ittai-radius-pill);
-  color: var(--ittai-accent-text);
-  font-size: var(--ittai-font-badge);
-  font-weight: 700;
-  min-height: 0;
-  padding: 2px 10px;
-}
-
-.ittai-badge-amber {
-  background-color: var(--ittai-warning-soft);
-  border-color: var(--ittai-notice-border);
-  color: var(--ittai-warning);
-}
-
-.ittai-badge-muted {
-  background-color: var(--ittai-hover);
-  border-color: var(--ittai-hairline);
-  color: var(--ittai-text-muted);
-}
-
-/* -------------------------------------------------------------- Buttons -- */
-
-button.ittai-primary {
-  background-color: transparent;
-  background-image: var(--ittai-accent-gradient);
-  border: 1px solid var(--ittai-accent-border);
-  border-radius: var(--ittai-radius-sm);
-  box-shadow: var(--ittai-shadow-1), inset 0 1px 0 rgba(255, 255, 255, 0.28);
-  color: var(--ittai-accent-fg);
-  font-weight: 600;
-  min-height: 0;
-  padding: 8px 16px;
-}
-
-button.ittai-primary:hover {
-  box-shadow: var(--ittai-shadow-2), inset 0 1px 0 rgba(255, 255, 255, 0.28);
-  filter: brightness(1.08);
-}
-
-button.ittai-primary:active {
-  box-shadow: var(--ittai-shadow-1), inset 0 1px 0 rgba(255, 255, 255, 0.2);
-  filter: brightness(0.94);
-}
-
-button.ittai-primary:disabled {
-  filter: none;
-  opacity: 0.5;
-}
-
-button.ittai-primary:focus-visible {
-  outline: 2px solid var(--ittai-accent-text);
-  outline-offset: 2px;
-}
-
-button.ittai-button {
-  background-color: var(--ittai-input-bg);
-  background-image: var(--ittai-sheen);
-  border: 1px solid var(--ittai-hairline-strong);
-  border-radius: var(--ittai-radius-sm);
-  box-shadow: none;
-  color: var(--ittai-text);
-  font-weight: 600;
-  min-height: 0;
-  padding: 8px 16px;
-}
-
-button.ittai-button:hover {
-  background-color: var(--ittai-hover);
-  border-color: var(--ittai-accent-border);
-}
-
-button.ittai-button:active {
-  background-color: var(--ittai-active);
-}
-
-button.ittai-button:focus-visible {
-  outline: 2px solid var(--ittai-accent-text);
-  outline-offset: 2px;
-}
-
-/* ---------------------------------------------------------- Search entry -- */
-
-entry.ittai-search-entry {
-  background-color: var(--ittai-input-bg);
-  background-image: var(--ittai-sheen);
-  border: 1px solid var(--ittai-hairline);
-  border-radius: var(--ittai-radius-md);
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
-  color: var(--ittai-text);
-  min-height: 0;
-  padding: 8px 16px;
-}
-
-entry.ittai-search-entry:focus-within,
-entry.ittai-search-entry:focus {
-  border-color: var(--ittai-accent-border);
-  box-shadow: 0 0 0 3px var(--ittai-accent-soft);
-  outline: none;
-}
-
-entry.ittai-search-entry image {
-  color: var(--ittai-text-muted);
-}
-
-/* ---------------------------------------------------------- Empty state -- */
-
-.ittai-empty-state {
-  background-color: var(--ittai-card);
-  background-image: var(--ittai-sheen);
-  border: 1px solid var(--ittai-hairline);
-  border-radius: var(--ittai-radius-lg);
-  box-shadow: var(--ittai-shadow-1), inset 0 1px 0 var(--ittai-highlight);
-  color: var(--ittai-text);
-  padding: var(--ittai-space-6);
-}
-
-.ittai-empty-icon {
-  background-color: var(--ittai-accent-soft);
-  border: 1px solid var(--ittai-accent-border);
-  border-radius: var(--ittai-radius-md);
-  color: var(--ittai-accent-text);
-  min-height: 64px;
-  min-width: 64px;
-}
-
-.ittai-empty-title {
-  color: var(--ittai-text);
-  font-size: var(--ittai-font-section);
-  font-weight: 700;
-}
-
-.ittai-empty-description {
-  color: var(--ittai-text-muted);
-  font-size: var(--ittai-font-body);
-}
-
-/* ----------------------------------------------------- Capability notice -- */
-
-.ittai-capability-notice {
-  background-color: var(--ittai-card);
-  background-image: linear-gradient(90deg, var(--ittai-warning-soft) 0%, rgba(251, 191, 36, 0) 62%), var(--ittai-sheen);
-  border: 1px solid var(--ittai-notice-border);
-  border-radius: var(--ittai-radius-md);
-  box-shadow: var(--ittai-shadow-1), inset 0 1px 0 var(--ittai-highlight);
-  color: var(--ittai-text);
-  padding: var(--ittai-space-2);
-}
-
-.ittai-capability-icon {
-  color: var(--ittai-warning);
-}
-
-.ittai-capability-title {
-  color: var(--ittai-text);
-  font-weight: 700;
-}
-
-.ittai-capability-detail {
-  color: var(--ittai-text-muted);
-  font-size: var(--ittai-font-small);
-}
-
-/* ---------------------------------------------------------------- Toast -- */
-
-.ittai-toast {
-  background-color: var(--ittai-raised);
-  background-image: var(--ittai-sheen);
-  border: 1px solid var(--ittai-hairline-strong);
-  border-radius: var(--ittai-radius-md);
-  box-shadow: var(--ittai-shadow-3), inset 0 1px 0 var(--ittai-highlight);
-  color: var(--ittai-text);
-  padding: 8px 16px;
-}
-
-.ittai-toast.hidden {
-  opacity: 0;
-}
-
-.ittai-toast-message {
-  color: var(--ittai-text);
-  font-weight: 600;
-}
-
-/* --------------------------------------------------------------- Rows ---- */
-
-.ittai-toggle-row,
-.ittai-setting-row {
-  border-radius: var(--ittai-radius-sm);
-  padding: 8px 16px;
-}
-
-.ittai-toggle-row:hover {
-  background-color: var(--ittai-hover);
-}
-
-.ittai-toggle-title,
-.ittai-setting-title {
-  color: var(--ittai-text);
-  font-weight: 600;
-}
-
-.ittai-toggle-description,
-.ittai-setting-description {
-  color: var(--ittai-text-muted);
-  font-size: var(--ittai-font-small);
-}
-
-/* --------------------------------------------------------------- Motion -- */
-
-@media (prefers-reduced-motion: no-preference) {
-  .ittai-sidebar-row,
-  button.ittai-primary,
-  button.ittai-button,
-  button.ittai-tool-card,
-  entry.ittai-search-entry,
-  .ittai-toggle-row {
-    transition: background-color var(--ittai-duration-fast) var(--ittai-ease), border-color var(--ittai-duration-fast) var(--ittai-ease), box-shadow var(--ittai-duration-fast) var(--ittai-ease), color var(--ittai-duration-fast) var(--ittai-ease), filter var(--ittai-duration-fast) var(--ittai-ease);
-  }
-
-  .ittai-toast {
-    transition: opacity var(--ittai-duration-base) var(--ittai-ease);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ittai-sidebar-row,
-  button.ittai-primary,
-  button.ittai-button,
-  button.ittai-tool-card,
-  entry.ittai-search-entry,
-  .ittai-toggle-row,
-  .ittai-toast {
-    transition: none;
-  }
-}
-
-/* ------------------------------------------------------------ Launcher --- */
-
-window.ittai-launcher {
-  background-color: var(--ittai-window);
-  background-image:
-    radial-gradient(circle at 12% 0%, var(--ittai-window-wash-1), transparent 46%),
-    radial-gradient(circle at 90% 8%, var(--ittai-window-wash-2), transparent 42%);
-  border: 1px solid var(--ittai-hairline-strong);
-  border-radius: var(--ittai-radius-lg);
-  box-shadow: var(--ittai-shadow-3);
-  color: var(--ittai-text);
-}
-
-.ittai-launcher-layout {
-  padding: 12px;
-}
-
-.ittai-launcher-header {
-  padding-bottom: 8px;
-}
-
-entry.ittai-launcher-entry {
-  min-height: 44px;
-  font-size: var(--ittai-font-section);
-}
-
-.ittai-launcher-list {
-  background-color: transparent;
-  background-image: none;
-  border: none;
-  box-shadow: none;
-}
-
-.ittai-launcher-list row {
-  background-color: transparent;
-  background-image: none;
-  border: 1px solid transparent;
-  border-radius: var(--ittai-radius-sm);
-  color: var(--ittai-text);
-  padding: 0;
-}
-
-.ittai-launcher-list row:hover {
-  background-color: var(--ittai-hover);
-}
-
-.ittai-launcher-list row:selected {
-  background-color: var(--ittai-accent-soft);
-  border-color: var(--ittai-accent-border);
-  box-shadow: inset 0 1px 0 var(--ittai-highlight);
-}
-
-.ittai-launcher-title {
-  color: var(--ittai-text);
-  font-weight: 600;
-  font-size: var(--ittai-font-body);
-}
-
-.ittai-launcher-subtitle {
-  color: var(--ittai-text-muted);
-  font-size: var(--ittai-font-small);
-}
-
-button.ittai-launcher-action {
-  background-color: var(--ittai-raised);
-  background-image: var(--ittai-sheen);
-  border: 1px solid var(--ittai-hairline);
-  border-radius: var(--ittai-radius-pill);
-  box-shadow: none;
-  color: var(--ittai-text);
-  font-size: var(--ittai-font-badge);
-  min-height: 24px;
-  padding: 4px 10px;
-}
-
-button.ittai-launcher-action:hover {
-  background-color: var(--ittai-active);
-}
-
-.ittai-launcher-hint {
-  border-top: 1px solid var(--ittai-hairline);
-  padding-top: 8px;
-  margin-top: 4px;
-}
-
-.ittai-launcher-hint-label {
-  color: var(--ittai-text-subtle);
-  font-size: var(--ittai-font-badge);
-}
-
-/* ------------------------------------------------------------ Essentials -- */
 .ittai-error {
-  color: var(--ittai-danger);
-  font-size: 13px;
-}
-.ittai-calc-entry {
-  font-size: 22px;
-  padding: 10px 12px;
-}
-.ittai-calc-result {
-  font-size: 28px;
+  color: var(--accent-text);
   font-weight: 600;
 }
-.ittai-calc-pad button {
-  min-height: 32px;
-  padding: 4px 6px;
-  font-size: 13px;
+
+.ittai-mono-pane,
+.ittai-calc-result,
+.ittai-clock-time,
+.ittai-big-time {
+  font-family: var(--font-mono);
 }
-.ittai-mono {
-  font-family: monospace;
-  font-size: 13px;
+
+.ittai-calc-result {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--text);
 }
+
 .ittai-big-time {
   font-size: 44px;
   font-weight: 700;
+  color: var(--text);
 }
+
 .ittai-clock-time {
-  font-size: 22px;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+/* ----------------------------------------------------------------- Cards -- */
+
+.ittai-card,
+.ittai-plan-preview {
+  background-color: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  color: var(--text);
+}
+
+.ittai-card.tight {
+  padding: var(--space-2);
+}
+
+.ittai-card.list {
+  padding: var(--space-1);
+  border-radius: var(--radius-sm);
+}
+
+.ittai-setting-row,
+.ittai-toggle-row {
+  padding: 12px var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-1);
+}
+
+.ittai-setting-title,
+.ittai-toggle-title,
+.ittai-row-title {
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* ------------------------------------------------------------------ Icons -- */
+
+.ittai-icon-tile {
+  background-color: var(--tile-bg);
+  border: 1px solid var(--tile-border);
+  border-radius: var(--radius-sm);
+  color: var(--tile-fg);
+  padding: 0;
+}
+
+.ittai-icon-tile.large {
+  border-radius: var(--radius-md);
+}
+
+.ittai-icon-tile image {
+  color: var(--tile-fg);
+}
+
+.ittai-empty-icon {
+  background-color: var(--tile-bg);
+  border: 1px solid var(--tile-border);
+  border-radius: var(--radius-md);
+  color: var(--tile-fg);
+  padding: 0;
+}
+
+.ittai-empty-icon image {
+  color: var(--tile-fg);
+}
+
+/* ---------------------------------------------------------------- Buttons -- */
+
+button {
+  transition:
+    background-color var(--duration-fast) ease-out,
+    border-color var(--duration-fast) ease-out,
+    color var(--duration-fast) ease-out;
+}
+
+button.ittai-primary,
+button.suggested-action {
+  background-color: var(--primary);
+  background-image: none;
+  color: var(--primary-fg);
+  border: 1px solid var(--primary-hover);
+  border-radius: var(--radius-sm);
+  box-shadow: none;
+  font-weight: 700;
+  padding: 8px 16px;
+}
+
+button.ittai-primary:hover,
+button.suggested-action:hover {
+  background-color: var(--primary-hover);
+}
+
+button.ittai-primary:active,
+button.suggested-action:active {
+  background-color: var(--primary-active);
+}
+
+button.ittai-button,
+button.ittai-header-action {
+  background-color: var(--surface-1);
+  background-image: none;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: none;
+  padding: 6px 12px;
+  font-weight: 500;
+}
+
+button.ittai-button:hover {
+  background-color: var(--surface-hover);
+}
+
+button.ittai-button:active {
+  background-color: var(--surface-active);
+}
+
+button:focus-visible,
+entry:focus-visible,
+textview:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+
+/* Badges. */
+.ittai-badge {
+  background-color: var(--surface-2);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-badge);
+  font-weight: 600;
+  padding: 1px 8px;
+}
+
+.ittai-badge-amber {
+  background-color: var(--tile-bg);
+  color: var(--tile-fg);
+  border-color: var(--tile-border);
+}
+
+/* Inputs. */
+entry,
+spinbutton,
+dropdown,
+combobox {
+  background-color: var(--surface-0);
+  background-image: none;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: none;
+}
+
+entry:focus-within {
+  border-color: var(--text);
+}
+
+entry.ittai-search-entry {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+}
+
+entry.ittai-calc-entry {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  padding: 10px 12px;
+}
+
+textview {
+  background-color: var(--surface-0);
+  color: var(--text);
+}
+
+.ittai-mono-pane textview {
+  font-family: var(--font-mono);
+  font-size: var(--font-small);
+}
+
+/* ------------------------------------------------------------ Navigation -- */
+
+.ittai-sidebar {
+  background-color: var(--surface-1);
+  border: none;
+  border-right: 1px solid var(--border);
+  border-radius: 0;
+  padding: var(--space-2) var(--space-1);
+}
+
+.ittai-sidebar-caption {
+  font-size: var(--font-badge);
+  font-weight: 700;
+  color: var(--text-subtle);
+  letter-spacing: 0.4px;
+}
+
+.ittai-sidebar-list {
+  background-color: transparent;
+}
+
+.ittai-sidebar-row,
+.ittai-nav-item {
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  color: var(--text);
+  font-weight: 500;
+}
+
+.ittai-sidebar-row:hover {
+  background-color: var(--surface-hover);
+}
+
+.ittai-sidebar-row:selected,
+.ittai-nav-active {
+  background-color: var(--chip-active-bg);
+  color: var(--chip-active-fg);
+  font-weight: 700;
+}
+
+/* --------------------------------------------------------------- Launcher -- */
+
+window.ittai-launcher {
+  background-color: var(--surface-0);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-float);
+  padding: 0;
+}
+
+.ittai-launcher-layout {
+  padding: 0;
+}
+
+.ittai-launcher-header {
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--border);
+}
+
+entry.ittai-launcher-entry {
+  font-size: 20px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+}
+
+.ittai-launcher-list {
+  background-color: var(--surface-0);
+}
+
+.ittai-launcher-row {
+  border-bottom: 1px solid var(--border);
+}
+
+.ittai-launcher-row:selected {
+  background-color: var(--tile-bg);
+  color: var(--ink);
+}
+
+.ittai-launcher-title {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.ittai-launcher-row:selected .ittai-launcher-title {
+  color: var(--ink);
+}
+
+.ittai-launcher-subtitle {
+  font-size: var(--font-small);
+  color: var(--text-muted);
+}
+
+.ittai-launcher-row:selected .ittai-launcher-subtitle {
+  color: #3d3d3d;
+}
+
+button.ittai-launcher-action {
+  background-color: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-size: var(--font-small);
+  padding: 4px 10px;
+}
+
+.ittai-launcher-hint {
+  padding: 8px var(--space-2);
+  border-top: 1px solid var(--border);
+  background-color: var(--surface-1);
+}
+
+.ittai-launcher-hint-label {
+  font-size: var(--font-small);
+  color: var(--text-muted);
+}
+
+/* ------------------------------------------------------- Dashboard Home -- */
+
+.ittai-home-search {
+  font-size: var(--font-search);
+  font-weight: 500;
+  padding: 14px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-0);
+}
+
+.ittai-home-search:focus-within {
+  border-color: var(--text);
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+
+button.ittai-chip {
+  background-color: var(--chip-bg);
+  background-image: none;
+  border: 1px solid var(--chip-border);
+  border-radius: var(--radius-pill);
+  box-shadow: none;
+  color: var(--text);
+  font-size: var(--font-small);
+  font-weight: 600;
+  padding: 5px 14px;
+}
+
+button.ittai-chip:hover {
+  background-color: var(--surface-hover);
+}
+
+button.ittai-chip-active,
+button.ittai-chip:checked {
+  background-color: var(--chip-active-bg);
+  border-color: var(--chip-active-bg);
+  color: var(--chip-active-fg);
+}
+
+button.ittai-chip-active:hover {
+  background-color: var(--chip-active-bg);
+}
+
+button.ittai-card-tile {
+  background-color: var(--surface-0);
+  background-image: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: none;
+  color: var(--text);
+  padding: 14px;
+}
+
+button.ittai-card-tile:hover {
+  background-color: var(--surface-1);
+  border-color: var(--border-strong);
+}
+
+button.ittai-card-tile:active {
+  background-color: var(--surface-2);
+}
+
+.ittai-card-name {
+  font-weight: 700;
+  font-size: var(--font-body);
+  color: var(--text);
+}
+
+.ittai-card-desc {
+  font-size: var(--font-small);
+  color: var(--text-muted);
+}
+
+.ittai-card-star {
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+  color: var(--text-subtle);
+  padding: 2px;
+}
+
+.ittai-card-star:hover {
+  color: var(--text);
+}
+
+.ittai-card-star-active {
+  color: var(--text);
+}
+
+.ittai-nav-rail {
+  background-color: var(--surface-1);
+  border-right: 1px solid var(--border);
+}
+
+.ittai-coming-soon {
+  color: var(--accent-text);
   font-weight: 600;
 }
-.ittai-status {
-  color: var(--ittai-muted);
-  font-size: 13px;
-}
-.ittai-row-active {
-  background-color: var(--ittai-accent-soft);
-  border-radius: 10px;
-}
-.ittai-note-row {
-  padding: 8px 10px;
-}
-.ittai-meeting-highlight {
-  background-color: var(--ittai-accent-soft);
-  border-radius: 10px;
+
+/* ---------------------------------------------------- Empty & capability -- */
+
+.ittai-empty-state {
+  padding: var(--space-6) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-1);
 }
 
-.ittai-mono-pane {
-  font-family: monospace;
-  font-size: 13px;
+.ittai-empty-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
 }
 
-.ittai-plan-row {
-  padding: 4px 6px;
+.ittai-capability-notice {
+  background-color: var(--notice-bg);
+  border: 1px solid var(--notice-border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2);
 }
-.ittai-conflict-row {
-  background: rgba(224, 27, 36, 0.14);
-  border-radius: 6px;
+
+.ittai-capability-title {
+  font-weight: 700;
+  color: var(--text);
 }
+
+.ittai-capability-icon {
+  color: var(--accent-text);
+}
+
+/* ------------------------------------------------------------------ Toast -- */
+
+.ittai-toast-message {
+  background-color: var(--overlay-bg);
+  color: var(--overlay-fg);
+  border-radius: var(--radius-sm);
+  padding: 10px 16px;
+  font-weight: 600;
+  font-size: var(--font-small);
+}
+
+/* ------------------------------------------------------- Plan preview etc -- */
+
+.ittai-plan-header {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.ittai-plan-summary {
+  color: var(--text-muted);
+  font-size: var(--font-small);
+}
+
 .ittai-plan-issues {
-  color: #c01c28;
-  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.ittai-conflict-row {
+  background-color: var(--tile-bg);
+  color: var(--ink);
+}
+
+.ittai-meeting-highlight {
+  background-color: var(--tile-bg);
+  color: var(--ink);
+}
+
+.ittai-sidebar-row:selected label,
+.ittai-nav-active label {
+  color: var(--chip-active-fg);
+}
+
+/* ---------------------------------------------------------------- Motion -- */
+
+@media (prefers-reduced-motion: reduce) {
+  button,
+  .ittai-card-tile,
+  .ittai-chip {
+    transition: none;
+  }
 }

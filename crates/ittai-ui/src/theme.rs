@@ -1,5 +1,5 @@
-//! Theme manager: loads the design tokens, scheme and component CSS and
-//! applies accent, glass and reduced-motion state to registered windows.
+//! Theme manager: loads the design tokens, scheme and component CSS, registers
+//! the bundled Lucide icons from GResource and follows the system dark mode.
 
 use std::cell::{Cell, RefCell};
 use std::path::Path;
@@ -10,32 +10,22 @@ use libadwaita as adw;
 
 use gtk::CssProvider;
 use gtk::prelude::*;
-use ittai_core::theme::{GlassMode, ThemeMode, ThemeState};
+use ittai_core::theme::{ThemeMode, ThemeState};
+
+use crate::telemetry;
 
 const TOKENS_CSS: &str = include_str!("../../../assets/styles/tokens.css");
 const LIGHT_CSS: &str = include_str!("../../../assets/styles/light.css");
 const DARK_CSS: &str = include_str!("../../../assets/styles/dark.css");
 const COMPONENTS_CSS: &str = include_str!("../../../assets/styles/components.css");
+const RESOURCE_BYTES: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/ittai.gresource"));
+const ICON_RESOURCE_PATH: &str = "/io/github/abhijeet-rai/Ittai/icons";
 
 const PRIORITY_TOKENS: u32 = 600;
 const PRIORITY_THEME: u32 = 610;
 const PRIORITY_COMPONENTS: u32 = 620;
 
-/// Classes that this manager owns on window roots.
-const MANAGED_CLASSES: [&str; 12] = [
-    "accent-indigo",
-    "accent-violet",
-    "accent-electric-blue",
-    "accent-cyan",
-    "accent-amber",
-    "glass-auto",
-    "glass-blur",
-    "glass-translucent",
-    "glass-solid",
-    "ittai-window",
-    "theme-light",
-    "theme-dark",
-];
+const MANAGED_CLASSES: [&str; 3] = ["ittai-window", "theme-light", "theme-dark"];
 
 type ThemeCallback = Box<dyn Fn(ThemeState)>;
 
@@ -65,6 +55,18 @@ impl Default for ThemeManager {
     }
 }
 
+/// Register the icon GResource once per process.
+pub fn register_resources() {
+    use std::sync::Once;
+    static ONCE: Once = Once::new();
+    ONCE.call_once(|| {
+        let bytes = gtk::glib::Bytes::from_static(RESOURCE_BYTES);
+        if let Ok(resource) = gtk::gio::Resource::from_data(&bytes) {
+            gtk::gio::resources_register(&resource);
+        }
+    });
+}
+
 impl ThemeManager {
     /// Create a manager without persistence.
     pub fn new() -> Self {
@@ -77,6 +79,7 @@ impl ThemeManager {
     }
 
     fn build(persist: Option<ThemeCallback>) -> Self {
+        register_resources();
         let tokens = CssProvider::new();
         tokens.load_from_string(TOKENS_CSS);
         let light = CssProvider::new();
@@ -109,11 +112,6 @@ impl ThemeManager {
             .inner
             .style
             .connect_dark_notify(move |_| dark_manager.reapply());
-        let contrast_manager = manager.clone();
-        manager
-            .inner
-            .style
-            .connect_high_contrast_notify(move |_| contrast_manager.reapply());
         manager.reapply();
         manager
     }
@@ -130,10 +128,12 @@ impl ThemeManager {
             persist(state);
         }
         self.reapply();
+        crate::telemetry::install_watchdog();
     }
 
-    /// Register a window so it gets the theme classes.
+    /// Register a window so it gets the theme classes and feel-gate hooks.
     pub fn attach_window(&self, window: &gtk::Window) {
+        telemetry::install_watchdog();
         if self.inner.display.borrow().is_none() {
             let display = gtk::prelude::RootExt::display(window);
             self.attach_display(&display);
@@ -141,6 +141,7 @@ impl ThemeManager {
         window.add_css_class("ittai-window");
         self.inner.windows.borrow_mut().push(window.downgrade());
         self.apply_window(window);
+        telemetry::attach_window_hooks(window);
     }
 
     /// Whether the user's reduced-motion preference is on.
@@ -154,6 +155,9 @@ impl ThemeManager {
             return;
         }
         *self.inner.display.borrow_mut() = Some(display.clone());
+        if let Ok(theme) = gtk::IconTheme::for_display(display).downcast::<gtk::IconTheme>() {
+            theme.add_resource_path(ICON_RESOURCE_PATH);
+        }
         gtk::style_context_add_provider_for_display(display, &self.inner.tokens, PRIORITY_TOKENS);
         gtk::style_context_add_provider_for_display(
             display,
@@ -174,7 +178,6 @@ impl ThemeManager {
 
     fn reapply(&self) {
         let state = *self.inner.state.borrow();
-        let high_contrast = self.inner.style.is_high_contrast();
         let reduced = state.reduce_motion || self.system_reduced_motion();
 
         match state.theme {
@@ -226,38 +229,27 @@ impl ThemeManager {
         windows.retain(|weak| weak.upgrade().is_some());
         for weak in windows.iter() {
             if let Some(window) = weak.upgrade() {
-                self.apply_window_with(&window, state, dark, high_contrast);
+                self.apply_window_with(&window, dark);
             }
         }
     }
 
     fn apply_window(&self, window: &gtk::Window) {
         let state = *self.inner.state.borrow();
-        let high_contrast = self.inner.style.is_high_contrast();
         let dark = match state.theme {
             ThemeMode::Light => false,
             ThemeMode::Dark => true,
             ThemeMode::System => self.inner.style.is_dark(),
         };
-        self.apply_window_with(window, state, dark, high_contrast);
+        self.apply_window_with(window, dark);
     }
 
-    fn apply_window_with(
-        &self,
-        window: &gtk::Window,
-        state: ThemeState,
-        dark: bool,
-        high_contrast: bool,
-    ) {
+    fn apply_window_with(&self, window: &gtk::Window, dark: bool) {
         for class in MANAGED_CLASSES {
             window.remove_css_class(class);
         }
         window.add_css_class("ittai-window");
-        window.add_css_class(state.accent.css_class());
         window.add_css_class(if dark { "theme-dark" } else { "theme-light" });
-        for class in glass_classes(state.glass, high_contrast) {
-            window.add_css_class(class);
-        }
     }
 }
 
@@ -270,7 +262,6 @@ pub struct ThemeWatch {
 /// Watch the directory that holds `settings_path` and call `on_change` when
 /// the settings file is created, replaced or written. The callback receives
 /// raw change events; callers reload the settings and compare values.
-///
 pub fn watch_theme_file<F: Fn() + 'static>(
     settings_path: &Path,
     on_change: F,
@@ -307,31 +298,14 @@ pub fn watch_theme_file<F: Fn() + 'static>(
     Some(ThemeWatch { _monitor: monitor })
 }
 
-/// CSS classes for the selected glass mode.
-pub fn glass_classes(mode: GlassMode, high_contrast: bool) -> Vec<&'static str> {
-    match mode {
-        GlassMode::Auto if high_contrast => vec!["glass-solid"],
-        GlassMode::Auto => vec!["glass-auto", "glass-blur"],
-        GlassMode::Translucent => vec!["glass-translucent"],
-        GlassMode::Solid => vec!["glass-solid"],
-    }
+/// Add an icon name for a Lucide glyph bundled in GResource.
+pub fn icon_name(glyph: &str) -> String {
+    format!("ittai-{glyph}-symbolic")
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn glass_classes_cover_every_mode() {
-        assert_eq!(
-            glass_classes(GlassMode::Auto, false),
-            vec!["glass-auto", "glass-blur"]
-        );
-        assert_eq!(glass_classes(GlassMode::Auto, true), vec!["glass-solid"]);
-        assert_eq!(
-            glass_classes(GlassMode::Translucent, false),
-            vec!["glass-translucent"]
-        );
-        assert_eq!(glass_classes(GlassMode::Solid, false), vec!["glass-solid"]);
-    }
+/// Build a themed image from the bundled Lucide icon set.
+pub fn glyph_image(glyph: &str, pixel_size: i32) -> gtk::Image {
+    let image = gtk::Image::from_icon_name(&icon_name(glyph));
+    image.set_pixel_size(pixel_size);
+    image
 }
