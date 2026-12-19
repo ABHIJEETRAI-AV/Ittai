@@ -10,6 +10,7 @@ pub mod calculator_ui;
 pub mod common;
 pub mod notes_ui;
 pub mod text_toolbox_ui;
+pub mod unit_converter_ui;
 // xtask: tools end
 
 /// Tool specs in this pack, from the GUI-free logic crate.
@@ -24,6 +25,7 @@ pub fn run_tool(request: &RunRequest) -> ExitCode {
         "calculator" => calculator_ui::run_request(request),
         "quick-notes" => notes_ui::run_request(request),
         "text-toolbox" => text_toolbox_ui::run_request(request),
+        "unit-converter" => unit_converter_ui::run_request(request),
         // xtask: dispatch end
         other => {
             eprintln!("unknown tool `{other}`");

@@ -7,6 +7,7 @@ pub mod calculator;
 pub mod markdown;
 pub mod notes;
 pub mod text_toolbox;
+pub mod unit_converter;
 // xtask: logic modules end
 
 /// Tool specs in this pack. Keep this list in sync with `cargo xtask index`.
@@ -16,6 +17,7 @@ pub fn specs() -> Vec<ToolSpec> {
         calculator::spec(),
         notes::spec(),
         text_toolbox::spec(),
+        unit_converter::spec(),
         // xtask: logic specs end
     ]
 }
