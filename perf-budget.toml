@@ -16,6 +16,8 @@ tool_cold_start_ms = ""
 # Release build from the Prompt 3 worktree (thin LTO, strip, panic abort).
 ittai-dashboard = "2629776"
 ittai-tools-core = "747440"
+# Prompt 4 essentials multicall pack (six tools, release).
+ittai-tools-essentials = "2340888"
 
 [install_size_bytes]
 total = ""

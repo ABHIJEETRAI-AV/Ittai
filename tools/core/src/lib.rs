@@ -46,7 +46,13 @@ mod tests {
     #[test]
     fn embedded_index_matches_pack_specs() {
         let index = ToolIndex::embedded().unwrap();
-        let mut indexed = index.tools.clone();
+        // The index holds every built-in pack; this test owns the core pack.
+        let mut indexed: Vec<_> = index
+            .tools
+            .iter()
+            .filter(|tool| tool.launch.binary == "ittai-tools-core")
+            .cloned()
+            .collect();
         let mut expected = specs();
         indexed.sort_by(|a, b| a.id.cmp(&b.id));
         expected.sort_by(|a, b| a.id.cmp(&b.id));

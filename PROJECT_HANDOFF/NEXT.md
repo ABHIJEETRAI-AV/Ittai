@@ -1,6 +1,15 @@
 # Next
 
-Ordered task list. Prompt 3 is complete; Prompt 4 is not started.
+Ordered task list. Prompt 3 and Prompt 4 are complete.
+1. Review the six Prompt 4 tool windows on a real desktop: dashboard and
+   launcher launch for each tool, calculator pad and keyboard flow, notes
+   autosave and trash, text toolbox large-file progress and cancel, converter
+   drop text, world clock meeting planner and lazy zone loading, pomodoro
+   close keep/stop dialog, reopen attach and notifications through the
+   desktop notification daemon. Measure full spawn-to-window-ready cold start
+   on a display (Xvfb or real) and fill `tool_cold_start_ms` if desired.
+2. Re-run `./scripts/extract-strings.sh` for Prompt 4 UI strings and add
+   translations when catalogs exist.
 
 1. Review Prompt 3 on a real desktop: bind the global shortcut through the
    GlobalShortcuts portal (or use a manual keybinding from `docs/shortcuts.md`),

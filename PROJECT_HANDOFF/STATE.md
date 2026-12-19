@@ -1,6 +1,6 @@
 # State
 
-Phase: Prompt 1 closure, Prompt 2 audit, Prompt 2B plumbing and Prompt 3 (host, launcher, CLI, shortcuts) complete. Prompt 4 not started.
+Phase: Prompt 1 closure, Prompt 2 audit, Prompt 2B plumbing, Prompt 3 (host, launcher, CLI, shortcuts) and Prompt 4 (six essentials tools) complete.
 
 ## Prompt 3: host, launcher, CLI and shortcuts
 
@@ -246,6 +246,59 @@ sources ok) and the forbidden-marker scan (no unallowlisted markers).
 `cargo xtask perf` prints measured values for host idle PSS, launcher toggle
 latency and binary sizes, and `not measured` for tool cold start and total
 install size. The earlier Prompt 1/2 closure had 76 passing tests.
+
+## Prompt 4: essentials tools
+
+- Pack `ittai-tools-essentials` (feature `layer-shell` optional) with GUI-free
+  logic crate `ittai-essentials-logic`; all six tools use the shared helpers in
+  `ittai-ui::tool_support` (window size memory, namespaced settings, header
+  quick actions, shortcuts, copy toasts, drag and drop, help and preferences).
+  Index lists 7 tools total: about plus calculator, quick-notes, text-toolbox,
+  unit-converter, world-clock and pomodoro. Glyphs `calculator`, `notes`,
+  `text-tools`, `converter`, `clock`, `timer` generated in `assets/icons`.
+- Calculator: own parser and evaluator (D-034). `0.1 + 0.2` shows `0.3`,
+  `200 + 10%` = `220`, scientific functions, degrees/radians, constants, `ans`,
+  local history with disable/clear, keyboard-first with optional button pad,
+  copy result, parse errors with position, always-on-top only when the
+  compositor allows it with an honest notice otherwise, headless JSON, 9
+  logic tests including 20,000 randomized inputs with no panic.
+- Quick Notes: SQLite FTS5 (verified), live Markdown styling through
+  pulldown-cmark spans and GtkTextTags (no webview), debounced autosave
+  (700 ms) and save on close with atomic writes, search, pin, 30-day in-app
+  trash, folder export/import of `.md`, compact floating window, launcher
+  quick action "New note" (`--new`), kill -9 test (`notes_kill`) passed.
+- Text Toolbox: counts, seven case styles, duplicate line removal, trim,
+  clean formatting, sort A-Z/Z-A, JSON format and validate with line and
+  column errors, native Markdown preview capped at 200,000 characters. Large
+  transforms run on worker threads with real progress and Cancel. Drag and
+  drop, copy, preferences, headless JSON (`--stats`, `--upper`, ..., `--format-json`,
+  `--validate-json`).
+- Unit Converter: data-driven tables for length, weight, offset-aware
+  temperature, area, volume, speed, decimal and binary data storage (labeled),
+  time and pressure; no currency (note about network and optional plugin).
+  Parser for `5 km in miles` used by dropped text and headless queries.
+- World Clock: jiff with system zoneinfo (D-035; measured 679,832 vs 905,280
+  bytes for embedded). Bundled city list, lazy IANA zone load from
+  `zone.tab`/jiff, saved clocks, DST flags, working-hour highlight, meeting
+  planner for the next 24 hours, 12/24h, headless JSON.
+- Pomodoro: custom focus/short/long lengths and long-break interval. Window
+  saves state to `$XDG_STATE_HOME/ittai/pomodoro/state.json` and starts a
+  headless timer process (`run pomodoro --timer-daemon`); it sleeps until phase
+  end, sends `gio::Notification`, records focus minutes in SQLite, advances to
+  the break and exits at session end. Close asks Keep running / Stop timer /
+  Cancel; reopen attaches. Native Cairo bar chart for 7-day focus totals.
+  Verified headlessly with a real state file, break transition, SQLite record
+  and process exit on stop.
+- Tests: 47 logic tests in `ittai-essentials-logic` (including 9 calculator,
+  9 notes, 2 markdown, 7 text toolbox, 7 unit converter, 8 world clock,
+  7 pomodoro), notes kill test, pack UI tests (calculator, notes, text
+  toolbox, converter, world clock, pomodoro), translation check and
+  `cargo xtask check`.
+- Measurements: `docs/performance.md` Prompt 4 section has the release pack
+  size (2,340,888 bytes) and per-tool start times measured under headless GTK
+  Broadway (spawn to display backend connect, 24.1 to 30.8 ms median); full
+  spawn-to-window-ready cold start was not measured because Xvfb is missing,
+  so `tool_cold_start_ms` stays empty in `perf-budget.toml`.
 
 ## Known limitations
 

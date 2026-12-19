@@ -170,3 +170,60 @@ that was not measured here.
 the tenth-call spawned toggle latency (177.7 ms), and the two budgeted binary
 sizes. Tool cold start and total install size were not measured in this
 prompt and stay empty; `cargo xtask perf` prints `not measured` for them.
+
+## Prompt 4: essentials pack size and tool start
+
+Measured on 2026-12-19 on the machine above (Ubuntu 26.04.1, Linux
+7.0.0-43-generic x86_64, 12th Gen Intel Core i5-1235U, 14 GiB RAM, rustc/cargo
+1.100.1). Release profile: `lto = "thin"`, `codegen-units = 1`,
+`panic = "abort"`, `strip = true`, default `opt-level = 3`.
+
+### Pack binary size
+
+The six essentials tools ship as one multicall pack binary. After
+`cargo build --release -p ittai-tools-essentials`:
+
+| Binary | Bytes |
+|---|---:|
+| `ittai-tools-essentials` (calculator, quick-notes, text-toolbox, unit-converter, world-clock, pomodoro) | 2,340,888 |
+
+The binary includes GTK 4 and libadwaita UI code for all six tools, the
+GUI-free logic crate (`rusqlite` with bundled SQLite and FTS5, `pulldown-cmark`,
+`jiff`), and the shared `ittai-ui` helpers. It is one shared mapping no matter
+which tool launches.
+
+### Cold start per tool
+
+Method: Xvfb is not installed on this machine, so each tool ran against a
+headless GTK Broadway display (`gtk4-broadwayd :5`,
+`GDK_BACKEND=broadway`, `BROADWAY_DISPLAY=:5`, `GSK_RENDERER=cairo`). A Python
+driver started the release binary with `run <tool>`, polled
+`/proc/net/unix` every 2 ms for the tool's connected client socket on the
+Broadway display, and stopped the clock with `time.monotonic()`. The first
+run of each tool was a warm-up and is not listed. The timer is spawn to the
+GTK display backend connecting, which happens before the first frame is
+drawn: it is a lower bound for window ready, not the full window-ready time.
+The machine stayed idle; no other tool was running. Broadway renders offscreen
+and was not viewed on a physical screen.
+
+| Tool | Runs | Median spawn to display connect (ms) | Min (ms) | Max (ms) |
+|---|---:|---:|---:|---:|
+| calculator | 5 | 27.7 | 23.9 | 28.4 |
+| quick-notes | 5 | 26.9 | 21.5 | 30.2 |
+| text-toolbox | 5 | 28.0 | 22.2 | 29.2 |
+| unit-converter | 5 | 24.1 | 20.7 | 27.4 |
+| world-clock | 5 | 30.8 | 24.3 | 32.3 |
+| pomodoro | 5 | 26.3 | 20.2 | 29.9 |
+
+`perf-budget.toml` records the pack binary size and leaves
+`tool_cold_start_ms` empty because the full spawn-to-window-ready value was
+not measured. Visual review of the six tool windows and clicking through
+them was not done in this environment; `cargo xtask check` and the headless
+`--json` modes were checked.
+
+### World Clock time zone source
+
+Measured with a temporary release probe (same profile): jiff with system
+zoneinfo was 679,832 bytes; the same probe with `tzdb-bundle-always` (embedded
+database) was 905,280 bytes. The system database adds no bytes to the pack
+and is the choice recorded in D-035.
