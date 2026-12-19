@@ -177,16 +177,16 @@ impl Ui {
         if show_layer_shell {
             content.append(&notice);
         } else {
-            let detail = format!(
-                "{} {}",
-                tr("Always on top is not available here."),
-                format!(
-                    "{} {compositor}. {}",
-                    tr("Detected compositor:"),
-                    tr(
-                        "GTK 4 has no cross-desktop keep-above API. GNOME and X11 have no public API; wlr-layer-shell compositors can support it."
-                    )
+            let environment = format!(
+                "{} {compositor}. {}",
+                tr("Detected compositor:"),
+                tr(
+                    "GTK 4 has no cross-desktop keep-above API. GNOME and X11 have no public API; wlr-layer-shell compositors can support it."
                 )
+            );
+            let detail = format!(
+                "{} {environment}",
+                tr("Always on top is not available here.")
             );
             content.append(&capability_notice(
                 &tr("Always on top is unavailable"),
