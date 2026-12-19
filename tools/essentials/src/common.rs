@@ -75,7 +75,10 @@ where
 
 /// Read at most `limit` bytes from stdin and convert to text.
 pub fn read_stdin_limited(limit: usize) -> Result<String, String> {
-    use std::io::Read;
+    if std::io::stdin().is_terminal() {
+        return Ok(String::new());
+    }
+    use std::io::{IsTerminal, Read};
     let mut buffer = Vec::new();
     std::io::stdin()
         .take(limit as u64 + 1)

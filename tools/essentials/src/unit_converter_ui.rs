@@ -447,11 +447,19 @@ fn build_window(app: &adw::Application) -> adw::ApplicationWindow {
 /// Handle `run unit-converter` requests.
 pub fn run_request(request: &RunRequest) -> ExitCode {
     if request.json {
-        let stdin = match crate::common::read_stdin_limited(64 * 1024) {
-            Ok(text) => text,
-            Err(error) => {
-                eprintln!("unit-converter: {error}");
-                return ExitCode::from(2);
+        let stdin = if request
+            .extra
+            .iter()
+            .any(|flag| flag.starts_with("--query="))
+        {
+            String::new()
+        } else {
+            match crate::common::read_stdin_limited(64 * 1024) {
+                Ok(text) => text,
+                Err(error) => {
+                    eprintln!("unit-converter: {error}");
+                    return ExitCode::from(2);
+                }
             }
         };
         return match logic::run_headless(&stdin, &request.extra) {

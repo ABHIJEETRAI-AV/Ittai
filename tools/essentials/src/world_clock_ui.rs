@@ -683,14 +683,7 @@ fn build_window(app: &adw::Application) -> adw::ApplicationWindow {
 /// Handle `run world-clock` requests.
 pub fn run_request(request: &RunRequest) -> ExitCode {
     if request.json {
-        let stdin = match crate::common::read_stdin_limited(64 * 1024) {
-            Ok(text) => text,
-            Err(error) => {
-                eprintln!("world-clock: {error}");
-                return ExitCode::from(2);
-            }
-        };
-        return match logic::run_headless(&stdin, &request.extra) {
+        return match logic::run_headless("", &request.extra) {
             Ok(value) => match serde_json::to_string(&value) {
                 Ok(text) => {
                     println!("{text}");

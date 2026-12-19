@@ -708,14 +708,7 @@ pub fn run_request(request: &RunRequest) -> ExitCode {
         return run_timer_daemon(parse_config_flags(&request.extra));
     }
     if request.json {
-        let stdin = match crate::common::read_stdin_limited(64 * 1024) {
-            Ok(text) => text,
-            Err(error) => {
-                eprintln!("pomodoro: {error}");
-                return ExitCode::from(2);
-            }
-        };
-        return match logic::run_headless(&stdin, &request.extra) {
+        return match logic::run_headless("", &request.extra) {
             Ok(value) => match serde_json::to_string(&value) {
                 Ok(text) => {
                     println!("{text}");
