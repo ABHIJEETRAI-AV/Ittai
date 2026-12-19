@@ -1,10 +1,15 @@
 //! Shared GTK4 and libadwaita widgets for ittai.
 
 pub mod theme;
+pub mod tool_support;
 pub mod tool_window;
 pub mod widgets;
 
 pub use theme::{ThemeManager, ThemeWatch, glass_classes, watch_theme_file};
+pub use tool_support::{
+    ToolSettings, accept_file_drop, accept_text_drop, copy_to_clipboard, header_button,
+    install_standard_shortcuts, open_preferences_window, remember_window_size, show_help_dialog,
+};
 pub use tool_window::ToolWindow;
 pub use widgets::{
     BadgeTone, SearchEntry, Toast, ToggleRow, ToolCard, badge, brand_mark, button,

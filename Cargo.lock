@@ -674,6 +674,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "ittai-essentials-logic"
+version = "0.1.0"
+dependencies = [
+ "ittai-core",
+ "ittai-storage",
+ "pulldown-cmark",
+ "rusqlite",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ittai-host"
 version = "0.1.0"
 dependencies = [
@@ -774,12 +786,27 @@ dependencies = [
 ]
 
 [[package]]
+name = "ittai-tools-essentials"
+version = "0.1.0"
+dependencies = [
+ "gtk4",
+ "gtk4-layer-shell",
+ "ittai-essentials-logic",
+ "ittai-platform",
+ "ittai-plugin-sdk",
+ "libadwaita",
+ "serde_json",
+]
+
+[[package]]
 name = "ittai-ui"
 version = "0.1.0"
 dependencies = [
  "gtk4",
  "ittai-core",
+ "ittai-storage",
  "libadwaita",
+ "serde_json",
 ]
 
 [[package]]
@@ -1007,6 +1034,17 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "985e7ec9bb745e6ce6535b544d84d6cd6f7ad8bd711c398938ae983b91a766d9"
 dependencies = [
  "unicode-ident",
+]
+
+[[package]]
+name = "pulldown-cmark"
+version = "0.13.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3db2be46835f013dd3f4fa7f5f7402c537787b54ebb6fe2b94bbdd7e2669bb7b"
+dependencies = [
+ "bitflags",
+ "memchr",
+ "unicase",
 ]
 
 [[package]]
@@ -1342,6 +1380,12 @@ dependencies = [
  "tempfile",
  "windows-sys",
 ]
+
+[[package]]
+name = "unicase"
+version = "2.10.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "357cc3acc6a036009fd6c973ed009037c732d60d0b4f6c673e9041497482a28f"
 
 [[package]]
 name = "unicode-ident"

@@ -148,6 +148,37 @@ GLYPHS = {
     "star": """
       <path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.2 1 5.8L12 17l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>
     """,
+    "calculator": """
+      <rect x="4" y="3" width="16" height="18" rx="2.5"/>
+      <rect x="7" y="6" width="10" height="4" rx="1"/>
+      <path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/>
+      <path d="M8 17.5h.01"/><path d="M12 17.5h.01"/><path d="M16 17.5h.01"/>
+    """,
+    "notes": """
+      <path d="M5 3.5h10l4 4V20a.5.5 0 0 1-.5.5h-13A.5.5 0 0 1 5 20z"/>
+      <path d="M15 3.5V8h4.5"/>
+      <path d="M8.5 12h7"/><path d="M8.5 15.5h7"/><path d="M8.5 19h4"/>
+    """,
+    "text-tools": """
+      <path d="M5 5h8"/><path d="M9 5v13"/><path d="M6.5 18h5"/>
+      <path d="M15.5 9l1.2 3 3 1.2-3 1.2-1.2 3-1.2-3-3-1.2 3-1.2z"/>
+    """,
+    "converter": """
+      <rect x="3" y="5" width="6" height="5" rx="1.5"/>
+      <rect x="15" y="14" width="6" height="5" rx="1.5"/>
+      <path d="M12 7.5h6.5"/><path d="M16.5 5l2.5 2.5-2.5 2.5"/>
+      <path d="M12 16.5H5.5"/><path d="M7.5 14L5 16.5 7.5 19"/>
+    """,
+    "clock": """
+      <circle cx="12" cy="12" r="8.5"/>
+      <path d="M12 7.5V12l3.2 2"/>
+    """,
+    "timer": """
+      <circle cx="12" cy="13" r="7.5"/>
+      <path d="M12 9.5V13l2.6 1.7"/>
+      <path d="M9.5 3.5h5"/>
+      <path d="M12 3.5v2"/>
+    """,
 }
 
 # Category palettes used for tool icon tiles.
@@ -156,7 +187,7 @@ CATEGORIES = {
         "a": "#6366f1",
         "b": "#4338ca",
         "fg": "#ffffff",
-        "glyphs": ["merge", "split", "compress", "convert", "redact", "sign", "stamp"],
+        "glyphs": ["merge", "split", "compress", "convert", "converter", "redact", "sign", "stamp"],
     },
     "images": {
         "a": "#22d3ee",
@@ -174,7 +205,7 @@ CATEGORIES = {
         "a": "#3b82f6",
         "b": "#1d4ed8",
         "fg": "#ffffff",
-        "glyphs": ["text", "scan", "translate"],
+        "glyphs": ["text", "text-tools", "notes", "scan", "translate"],
     },
     "files": {
         "a": "#64748b",
@@ -186,7 +217,7 @@ CATEGORIES = {
         "a": "#fbbf24",
         "b": "#d97706",
         "fg": "#231703",
-        "glyphs": ["lock", "history", "star"],
+        "glyphs": ["lock", "history", "star", "calculator", "clock", "timer"],
     },
 }
 

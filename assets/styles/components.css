@@ -651,3 +651,49 @@ button.ittai-launcher-action:hover {
   color: var(--ittai-text-subtle);
   font-size: var(--ittai-font-badge);
 }
+
+/* ------------------------------------------------------------ Essentials -- */
+.ittai-error {
+  color: var(--ittai-danger);
+  font-size: 13px;
+}
+.ittai-calc-entry {
+  font-size: 22px;
+  padding: 10px 12px;
+}
+.ittai-calc-result {
+  font-size: 28px;
+  font-weight: 600;
+}
+.ittai-calc-pad button {
+  min-height: 32px;
+  padding: 4px 6px;
+  font-size: 13px;
+}
+.ittai-mono {
+  font-family: monospace;
+  font-size: 13px;
+}
+.ittai-big-time {
+  font-size: 44px;
+  font-weight: 700;
+}
+.ittai-clock-time {
+  font-size: 22px;
+  font-weight: 600;
+}
+.ittai-status {
+  color: var(--ittai-muted);
+  font-size: 13px;
+}
+.ittai-row-active {
+  background-color: var(--ittai-accent-soft);
+  border-radius: 10px;
+}
+.ittai-note-row {
+  padding: 8px 10px;
+}
+.ittai-meeting-highlight {
+  background-color: var(--ittai-accent-soft);
+  border-radius: 10px;
+}
