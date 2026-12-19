@@ -67,6 +67,35 @@ pub async fn request_portal_autostart(command: Vec<String>) -> AutostartPortalRe
     }
 }
 
+/// Result of a color pick through the Screenshot portal.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PickedColor {
+    /// Red 0..255.
+    pub r: u8,
+    /// Green 0..255.
+    pub g: u8,
+    /// Blue 0..255.
+    pub b: u8,
+}
+
+/// Ask the desktop portal to pick a pixel color (`org.freedesktop.portal.Screenshot.PickColor`).
+pub async fn pick_color() -> Result<PickedColor, String> {
+    use ashpd::desktop::Color;
+    let request = Color::pick()
+        .send()
+        .await
+        .map_err(|error| format!("color portal is not available: {error}"))?;
+    let response = request
+        .response()
+        .map_err(|error| format!("color picking was cancelled or refused: {error}"))?;
+    let to_u8 = |value: f64| -> u8 { (value.clamp(0.0, 1.0) * 255.0).round() as u8 };
+    Ok(PickedColor {
+        r: to_u8(response.red()),
+        g: to_u8(response.green()),
+        b: to_u8(response.blue()),
+    })
+}
+
 /// Path of the XDG autostart file for the host.
 pub fn autostart_path() -> Result<PathBuf, String> {
     let config_home = std::env::var_os("XDG_CONFIG_HOME")
