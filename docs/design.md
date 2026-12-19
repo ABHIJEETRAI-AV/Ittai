@@ -1,268 +1,115 @@
-# ittai design system
+# ittai design
 
-Calm surfaces, sharp details. The palette is indigo, violet, electric blue and
-cyan, with amber as the only warm accent. Gradients are reserved for brand
-moments: the app icon, active selections, primary buttons, the focus ring and
-the signature hairline on active or focused glass surfaces.
+Flat grayscale plus one yellow scale. White, black, grayscale neutrals and the
+yellow ramp only. Yellow is a fill, never body text on white. Black text on
+yellow 500 is the primary button. No blur, gradients or glow.
 
-## Tokens
+## Palette
 
-Files in `assets/styles/`:
+Tokens live in `assets/styles/tokens.css`; themes in `light.css` and `dark.css`.
 
-- `tokens.css`: palette, spacing, radius, type scale, motion, brand gradients,
-  glass blur radius and default semantic colors. Base semantic values match
-  the dark theme.
-- `light.css`: redefines semantic colors and libadwaita `@define-color` names
-  for light. It is designed for daylight surfaces, not an inversion of dark.
-- `dark.css`: redefines semantic colors and libadwaita named colors for dark.
-- `components.css`: shared widget classes, glass and accent classes, motion
-  rules guarded by `prefers-reduced-motion`.
+| Name | Light | Dark | Use |
+|---|---|---|---|
+| ink | `#0A0A0A` | `#0A0A0A` | Text, glyphs, primary button text |
+| paper | `#FFFFFF` | `#0B0B0B` | Window and page surface |
+| surface | `#F5F5F5` | `#151515` | Cards, rail, inputs |
+| surface raised | `#EBEBEB` | `#1F1F1F` | Hover, chips, secondary fills |
+| border | `#D4D4D4` | `#2E2E2E` | 1 px solid borders |
+| text | `#0A0A0A` | `#F5F5F5` | Body text |
+| text muted | `#6B6B6B` | `#BDBDBD` | Descriptions, hints |
 
-The theme manager loads `tokens.css` at priority 600, `light.css` or
-`dark.css` at 610, and `components.css` at 620. CSS custom properties work
-across providers, so accent, glass and component rules override the theme
-values cleanly.
+Yellow scale: yellow 50 `#FFFBE6`, 100 `#FFF3B8`, 300 `#FFE066`, 500
+`#FFD000`, 600 `#E6B800`, 700 `#B38F00`. Primary button is ink `#0A0A0A` on
+yellow 500. Tool tiles are pale yellow with a black glyph. Dark theme may use
+yellow 500 or 300 as text.
 
-### Scales
+## Contrast (WCAG 2.1, calculated from the palette)
 
-| Token | Values |
-|---|---|
-| Spacing | 8, 16, 24, 32, 40, 48, 64 px (8 px grid) |
-| Radius | 10, 14, 20 px, plus pill for badges |
-| Elevation | `--ittai-shadow-1` cards, `--ittai-shadow-2` raised or hovered surfaces, `--ittai-shadow-3` toasts and popovers |
-| Motion | 120, 200, 320 ms, one easing curve `cubic-bezier(0.2, 0.8, 0.2, 1)` |
-| Type | brand 22 px, page title 26 px, section 18 px, body 15 px, small 13 px, badge 12 px |
+| Foreground | Background | Ratio | Result |
+|---|---|---|---|
+| ink `#0A0A0A` | white `#FFFFFF` | 19.80 | AAA |
+| ink `#0A0A0A` | yellow 50 `#FFFBE6` | 19.04 | AAA |
+| ink `#0A0A0A` | yellow 100 `#FFF3B8` | 17.69 | AAA |
+| ink `#0A0A0A` | yellow 300 `#FFE066` | 15.18 | AAA |
+| ink `#0A0A0A` | yellow 500 `#FFD000` | 13.46 | AAA (primary button) |
+| ink `#0A0A0A` | yellow 600 `#E6B800` | 10.58 | AAA |
+| ink `#0A0A0A` | yellow 700 `#B38F00` | 6.45 | AA normal, AAA large |
+| `#525252` | white `#FFFFFF` | 7.81 | AAA |
+| `#6B6B6B` | white `#FFFFFF` | 5.33 | AA normal |
+| `#525252` | `#F5F5F5` | 7.17 | AAA |
+| `#6B6B6B` | `#F5F5F5` | 4.89 | AA normal |
+| `#F5F5F5` | `#0B0B0B` | 18.05 | AAA |
+| `#F5F5F5` | `#151515` | 16.75 | AAA |
+| `#F5F5F5` | `#1F1F1F` | 15.12 | AAA |
+| `#BDBDBD` | `#151515` | 9.72 | AAA |
+| `#A3A3A3` | `#151515` | 7.24 | AAA |
+| `#BDBDBD` | `#1F1F1F` | 8.77 | AAA |
+| yellow 500 `#FFD000` | `#151515` | 12.41 | AAA |
+| yellow 300 `#FFE066` | `#0B0B0B` | 15.10 | AAA |
+| yellow 700 `#B38F00` | `#151515` | 5.95 | AA normal, AAA large |
+| white `#FFFFFF` | yellow 500 `#FFD000` | 1.47 | FAIL: never used |
+| yellow 500 `#FFD000` | white `#FFFFFF` | 1.47 | FAIL: never used |
+| yellow 700 `#B38F00` | white `#FFFFFF` | 3.07 | AA large only: never used for body text |
 
-### Surfaces
+## Shape and type
 
-Cards are translucent RGBA surfaces with a soft tint wash, a 1 px hairline
-border, an inset top highlight and one soft shadow. The window has three
-low-opacity radial washes (indigo, cyan, violet) behind the content. A focused
-or active glass surface gets the signature 2 px gradient hairline across its
-top edge, drawn with a layered `background-image` and `background-size`.
+- Radius 8 for controls and chips, 12 for cards and the launcher window.
+- 1 px solid borders. One shadow level (`--shadow-float`) only for floating
+  windows such as the launcher.
+- 8 px grid; spacing 4/8/12/16/24/32.
+- System UI font for text, system monospace for code, numbers and paths.
+- Motion is under 150 ms and turns off with the reduced-motion setting or the
+  desktop `gtk-interface-reduced-motion` preference.
 
-Glass effect modes:
+## Components
 
-- `Auto`: adds `backdrop-filter: blur(18px)` to glass surfaces when GTK
-  supports it (GTK 4.22 and newer) and high contrast is off. Falls back to
-  translucent surfaces without blur otherwise.
-- `Translucent`: translucent surfaces only, no backdrop blur. Use it on weak
-  GPUs.
-- `Solid`: opaque surfaces from the `*-solid` tokens. It keeps the tint washes,
-  hairline borders, shadows and brand gradients, so it is a finished look.
+`assets/styles/components.css` styles GTK widgets through the `ittai-*`
+classes: `ittai-window`, `ittai-nav-rail`, `ittai-nav-item`,
+`ittai-nav-active`, `ittai-home-search`, `ittai-chip`, `ittai-chip:checked`,
+`ittai-card-tile`, `ittai-card-name`, `ittai-card-desc`, `ittai-card-star`,
+`ittai-card-star-active`, `ittai-icon-tile` (pale-yellow square, black glyph,
+40 px normal, 56 px large), `ittai-primary`, `ittai-button`,
+`ittai-page-title`, `ittai-page-description`, `ittai-section-title`,
+`ittai-setting-row`, plus the existing tool window classes.
 
-### Contrast
+Home layout: a 216 px nav rail (brand mark, Tools, Plugin Store, Settings) and
+the Tools page with a large search entry, category chips, Favorites, Recent
+and an "All tools" grid of cards. Each card starts `ittai tool <id>` in a new
+process. Favorites and Recent come from SQLite on a worker thread after the
+window is shown.
 
-Measured with the WCAG relative luminance formula on the effective surface
-colors (translucent card blended over the window background, and solid cards):
+## Icons
 
-| Pair | Ratio |
-|---|---|
-| Light text on card | 17.35:1 |
-| Light muted text on card | 7.13:1 |
-| Light subtle text on panel | 5.25:1 |
-| Light accent text (indigo) on card | 7.70:1 |
-| Light primary button text on gradient ends | 6.70:1 to 7.90:1 |
-| Dark text on card | 15.63:1 |
-| Dark muted text on card | 8.10:1 |
-| Dark subtle text on panel | 6.78:1 |
-| Dark accent text (indigo) on card | 8.90:1 |
-| Dark primary button text on gradient ends | 6.29:1 to 6.70:1 |
-| Amber primary button text on gradient ends | 8.18:1 to 10.52:1 |
+- Set: Lucide v0.469.0 outline icons (ISC license).
+- Source: `assets/icons/lucide/ittai-<name>-symbolic.svg`.
+- License notice: `assets/licenses/Lucide-ISC.txt` and
+  `assets/licenses/README.md`.
+- GTK symbolic recoloring fills shapes and ignores strokes, so each Lucide
+  icon was converted to filled outline paths (round caps and joins, 2 px
+  stroke) that GTK recolors through CSS `color`.
+- Bundle: `assets/ittai.gresource.xml` compiles the icons into one GResource
+  at `/io/github/abhijeet-rai/Ittai/icons/scalable/actions/`; the theme
+  registers that path with GtkIconTheme.
+- Tool tile: pale-yellow square with a black glyph only, no other decoration.
 
-All body text, muted text, accent text and primary button labels meet WCAG AA
-(4.5:1 or more) in both themes and for all five accent colors. `#6366F1` is
-never used behind white text because it measures 4.47:1.
+## App mark
 
-## What GTK 4.22 really supports
+Three options, black and yellow only, at most three glyph shapes, readable at
+16 px:
 
-Tested on the installed GTK 4.22.4 runtime with a parser and pixel probe.
+- `assets/branding/option-a.svg`: yellow rounded square with a black "i"
+  (square dot and rounded bar).
+- `assets/branding/option-b.svg`: black rounded square with a yellow "t".
+- `assets/branding/option-c.svg`: yellow rounded square with a black "it"
+  gesture.
 
-| Feature | Result |
-|---|---|
-| CSS custom properties and `var()` in `:root` | Works for colors, lengths, shadows, gradients, transitions and lists. Class-scoped and cross-provider overrides work. |
-| `@define-color` and `alpha()` | Works. Used for libadwaita named colors. |
-| `rgba(r, g, b, a)` | Works. The CSS Color 4 slash syntax `rgb(r g b / a)` is rejected. |
-| `color-mix()` | Not supported. |
-| Layered `background-image` with `background-size`, `background-position`, `background-repeat` | Works. The gradient hairline uses this and was checked in rendered pixels. |
-| `radial-gradient()` and `linear-gradient()` | Work, including inside custom properties. |
-| `box-shadow` with multiple shadows and inset | Works. |
-| `filter: blur()`, `filter: brightness()` | Parsed and rendered by GTK. |
-| `backdrop-filter: blur()` | Supported since GTK 4.22. A pixel probe confirmed it blurs content behind a widget inside the window. |
-| `@media (prefers-reduced-motion: reduce)` | Works. Set per CSS provider with `Gtk.CssProvider:prefers-reduced-motion` (since 4.22). |
-| `letter-spacing`, `outline`, `outline-offset` | Accepted. |
-| CSS transitions | Accepted; guarded with `prefers-reduced-motion`. |
+PNG renders at 16, 48 and 256 px are in `docs/branding-options/`
+(`option-{a,b,c}-{16,48,256}.png`). The chosen mark will replace the installed
+icon; until then no app mark is installed.
 
-## Glass and compositors
+## Screenshots
 
-GTK 4.22 can blur the in-window backdrop behind a widget. It cannot make the
-compositor blur the desktop behind the whole window by itself, and the app
-never depends on that.
-
-| Desktop | What is possible |
-|---|---|
-| GNOME (Mutter), Wayland | No public API for apps to request blur behind a window in this stack. In-window `backdrop-filter` blur works through GTK 4.22. |
-| GNOME (Mutter), X11 | Same as Wayland. A compositor such as picom could blur transparent windows, but ittai does not require it. |
-| KDE Plasma (KWin), Wayland or X11 | KWin can blur behind windows through window rules. ittai does not request it; in-window blur works through GTK 4.22. |
-| Hyprland / wlroots | Compositor blur needs compositor rules and a newer GTK background-effect request. ittai does not depend on it. |
-| Other X11 with a compositor | Depends on compositor configuration. ittai works without blur. |
-| No compositor | Solid or translucent surfaces still render correctly. |
-
-The look is built from translucent RGBA surfaces, gradient washes and
-hairlines. It looks complete with no blur at all; blur in `Auto` only adds
-softness to the in-window wash.
-
-## Widget catalog
-
-All widgets live in `ittai-ui`. Each interactive control has an accessible
-label and is reachable with Tab and the arrow keys.
-
-| Widget | Style class | Notes |
-|---|---|---|
-| `Card` | `.ittai-card` | Glass container with radius 14, hairline and elevation 1. Modifiers: `.tight` (16 px padding), `.list` (8 px padding for rows), `.is-active` (gradient hairline and elevation 2). Exposes the accessible label `Card panel` so assistive technology announces the group. |
-| `ToolCard` | `button.ittai-tool-card` | Clickable tool row: category icon tile, name, description and optional badge. Hover raises to elevation 2; focus or `.is-active` shows the gradient hairline and a 2 px focus outline. Accessible name combines tool name and description. |
-| `SectionHeader` | `.ittai-section-header` | Section title (`.ittai-section-title`) with optional subtitle (`.ittai-section-subtitle`) and optional trailing widget. Exposes `title: subtitle` as its accessible label. |
-| `SearchEntry` | `entry.ittai-search-entry` | Rounded search field with sheen, hairline, accent border on focus and a focus halo. Placeholder and accessible label are translated. |
-| `Toast` | `.ittai-toast` | Floating message on elevation 3, shown for 3 seconds, with an accessible label equal to the message. Fades in and out in 200 ms; opacity transition turns off with reduced motion. |
-| `EmptyState` | `.ittai-empty-state` | Centered glass card with a 64 px tinted icon tile, title, description and optional action. Accessible label combines title and description. Used on every page or search with nothing to show. |
-| `CapabilityNotice` | `.ittai-capability-notice` | Amber-tinted banner with warning icon, title, explanation and one real action. Accessible label combines title and detail; the action button keeps its visible label. Used when a dependency is missing, a later feature is absent or a desktop limit applies. |
-| `PrimaryButton` | `button.ittai-primary` | Accent gradient button with elevation 1, brighter on hover and a 2 px focus outline. Text color is chosen for AA contrast per accent. The visible label is also the accessible label; `button()` uses `.ittai-button` with the same accessible label rule. |
-| `ToggleRow` | `.ittai-toggle-row` | Title, description and switch in one row. The row exposes `title: description` and the switch carries the row title as its accessible label. |
-| Helper: sidebar row | `.ittai-sidebar-row` | Navigation row with hover fill; `.is-active` gets the accent-soft fill and a 3 px gradient hairline on the left edge. |
-| Helper: icon tile | `.ittai-icon-tile` | 44 px rounded-square tile (`.large` 64 px) tinted by category class `.category-documents`, `.category-images`, `.category-media`, `.category-text`, `.category-files` or `.category-system`. |
-| Helper: badge | `.ittai-badge` | Pill badge; modifiers `.ittai-badge-amber` and `.ittai-badge-muted`. |
-| Helper: brand word | `.ittai-brand-word` | Lowercase `ittai` in weight 800 with a short gradient hairline below it. |
-
-## Tool icon system
-
-Icons are generated, not drawn one by one. `scripts/generate-icons.py` holds
-the source of truth and writes:
-
-- `assets/icons/glyphs/<name>.svg`: 24 original glyphs on a 24 px grid with a
-  1.75 px stroke, round caps and joins, `currentColor`.
-- `assets/icons/symbolic/<name>-symbolic.svg`: the symbolic variant of each
-  glyph (`#2e3436`), which GTK recolors with the theme foreground color.
-- `assets/icons/hicolor/scalable/actions/ittai-<name>-symbolic.svg`: the
-  installable symbolic icons used as `ittai-<name>-symbolic` icon names.
-- `assets/icons/tools/<category>/<glyph>.svg`: generated 64 px rounded-square
-  tiles tinted with the category gradient and the white or dark glyph.
-
-Glyphs: `merge`, `split`, `compress`, `convert`, `scan`, `crop`, `rotate`,
-`resize`, `image`, `video`, `audio`, `mic`, `text`, `translate`, `redact`,
-`sign`, `lock`, `stamp`, `hash`, `archive`, `extract`, `batch`, `history`,
-`star`.
-
-Categories and tile colors:
-
-| Category | Gradient | Glyph color |
-|---|---|---|
-| `documents` | indigo `#6366F1` to `#4338CA` | white |
-| `images` | cyan `#22D3EE` to `#0369A1` | white |
-| `media` | violet `#8B5CF6` to `#5B21B6` | white |
-| `text` | electric blue `#3B82F6` to `#1D4ED8` | white |
-| `files` | slate `#64748B` to `#3F4A63` | white |
-| `system` | amber `#FBBF24` to `#D97706` | dark `#231703` |
-
-To add a tool icon, add or reuse a glyph in `GLYPHS`, put it in a category and
-run `python3 scripts/generate-icons.py`. In Rust, `IconTile` combines the
-category CSS class with the symbolic icon name, so the glyph recolors with the
-theme and hundreds of tools need no hand-drawn artwork.
-
-## App icon
-
-Master artwork: `assets/branding/ittai.svg` (512 px viewBox). A simple indigo
-to cyan rounded square with one lowercase `i` mark: a bright dot and a rounded
-stem. It reads at 16 px and needs no gradients inside the mark. No penguins,
-gears, terminals or lightbulbs.
-
-- Symbolic variant: `assets/branding/ittai-symbolic.svg` (16 px, same dot and
-  stem, theme foreground color).
-- Review renders: `assets/branding/renders/ittai-16.png`,
-  `ittai-48.png`, `ittai-256.png`.
-- Hicolor layout: `assets/icons/hicolor/<size>x<size>/apps/io.github.abhijeet-rai.Ittai.png`
-  for 16, 24, 32, 48, 64, 128, 256 and 512 px, plus
-  `scalable/apps/io.github.abhijeet-rai.Ittai.svg` and
-  `symbolic/apps/io.github.abhijeet-rai.Ittai-symbolic.svg`.
-- Re-render: `python3 scripts/render-brand.py`.
-- Install for the user: `./scripts/install-icons.sh` copies the hicolor layout
-  to `${XDG_DATA_HOME:-~/.local/share}/icons/hicolor`, installs
-  `packaging/io.github.abhijeet-rai.Ittai.desktop` and runs
-  `gtk-update-icon-cache -f -t` on the hicolor directory.
-- The dashboard and tool windows set the default icon name to
-  `io.github.abhijeet-rai.Ittai` and show it in the sidebar brand header.
-  `Gtk.IconTheme` resolves the name from the installed hicolor directory.
-  GNOME Shell shows the same icon in the app grid from the desktop entry; the
-  shell screenshot API is not available to this session for a direct capture.
-
-## Accessibility and translation
-
-- Every widget has an accessible label where it makes sense for assistive
-  technology: ToolCard, SearchEntry, Toast, EmptyState, CapabilityNotice,
-  PrimaryButton, button, ToggleRow, SectionHeader and Card. Icon-only images
-  stay next to a visible brand word or label.
-- Navigation uses a `Gtk.ListBox` with selection. The first sidebar row takes
-  initial focus; Up/Down/Home/End move between pages; Ctrl+1 to Ctrl+7 jump
-  directly to a page. Tab moves from the sidebar to the page controls. Pages
-  scroll inside a `Gtk.ScrolledWindow`. Focus is visible with a 2 px accent
-  outline and the gradient hairline on active surfaces.
-- Pages are built lazily: only the selected page is constructed, and it is
-  kept for later visits. Placeholder pages show a `CapabilityNotice` that
-  names the missing feature and its dependency, plus an `EmptyState`; they
-  never show fake data.
-- All UI strings pass through `ittai_core::i18n::tr` (or `tr_plural`). The
-  gettext domain is `ittai`. `scripts/extract-strings.sh` extracts strings from
-  `apps/`, `crates/` and `tools/` with `xgettext` into `po/ittai.pot` and
-  merges existing `po/*.po` files. The `translation_check` integration test in
-  `ittai-core` fails when a raw UI string literal bypasses `tr`; brand words
-  `ittai` and `Ittai` are the only allowed exceptions.
-- Reduced motion: system preference comes from
-  `Gtk.Settings:gtk-interface-reduced-motion` (GTK 4.22); the user setting
-  `reduce_motion` in `settings.toml` also turns it on. The theme manager sets
-  `prefers-reduced-motion: reduce` on the component CSS provider and all CSS
-  transitions are disabled in that mode.
-- Tools follow live theme changes: a tool window loads the saved theme through
-  the plugin SDK helper and watches `settings.toml` while open, so theme,
-  accent and glass changes made in the dashboard apply to the tool window too.
-
-## Dashboard structure
-
-- One window with a sidebar brand mark, seven navigation rows (Home, All Tools,
-  Plugin Store, Installed Plugins, Favorites, Recent Activity, Settings) and a
-  stacked content area. Pages are created on first selection.
-- Home reads the embedded index and shows the real tool count. All Tools
-  searches the index with `nucleo-matcher`, shows the tool glyph, category
-  tone, description and launch action, and opens SQLite lazily when first
-  shown. Recent Activity reads launch history lazily.
-- Plugin Store, Installed Plugins and Favorites are honest placeholders: each
-  has a capability notice naming the later feature it depends on (plugin
-  manifest and loader; tool detail page and star action) and an empty state.
-- Settings applies theme, accent, glass mode and reduced motion live through
-  `ThemeManager` and persists them to `settings.toml`; the window updates
-  without a restart and open tool windows follow the saved theme.
-- Each tool launch starts its own process, shows a toast and records usage in
-  SQLite lazily. The tool window exits cleanly when closed.
-
-## Widget gallery and screenshots
-
-`cargo run -p ittai-ui --example gallery` opens every shared widget with live
-Theme, Glass surfaces and Reduce motion controls. It can render one
-combination offscreen:
-
-```
-cargo run -p ittai-ui --example gallery -- --theme dark --glass solid --out /tmp/gallery.png
-```
-
-Review screenshots in `docs/screenshots/` use these names:
-
-- Dashboard: `dashboard-<page>-<theme>-<glass>.png` for pages `home`,
-  `all-tools`, `settings`; themes `light`, `dark`, `system`; glass modes
-  `auto`, `translucent`, `solid` (27 files).
-- Gallery: `gallery-<theme>-<glass>.png` for the same three themes and three
-  glass modes (9 files).
-- Wayland probe: `wayland-probe-all-tools-dark-auto.png`.
-
-Re-render a dashboard image with:
-
-```
-cargo run -p ittai-dashboard --example screenshot -- --theme dark --glass solid --page all-tools --out docs/screenshots/dashboard-all-tools-dark-solid.png
-```
+`docs/screenshots/home-light.png` and `home-dark.png` come from
+`cargo run -p ittai --example dashboard_screenshot -- --theme light|dark --seed
+--out <file>`. The `reference/` folder was missing, so these could not be
+compared against the reference images.

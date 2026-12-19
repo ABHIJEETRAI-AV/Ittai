@@ -46,6 +46,12 @@ Rules for everyone who works on ittai. Read this before you change code.
 - No emoji in UI chrome or docs.
 - Write docs plainly, without template phrasing.
 
+## Feel gates
+- No tool is done until `cargo xtask feel <tool-id>` passes.
+- The gate starts `ittai tool <id>` with `ITTAI_LOG=debug ITTAI_FEEL=1 GSK_RENDERER=cairo`. The window must be visible within 250 ms and the scripted interaction (Tab focus, close) must log no main-loop stall of 50 ms or more. It must exit within 15 s.
+- Slow work never runs on the GTK thread. Parse data, query SQLite and fill large lists on a worker thread and apply results on the glib main context.
+- Record every gate run in `docs/feel-gates.md` with the tool table and the fixes that were needed.
+
 ## Workflow
 - Small commits with clear messages.
 - Run `cargo fmt`, clippy and tests before every commit.

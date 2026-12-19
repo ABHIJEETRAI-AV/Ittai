@@ -165,3 +165,9 @@ Untested on a real desktop session here: GlobalShortcuts portal confirmation
 and binding UI, Background portal autostart response, and layer-shell runtime
 positioning (no layer-shell compositor in this session). These are noted in
 `PROJECT_HANDOFF/STATE.md`.
+
+> Note (reset session): the host, launcher, dashboard and CLI are now one
+> binary `ittai`. Start the daemon with `ittai daemon`; the service file runs
+> `/usr/bin/ittai daemon`. Launcher and dashboard app IDs and D-Bus action
+> names are unchanged. Tools start as `ittai tool <id>` children and never
+> start the daemon or dashboard.

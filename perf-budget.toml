@@ -6,18 +6,23 @@
 #   with the machine state noted.
 # - Tool cold start: milliseconds from process spawn to window ready.
 
-# Spawned default mode, release build, Xvfb, cairo renderer, 0.6 s after first hide.
-host_idle_pss_mib = "11.73"
-# Tenth show in spawned default mode (first show including activation: 311.1 ms).
-launcher_toggle_latency_ms = "177.7"
-tool_cold_start_ms = ""
+# Minimal daemon (--no-default-features --features daemon), release build,
+# idle 2 s after start, PSS from /proc/<pid>/smaps_rollup: 6147 kB.
+daemon_idle_pss_mib = "6.00"
+# Default build daemon (all features, GTK not initialized in the daemon),
+# release build, idle 2 s after start: 16027 kB.
+daemon_full_idle_pss_mib = "15.65"
+# Not measured yet.
+launcher_toggle_latency_ms = ""
+# Release build, Wayland, GSK_RENDERER=cairo, `ittai tool about`, average of
+# 5 runs from process start to `window-visible`: (160+169+184+181+174)/5.
+tool_cold_start_ms = "173.6"
 
 [binary_sizes_bytes]
-# Release build from the Prompt 3 worktree (thin LTO, strip, panic abort).
-ittai-dashboard = "2629776"
-ittai-tools-core = "747440"
-# Prompt 4 essentials multicall pack (six tools, release).
-ittai-tools-essentials = "2340888"
+# Release build of the default single `ittai` binary.
+ittai = "8447704"
+# Release build with only the daemon feature.
+ittai_daemon = "2493648"
 
 [install_size_bytes]
 total = ""

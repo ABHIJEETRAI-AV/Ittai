@@ -1,13 +1,13 @@
 # Launcher shortcut and autostart
 
-The proposed shortcut is `Ctrl+Alt+Space`. `ittai toggle` shows the launcher
+The proposed shortcut is `Ctrl+K`. `ittai toggle` shows the launcher
 or hides it when visible. The same command works from any desktop keybinding.
 
 ## Portal binding (preferred)
 
 When the desktop exports the GlobalShortcuts portal, open Settings > General
 in the dashboard and use **Bind shortcut**. The host proposes
-`CTRL+ALT+space` through the portal. The desktop may show a confirmation
+`CTRL+k` through the portal. The desktop may show a confirmation
 dialog or let the user change the keys. The real result is shown in Settings:
 `idle`, `binding`, `bound`, `refused`, `unavailable` or `error`, with the
 trigger and message returned by the portal.
@@ -32,7 +32,7 @@ Add Custom Shortcut:
 
 - Name: `ittai`
 - Command: `ittai toggle`
-- Shortcut: press `Ctrl+Alt+Space`
+- Shortcut: press `Ctrl+K`
 
 Or run these commands:
 
@@ -53,7 +53,7 @@ System Settings > Keyboard > Shortcuts > Add New > Command or Script:
 
 - Name: `ittai`
 - Command: `ittai toggle`
-- Trigger: press `Ctrl+Alt+Space`
+- Trigger: press `Ctrl+K`
 
 Apply the change. KDE may warn when another shortcut uses the same keys; pick
 a free combination or replace the old one.
@@ -63,7 +63,7 @@ a free combination or replace the old one.
 Add to `~/.config/sway/config`:
 
 ```
-bindsym Ctrl+Alt+space exec ittai toggle
+bindsym Ctrl+K exec ittai toggle
 ```
 
 Then reload Sway with `swaymsg reload`.
@@ -83,7 +83,7 @@ Then reload with `hyprctl reload`.
 Add to `~/.config/i3/config`:
 
 ```
-bindsym Ctrl+Alt+space exec --no-startup-id ittai toggle
+bindsym Ctrl+K exec --no-startup-id ittai toggle
 ```
 
 Then reload with `i3-msg reload`.
@@ -93,7 +93,7 @@ Then reload with `i3-msg reload`.
 Settings Manager > Keyboard > Application Shortcuts > Add:
 
 - Command: `ittai toggle`
-- Shortcut: press `Ctrl+Alt+Space`
+- Shortcut: press `Ctrl+K`
 
 Or run:
 
@@ -111,7 +111,7 @@ shortcut:
 
 - Name: `ittai`
 - Command: `ittai toggle`
-- Shortcut: press `Ctrl+Alt+Space`
+- Shortcut: press `Ctrl+K`
 
 ### MATE
 
@@ -119,7 +119,7 @@ MATE Control Center > Keyboard Shortcuts > Custom Shortcuts > Add:
 
 - Name: `ittai`
 - Command: `ittai toggle`
-- Shortcut: press `Ctrl+Alt+Space`
+- Shortcut: press `Ctrl+K`
 
 ### COSMIC
 
@@ -127,7 +127,7 @@ COSMIC Settings > Keyboard > Shortcuts > Add custom shortcut:
 
 - Name: `ittai`
 - Command: `ittai toggle`
-- Shortcut: press `Ctrl+Alt+Space`
+- Shortcut: press `Ctrl+K`
 
 ## Autostart
 
