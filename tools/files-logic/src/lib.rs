@@ -3,6 +3,7 @@
 //! `ittai-fileops` plans.
 
 pub mod duplicates;
+pub mod folder_size;
 pub mod media;
 pub mod organizer;
 pub mod renamer;
@@ -14,7 +15,12 @@ use ittai_core::tool::ToolSpec;
 
 /// Tool specs for this pack.
 pub fn specs() -> Vec<ToolSpec> {
-    vec![renamer::spec(), organizer::spec(), duplicates::spec()]
+    vec![
+        renamer::spec(),
+        organizer::spec(),
+        duplicates::spec(),
+        folder_size::spec(),
+    ]
 }
 
 /// Current unix time in seconds.

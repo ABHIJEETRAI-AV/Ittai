@@ -7,6 +7,7 @@ use ittai_plugin_sdk::{RunRequest, ToolSpec};
 
 pub mod common;
 pub mod duplicates_ui;
+pub mod folder_size_ui;
 pub mod organizer_ui;
 pub mod renamer_ui;
 
@@ -37,6 +38,26 @@ fn print_json(result: Result<serde_json::Value, String>, tool: &str) -> ExitCode
 /// Dispatch a `run <id>` request to the matching UI or headless module.
 pub fn run_tool(request: &RunRequest) -> ExitCode {
     match request.id.as_str() {
+        "bulk-renamer" => {
+            if request.json {
+                print_json(
+                    ittai_files_logic::renamer::run_headless(&request.extra),
+                    "bulk-renamer",
+                )
+            } else {
+                renamer_ui::run(&request.extra)
+            }
+        }
+        "smart-organizer" => {
+            if request.json {
+                print_json(
+                    ittai_files_logic::organizer::run_headless(&request.extra),
+                    "smart-organizer",
+                )
+            } else {
+                organizer_ui::run(&request.extra)
+            }
+        }
         "duplicate-finder" => {
             if request.json {
                 print_json(
@@ -45,6 +66,16 @@ pub fn run_tool(request: &RunRequest) -> ExitCode {
                 )
             } else {
                 duplicates_ui::run(&request.extra)
+            }
+        }
+        "folder-size" => {
+            if request.json {
+                print_json(
+                    ittai_files_logic::folder_size::run_headless(&request.extra),
+                    "folder-size",
+                )
+            } else {
+                folder_size_ui::run(&request.extra)
             }
         }
         other => {
