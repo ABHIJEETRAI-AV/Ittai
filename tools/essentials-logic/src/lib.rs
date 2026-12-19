@@ -8,6 +8,7 @@ pub mod markdown;
 pub mod notes;
 pub mod text_toolbox;
 pub mod unit_converter;
+pub mod world_clock;
 // xtask: logic modules end
 
 /// Tool specs in this pack. Keep this list in sync with `cargo xtask index`.
@@ -18,6 +19,7 @@ pub fn specs() -> Vec<ToolSpec> {
         notes::spec(),
         text_toolbox::spec(),
         unit_converter::spec(),
+        world_clock::spec(),
         // xtask: logic specs end
     ]
 }
