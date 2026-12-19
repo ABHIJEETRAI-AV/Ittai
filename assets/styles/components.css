@@ -702,3 +702,15 @@ button.ittai-launcher-action:hover {
   font-family: monospace;
   font-size: 13px;
 }
+
+.ittai-plan-row {
+  padding: 4px 6px;
+}
+.ittai-conflict-row {
+  background: rgba(224, 27, 36, 0.14);
+  border-radius: 6px;
+}
+.ittai-plan-issues {
+  color: #c01c28;
+  font-size: 12px;
+}

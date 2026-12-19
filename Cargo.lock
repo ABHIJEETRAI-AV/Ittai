@@ -817,6 +817,7 @@ version = "0.1.0"
 dependencies = [
  "gtk4",
  "ittai-core",
+ "ittai-fileops",
  "ittai-storage",
  "libadwaita",
  "serde_json",

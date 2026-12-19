@@ -1,10 +1,12 @@
 //! Shared GTK4 and libadwaita widgets for ittai.
 
+pub mod plan_preview;
 pub mod theme;
 pub mod tool_support;
 pub mod tool_window;
 pub mod widgets;
 
+pub use plan_preview::{PlanPreview, PreviewRow, preview_rows};
 pub use theme::{ThemeManager, ThemeWatch, glass_classes, watch_theme_file};
 pub use tool_support::{
     ToolSettings, accept_file_drop, accept_text_drop, copy_to_clipboard, header_button,

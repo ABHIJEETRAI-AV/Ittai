@@ -16,3 +16,4 @@ ittai-core = { path = "../ittai-core" }
 ittai-storage = { path = "../ittai-storage" }
 libadwaita = { version = "0.9.2", features = ["v1_9", "gtk_v4_22"] }
 serde_json = "1.0.157"
+ittai-fileops = { path = "../ittai-fileops" }
