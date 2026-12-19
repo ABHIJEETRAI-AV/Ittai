@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#22d3ee"/>
+      <stop offset="1" stop-color="#0369a1"/>
+    </linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.3"/>
+      <stop offset="0.55" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="64" height="64" rx="14" fill="url(#bg)"/>
+  <rect x="0" y="0" width="64" height="64" rx="14" fill="url(#sheen)"/>
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="13.25" fill="none" stroke="#ffffff" stroke-opacity="0.28" stroke-width="1.5"/>
+  <g transform="translate(17 17) scale(1.25)" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" stroke="#ffffff">
+      <rect x="3.5" y="3.5" width="7" height="7" rx="1"/>
+      <rect x="13.5" y="3.5" width="7" height="7" rx="1"/>
+      <rect x="3.5" y="13.5" width="7" height="7" rx="1"/>
+      <path d="M14 14h2.5v2.5H14z"/>
+      <path d="M17.5 17.5H21V21h-3.5z"/>
+      <path d="M14 20h1"/>
+      <path d="M20.5 14v1"/>
+    
+  </g>
+</svg>

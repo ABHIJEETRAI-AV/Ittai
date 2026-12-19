@@ -146,6 +146,34 @@ GLYPHS = {
       <path d="M8 13h8"/>
       <path d="M8 16h5"/>
     """,
+    "color-picker": """
+      <path d="M12 3.5c-4.7 0-8.5 3.8-8.5 8.5s3.8 8.5 8.5 8.5c1.3 0 2.2-.9 2.2-2 0-.6-.2-1-.5-1.5-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.3c2.3 0 4-1.8 4-4.1C21.5 6.3 17.4 3.5 12 3.5Z"/>
+      <circle cx="7.5" cy="11" r="1.1"/>
+      <circle cx="10" cy="7.5" r="1.1"/>
+      <circle cx="14.5" cy="7.5" r="1.1"/>
+      <circle cx="17" cy="11" r="1.1"/>
+    """,
+    "emoji-picker": """
+      <circle cx="12" cy="12" r="8.5"/>
+      <path d="M8.5 14c.9 1.4 2.1 2.1 3.5 2.1s2.6-.7 3.5-2.1"/>
+      <circle cx="9" cy="10" r="1"/>
+      <circle cx="15" cy="10" r="1"/>
+    """,
+    "qr-studio": """
+      <rect x="3.5" y="3.5" width="7" height="7" rx="1"/>
+      <rect x="13.5" y="3.5" width="7" height="7" rx="1"/>
+      <rect x="3.5" y="13.5" width="7" height="7" rx="1"/>
+      <path d="M14 14h2.5v2.5H14z"/>
+      <path d="M17.5 17.5H21V21h-3.5z"/>
+      <path d="M14 20h1"/>
+      <path d="M20.5 14v1"/>
+    """,
+    "system-monitor": """
+      <rect x="3" y="4" width="18" height="14" rx="2.5"/>
+      <path d="M6 12h2.5l2-4 3 8 2-4H18"/>
+      <path d="M9 21h6"/>
+      <path d="M12 18v3"/>
+    """,
     "duplicates": """
       <rect x="3.5" y="3.5" width="11" height="11" rx="1.5"/>
       <rect x="9.5" y="9.5" width="11" height="11" rx="1.5"/>
@@ -218,7 +246,7 @@ CATEGORIES = {
         "a": "#22d3ee",
         "b": "#0369a1",
         "fg": "#ffffff",
-        "glyphs": ["image", "crop", "rotate", "resize"],
+        "glyphs": ["image", "crop", "rotate", "resize", "color-picker", "qr-studio"],
     },
     "media": {
         "a": "#8b5cf6",
@@ -230,7 +258,7 @@ CATEGORIES = {
         "a": "#3b82f6",
         "b": "#1d4ed8",
         "fg": "#ffffff",
-        "glyphs": ["text", "text-tools", "notes", "scan", "translate"],
+        "glyphs": ["text", "text-tools", "notes", "scan", "translate", "emoji-picker"],
     },
     "files": {
         "a": "#64748b",
@@ -242,7 +270,7 @@ CATEGORIES = {
         "a": "#fbbf24",
         "b": "#d97706",
         "fg": "#231703",
-        "glyphs": ["lock", "history", "star", "calculator", "clock", "timer"],
+        "glyphs": ["lock", "history", "star", "calculator", "clock", "timer", "system-monitor"],
     },
 }
 
