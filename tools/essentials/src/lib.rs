@@ -9,6 +9,7 @@ use ittai_plugin_sdk::{RunRequest, ToolSpec};
 pub mod calculator_ui;
 pub mod common;
 pub mod notes_ui;
+pub mod text_toolbox_ui;
 // xtask: tools end
 
 /// Tool specs in this pack, from the GUI-free logic crate.
@@ -22,6 +23,7 @@ pub fn run_tool(request: &RunRequest) -> ExitCode {
         // xtask: dispatch begin
         "calculator" => calculator_ui::run_request(request),
         "quick-notes" => notes_ui::run_request(request),
+        "text-toolbox" => text_toolbox_ui::run_request(request),
         // xtask: dispatch end
         other => {
             eprintln!("unknown tool `{other}`");

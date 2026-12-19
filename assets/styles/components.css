@@ -697,3 +697,8 @@ button.ittai-launcher-action:hover {
   background-color: var(--ittai-accent-soft);
   border-radius: 10px;
 }
+
+.ittai-mono-pane {
+  font-family: monospace;
+  font-size: 13px;
+}

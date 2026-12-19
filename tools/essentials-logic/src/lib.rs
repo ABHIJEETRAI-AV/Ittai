@@ -6,6 +6,7 @@ use ittai_core::tool::ToolSpec;
 pub mod calculator;
 pub mod markdown;
 pub mod notes;
+pub mod text_toolbox;
 // xtask: logic modules end
 
 /// Tool specs in this pack. Keep this list in sync with `cargo xtask index`.
@@ -14,6 +15,7 @@ pub fn specs() -> Vec<ToolSpec> {
         // xtask: logic specs begin
         calculator::spec(),
         notes::spec(),
+        text_toolbox::spec(),
         // xtask: logic specs end
     ]
 }
