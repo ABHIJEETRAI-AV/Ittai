@@ -327,3 +327,31 @@ install size. The earlier Prompt 1/2 closure had 76 passing tests.
 | GTK / libadwaita | 4.22.4 / 1.9.1 (dev files found by pkg-config) |
 | Tools on PATH | xgettext, rsvg-convert, tesseract, qpdf, gs, pdftoppm, ffmpeg, bwrap, flatpak, flatpak-builder, mold, sccache |
 | Missing | wl-clipboard, xclip/xsel, xvfb-run (local Xvfb binary used) |
+
+## Prompt 5 (2026-12-19)
+
+Safe file operations and the file tools are complete.
+
+- `ittai-fileops`: plan model (Rename, Move, Trash, CreateDir), dry validation
+  (collisions, missing sources, same path, permissions, case-only renames,
+  cross-device moves, name length, recursive moves, planned CreateDir
+  parents, no Trash support), cancellable apply with real progress and
+  partial-state report, SQLite undo journal with whole-plan Undo, GIO Trash
+  and restore. Property tests restore 150 random rename/move trees and 30
+  random Trash trees exactly.
+- `PlanPreview` shared widget in `ittai-ui`: before/after table, highlighted
+  conflicts, counts, Apply disabled on blocking issues, Apply and Cancel.
+- `ittai-files-logic` (GUI-free) and `ittai-tools-files` pack with Bulk File
+  Renamer, Smart File Organizer, Duplicate File Finder and Folder Size
+  Analyzer. Headless `--json` mode for every tool. Shared `common.rs` has
+  confirmed apply/undo helpers, folder chooser and Flatpak sandbox
+  CapabilityNotice.
+- Recorded runs on temp trees with Undo: `docs/prompt5-recorded-runs.md`
+  and `tools/files/tests/recorded.rs`. Million-file folder generated and
+  scanned in 4.24 s in `tools/files-logic/tests/million_files.rs`.
+- New glyphs: rename, organize, duplicates, folder-size. Tool index
+  regenerated with 11 tools.
+- D-037 and D-038 record the fileops design and the new dependencies.
+- Not checked: interactive visual review of the four windows on the live
+  desktop (Broadway/Xvfb not used for Prompt 5); all runs used headless
+  `--json` and logic/UI unit tests.

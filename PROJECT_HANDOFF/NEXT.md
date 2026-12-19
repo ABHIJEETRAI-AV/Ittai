@@ -1,6 +1,6 @@
 # Next
 
-Ordered task list. Prompt 3 and Prompt 4 are complete.
+Ordered task list. Prompt 3, Prompt 4 and Prompt 5 are complete.
 1. Review the six Prompt 4 tool windows on a real desktop: dashboard and
    launcher launch for each tool, calculator pad and keyboard flow, notes
    autosave and trash, text toolbox large-file progress and cancel, converter
@@ -40,3 +40,10 @@ Ordered task list. Prompt 3 and Prompt 4 are complete.
 10. Launcher follow-ups: test quick actions with file arguments through the
     host UI and polish empty-query frequent/recent presentation on a real
     session if needed.
+
+6. Prompt 5 follow-up: review the four file tool windows (Bulk File Renamer,
+   Smart File Organizer, Duplicate File Finder, Folder Size Analyzer) on a
+   real desktop, including treemap hover/drill-down, live renamer preview,
+   organizer TOML editor, duplicate scan cancel and the Flatpak portal
+   notice. Headless runs and undo are already recorded in
+   `docs/prompt5-recorded-runs.md`.
