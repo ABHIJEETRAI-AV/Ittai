@@ -304,12 +304,7 @@ fn build_window(app: &adw::Application) -> adw::ApplicationWindow {
     root.append(&note_label);
 
     overlay.set_child(Some(&root));
-    if let Some(toolbar) = window
-        .child()
-        .and_then(|child| child.downcast::<adw::ToolbarView>().ok())
-    {
-        toolbar.set_content(Some(&overlay));
-    }
+    tool_window.set_content(&overlay);
 
     let saved_category = settings
         .get_str("category")
@@ -491,6 +486,7 @@ pub fn run_request(request: &RunRequest) -> ExitCode {
         });
     crate::common::run_application(
         "io.github.abhijeet-rai.Ittai.Tools.Essentials.UnitConverter",
+        request.dump_widgets,
         move |app| {
             let window = build_window(app);
             if let Some(query) = initial_query

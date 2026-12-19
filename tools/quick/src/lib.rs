@@ -44,7 +44,7 @@ pub fn run_tool(request: &RunRequest) -> ExitCode {
                     "color-picker",
                 )
             } else {
-                color_ui::run(&request.extra)
+                color_ui::run(&request.extra, request.dump_widgets)
             }
         }
         "emoji-picker" => {
@@ -54,7 +54,7 @@ pub fn run_tool(request: &RunRequest) -> ExitCode {
                     "emoji-picker",
                 )
             } else {
-                emoji_ui::run(&request.extra)
+                emoji_ui::run(&request.extra, request.dump_widgets)
             }
         }
         "qr-studio" => {
@@ -64,7 +64,7 @@ pub fn run_tool(request: &RunRequest) -> ExitCode {
                     "qr-studio",
                 )
             } else {
-                qr_ui::run(&request.extra)
+                qr_ui::run(&request.extra, request.dump_widgets)
             }
         }
         other => {

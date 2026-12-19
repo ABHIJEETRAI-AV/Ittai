@@ -214,7 +214,7 @@ fn build_window(app: &adw::Application, clear_history: bool) -> adw::Application
 
     let entry = gtk::Entry::new();
     entry.add_css_class("ittai-calc-entry");
-    entry.set_placeholder_text(Some(&tr("Type an expression, for example 200 + 10%")));
+    entry.set_placeholder_text(Some(&tr("Type an expression, e.g. 200 + 10%")));
     entry.set_hexpand(true);
     entry.update_property(&[gtk::accessible::Property::Label(&tr("Expression"))]);
     root.append(&entry);
@@ -337,12 +337,7 @@ fn build_window(app: &adw::Application, clear_history: bool) -> adw::Application
     root.append(&history_scroller);
 
     overlay.set_child(Some(&root));
-    if let Some(toolbar) = window
-        .child()
-        .and_then(|child| child.downcast::<adw::ToolbarView>().ok())
-    {
-        toolbar.set_content(Some(&overlay));
-    }
+    tool_window.set_content(&overlay);
 
     let ui = Rc::new(Ui {
         window: window.clone(),
@@ -467,6 +462,7 @@ pub fn run_request(request: &RunRequest) -> ExitCode {
     let clear_history = request.extra.iter().any(|flag| flag == "--clear-history");
     crate::common::run_application(
         "io.github.abhijeet-rai.Ittai.Tools.Essentials.Calculator",
+        request.dump_widgets,
         move |app| build_window(app, clear_history),
     )
 }

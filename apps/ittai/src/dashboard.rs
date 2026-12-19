@@ -670,8 +670,8 @@ fn build_ui(window: &adw::ApplicationWindow, state: &Rc<RefCell<DashState>>) -> 
     nav.set_size_request(216, -1);
     nav.set_margin_top(16);
     nav.set_margin_bottom(16);
-    nav.set_margin_start(12);
-    nav.set_margin_end(12);
+    nav.set_margin_start(16);
+    nav.set_margin_end(16);
     nav.append(&brand_mark());
 
     let stack = gtk::Stack::new();

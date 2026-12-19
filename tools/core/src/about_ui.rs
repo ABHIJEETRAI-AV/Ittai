@@ -2,14 +2,9 @@
 
 use std::process::ExitCode;
 
-use gtk4 as gtk;
-use ittai_plugin_sdk::{
-    RunRequest, ThemeManager, ToolWindow, brand_mark, card, icon_tile, load_theme_state,
-    section_header, tr, watch_theme,
-};
-use libadwaita as adw;
-
 use gtk::prelude::*;
+use gtk4 as gtk;
+use ittai_plugin_sdk::{RunRequest, ToolWindow, brand_mark, card, icon_tile, section_header, tr};
 
 fn info_row(title: &str, value: &str) -> gtk::Box {
     let row = gtk::Box::new(gtk::Orientation::Horizontal, 16);
@@ -106,39 +101,22 @@ pub fn run_request(request: &RunRequest) -> ExitCode {
         eprintln!("about: {error}");
         ExitCode::from(2)
     } else {
-        run_app()
+        run_app(request.dump_widgets)
     }
 }
 
 /// Run the About window as its own process.
-pub fn run_app() -> ExitCode {
-    let app = adw::Application::builder()
-        .application_id("io.github.abhijeet-rai.Ittai.Tools.Core.About")
-        .flags(adw::gio::ApplicationFlags::NON_UNIQUE)
-        .build();
-    app.connect_activate(move |app| {
-        let manager = ThemeManager::new();
-        manager.apply(load_theme_state());
-        let content = build_content();
-        let scroller = gtk::ScrolledWindow::new();
-        scroller.set_hscrollbar_policy(gtk::PolicyType::Never);
-        scroller.set_child(Some(&content));
-        let window = ToolWindow::new(app, &tr("About ittai"), &scroller);
-        manager.attach_window(window.window().upcast_ref::<gtk::Window>());
-
-        // Follow theme changes saved by the dashboard while open.
-        let watch = watch_theme({
-            let manager = manager.clone();
-            move |state| manager.apply(state)
-        });
-        if let Some(watch) = watch {
-            window.window().connect_close_request(move |_| {
-                let _held = &watch;
-                gtk::glib::Propagation::Proceed
-            });
-        }
-
-        window.present();
-    });
-    ExitCode::from(app.run_with_args::<&str>(&[]).get())
+pub fn run_app(dump_widgets: bool) -> ExitCode {
+    ittai_plugin_sdk::run_tool_application(
+        "io.github.abhijeet-rai.Ittai.Tools.Core.About",
+        dump_widgets,
+        |app| {
+            let content = build_content();
+            let scroller = gtk::ScrolledWindow::new();
+            scroller.set_hscrollbar_policy(gtk::PolicyType::Never);
+            scroller.set_child(Some(&content));
+            let window = ToolWindow::new(app, &tr("About ittai"), &scroller);
+            window.window().clone()
+        },
+    )
 }

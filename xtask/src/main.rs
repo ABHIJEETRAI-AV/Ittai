@@ -1,10 +1,11 @@
 //! Workspace build tasks:
-//! `cargo xtask index`, `feel`, `check` and `perf`.
+//! `cargo xtask index`, `feel`, `smoke`, `check` and `perf`.
 
+use std::collections::HashSet;
 use std::fs;
 use std::io::Write;
 use std::path::{Path, PathBuf};
-use std::process::{Command, ExitCode, Stdio};
+use std::process::{Child, Command, ExitCode, Stdio};
 use std::time::{Duration, Instant};
 
 use ittai_core::index::{INDEX_VERSION, ToolIndex};
@@ -25,6 +26,7 @@ fn main() -> ExitCode {
         Some("index") if args.len() == 1 => run_index(&root),
         Some("feel") if args.len() == 2 => run_feel(&root, Some(&args[1])),
         Some("feel") if args.len() == 1 => run_feel(&root, None),
+        Some("smoke") if args.len() == 1 => run_smoke(&root),
         Some("check") if args.len() == 1 => run_check(&root),
         Some("perf") if args.len() == 1 => run_perf(&root),
         Some("--help") | Some("-h") | None => {
@@ -46,7 +48,8 @@ fn usage() -> &'static str {
     "Usage:
   cargo xtask index                  Build ittai and write assets/index/tools.json
   cargo xtask feel <tool-id>|all     Run the feel gate on one tool or all tools
-  cargo xtask check                  Run fmt, clippy, tests, cargo deny and marker scan
+  cargo xtask smoke                  Launch every tool in light and dark and check content
+  cargo xtask check                  Run fmt, clippy, tests, deny, markers and smoke
   cargo xtask perf                   Report performance budget values or \"not measured\""
 }
 
@@ -357,6 +360,340 @@ fn run_feel(root: &Path, target: Option<&str>) -> Result<(), String> {
     }
 }
 
+// ------------------------------------------------------------------ smoke --
+
+struct XvfbServer {
+    child: Child,
+}
+
+impl Drop for XvfbServer {
+    fn drop(&mut self) {
+        let _ = self.child.kill();
+        let _ = self.child.wait();
+    }
+}
+
+fn start_display() -> Result<(String, Option<XvfbServer>), String> {
+    if let Ok(display) = std::env::var("ITTAI_SMOKE_DISPLAY")
+        && !display.trim().is_empty()
+    {
+        return Ok((display, None));
+    }
+    if which("Xvfb") {
+        let mut number = 97;
+        loop {
+            let lock = PathBuf::from(format!("/tmp/.X{number}-lock"));
+            let socket = PathBuf::from(format!("/tmp/.X11-unix/X{number}"));
+            if !lock.exists() && !socket.exists() {
+                break;
+            }
+            number += 1;
+        }
+        let display = format!(":{number}");
+        let child = Command::new("Xvfb")
+            .args([
+                display.as_str(),
+                "-screen",
+                "0",
+                "1600x1200x24",
+                "-nolisten",
+                "tcp",
+            ])
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn()
+            .map_err(|error| format!("cannot start Xvfb: {error}"))?;
+        let socket = PathBuf::from(format!("/tmp/.X11-unix/X{number}"));
+        let started = Instant::now();
+        while !socket.exists() {
+            if started.elapsed() > Duration::from_secs(5) {
+                return Err("Xvfb did not create its display socket".into());
+            }
+            std::thread::sleep(Duration::from_millis(25));
+        }
+        return Ok((display, Some(XvfbServer { child })));
+    }
+    if let Ok(display) = std::env::var("DISPLAY")
+        && !display.trim().is_empty()
+    {
+        eprintln!("smoke: Xvfb not found, using the current DISPLAY ({display})");
+        return Ok((display, None));
+    }
+    Err("Xvfb not found; install it with `sudo apt install xvfb`".into())
+}
+
+fn which(program: &str) -> bool {
+    std::env::var_os("PATH")
+        .map(|path| std::env::split_paths(&path).any(|dir| dir.join(program).is_file()))
+        .unwrap_or(false)
+}
+
+struct SmokeImage {
+    unique_colors: usize,
+    variance: f64,
+}
+
+/// Decode a PNG screenshot and measure the content area below the header.
+fn analyze_screenshot(path: &Path) -> Result<SmokeImage, String> {
+    let file =
+        fs::File::open(path).map_err(|error| format!("cannot open {}: {error}", path.display()))?;
+    let decoder = png::Decoder::new(std::io::BufReader::new(file));
+    let mut reader = decoder
+        .read_info()
+        .map_err(|error| format!("cannot read PNG {}: {error}", path.display()))?;
+    let mut buffer = vec![0u8; reader.output_buffer_size().unwrap_or(0)];
+    let frame = reader
+        .next_frame(&mut buffer)
+        .map_err(|error| format!("cannot decode PNG {}: {error}", path.display()))?;
+    let width = frame.width as usize;
+    let height = frame.height as usize;
+    if width == 0 || height == 0 {
+        return Err(format!("{} is empty", path.display()));
+    }
+    let data = &buffer[..frame.buffer_size()];
+    let rgb = |index: usize| -> [u8; 3] {
+        match frame.color_type {
+            png::ColorType::Rgb => [data[index * 3], data[index * 3 + 1], data[index * 3 + 2]],
+            png::ColorType::Rgba => [data[index * 4], data[index * 4 + 1], data[index * 4 + 2]],
+            png::ColorType::Grayscale => [data[index], data[index], data[index]],
+            png::ColorType::GrayscaleAlpha => {
+                let value = data[index * 2];
+                [value, value, value]
+            }
+            png::ColorType::Indexed => [0, 0, 0],
+        }
+    };
+    if frame.color_type == png::ColorType::Indexed {
+        return Err(format!(
+            "{} uses an indexed PNG color table",
+            path.display()
+        ));
+    }
+    let margin_x = (width / 20).clamp(8, 32);
+    let top = (height / 3).min(60);
+    let margin_bottom = (height / 30).clamp(8, 24);
+    if width <= margin_x * 2 || height <= top + margin_bottom {
+        return Err(format!("{} is too small to analyze", path.display()));
+    }
+    let mut colors = HashSet::new();
+    let mut sum = 0.0f64;
+    let mut sum_sq = 0.0f64;
+    let mut count = 0usize;
+    for y in top..(height - margin_bottom) {
+        for x in margin_x..(width - margin_x) {
+            let [r, g, b] = rgb(y * width + x);
+            colors.insert(u32::from(r) << 16 | u32::from(g) << 8 | u32::from(b));
+            let luma = f64::from(r) * 0.2126 + f64::from(g) * 0.7152 + f64::from(b) * 0.0722;
+            sum += luma;
+            sum_sq += luma * luma;
+            count += 1;
+        }
+    }
+    let mean = if count > 0 { sum / count as f64 } else { 0.0 };
+    let variance = if count > 0 {
+        (sum_sq / count as f64 - mean * mean).max(0.0)
+    } else {
+        0.0
+    };
+    Ok(SmokeImage {
+        unique_colors: colors.len(),
+        variance,
+    })
+}
+
+fn parse_visible_content(stdout: &str) -> Option<usize> {
+    stdout.lines().find_map(|line| {
+        if !line.starts_with("ittai: dump-widgets") {
+            return None;
+        }
+        line.split_whitespace().find_map(|part| {
+            part.strip_prefix("visible_content=")
+                .and_then(|value| value.parse::<usize>().ok())
+        })
+    })
+}
+
+fn run_one_smoke(
+    binary: &Path,
+    root: &Path,
+    display: &str,
+    spec: &ToolSpec,
+    theme: &str,
+) -> Result<(usize, SmokeImage), String> {
+    let base = std::env::temp_dir().join(format!(
+        "ittai-smoke-{}-{}-{theme}",
+        std::process::id(),
+        spec.id
+    ));
+    let _ = fs::remove_dir_all(&base);
+    let config = base.join("config");
+    let data = base.join("data");
+    let state = base.join("state");
+    let cache = base.join("cache");
+    let settings_dir = config.join("ittai");
+    fs::create_dir_all(&settings_dir)
+        .map_err(|error| format!("cannot create {}: {error}", settings_dir.display()))?;
+    fs::write(
+        settings_dir.join("settings.toml"),
+        format!("theme = \"{theme}\"\n"),
+    )
+    .map_err(|error| format!("cannot write settings.toml: {error}"))?;
+    let shot = root
+        .join("docs/screenshots")
+        .join(format!("tool-{}-{theme}.png", spec.id));
+    if let Some(parent) = shot.parent() {
+        fs::create_dir_all(parent)
+            .map_err(|error| format!("cannot create {}: {error}", parent.display()))?;
+    }
+    let _ = fs::remove_file(&shot);
+
+    let stdout_path = base.join("stdout.log");
+    let stderr_path = base.join("stderr.log");
+    let stdout_file = fs::File::create(&stdout_path)
+        .map_err(|error| format!("cannot create {}: {error}", stdout_path.display()))?;
+    let stderr_file = fs::File::create(&stderr_path)
+        .map_err(|error| format!("cannot create {}: {error}", stderr_path.display()))?;
+    let mut args = vec!["tool".to_string(), spec.id.clone()];
+    args.extend(spec.launch.args[2..].to_vec());
+    args.push("--dump-widgets".to_string());
+    let mut child = Command::new(binary)
+        .args(&args)
+        .current_dir(root)
+        .env("DISPLAY", display)
+        .env("GDK_BACKEND", "x11")
+        .env("GSK_RENDERER", "cairo")
+        .env("ITTAI_LOG", "debug")
+        .env("ITTAI_SMOKE_SHOT", &shot)
+        .env("XDG_CONFIG_HOME", &config)
+        .env("XDG_DATA_HOME", &data)
+        .env("XDG_STATE_HOME", &state)
+        .env("XDG_CACHE_HOME", &cache)
+        .env_remove("WAYLAND_DISPLAY")
+        .env_remove("ITTAI_FEEL")
+        .env_remove("ITTAI_OPEN_PAGE")
+        .env_remove("ITTAI_LAUNCHER_MODE")
+        .stdin(Stdio::null())
+        .stdout(Stdio::from(stdout_file))
+        .stderr(Stdio::from(stderr_file))
+        .spawn()
+        .map_err(|error| format!("cannot start `ittai {}`: {error}", args.join(" ")))?;
+    let started = Instant::now();
+    let mut timed_out = false;
+    let mut status = None;
+    loop {
+        match child.try_wait() {
+            Ok(Some(exit)) => {
+                status = Some(exit);
+                break;
+            }
+            Ok(None) => {
+                if started.elapsed() > FEEL_TIMEOUT {
+                    let _ = child.kill();
+                    let _ = child.wait();
+                    timed_out = true;
+                    break;
+                }
+                std::thread::sleep(Duration::from_millis(20));
+            }
+            Err(error) => {
+                let _ = fs::remove_dir_all(&base);
+                return Err(format!(
+                    "cannot wait for `ittai {}`: {error}",
+                    args.join(" ")
+                ));
+            }
+        }
+    }
+    let stdout = fs::read_to_string(&stdout_path).unwrap_or_default();
+    let stderr = fs::read_to_string(&stderr_path).unwrap_or_default();
+    let result = (|| -> Result<(usize, SmokeImage), String> {
+        if timed_out {
+            return Err(format!("timed out after {} s", FEEL_TIMEOUT.as_secs()));
+        }
+        if let Some(status) = status
+            && !status.success()
+        {
+            return Err(format!(
+                "exit status {} (stderr: {})",
+                status.code().unwrap_or(1),
+                stderr.trim().replace('\n', " | ")
+            ));
+        }
+        let visible_content = parse_visible_content(&stdout)
+            .ok_or_else(|| "no `ittai: dump-widgets` output".to_string())?;
+        if visible_content < 5 {
+            return Err(format!("only {visible_content} visible content widget(s)"));
+        }
+        if stderr.contains("CRITICAL") || stderr.contains("Gtk-CRITICAL") {
+            return Err(format!(
+                "GTK critical: {}",
+                stderr.trim().replace('\n', " | ")
+            ));
+        }
+        if !shot.exists() {
+            return Err(format!("missing screenshot {}", shot.display()));
+        }
+        let image = analyze_screenshot(&shot)?;
+        if image.unique_colors < 2 || image.variance <= 0.01 {
+            return Err(format!(
+                "content area is a flat color (unique colors {}, variance {:.2})",
+                image.unique_colors, image.variance
+            ));
+        }
+        Ok((visible_content, image))
+    })();
+    let _ = fs::remove_dir_all(&base);
+    result
+}
+
+fn run_smoke(root: &Path) -> Result<(), String> {
+    let binary = build_ittai(root)?;
+    let index_text = fs::read_to_string(root.join("assets/index/tools.json"))
+        .map_err(|error| format!("cannot read assets/index/tools.json: {error}"))?;
+    let index = ToolIndex::from_json(&index_text)
+        .map_err(|error| format!("invalid assets/index/tools.json: {error}"))?;
+    let (display, _server) = start_display()?;
+    println!(
+        "smoke: display {display}, renderer cairo, themes light and dark, screenshots in docs/screenshots"
+    );
+    println!(
+        "| Tool id | Theme | Visible content widgets | Content variance | Screenshot | Result |"
+    );
+    println!("|---|---|---|---|---|---|");
+    let mut failures = Vec::new();
+    for spec in &index.tools {
+        for theme in ["light", "dark"] {
+            let shot = format!("docs/screenshots/tool-{}-{theme}.png", spec.id);
+            match run_one_smoke(&binary, root, &display, spec, theme) {
+                Ok((visible_content, image)) => {
+                    println!(
+                        "| {} | {theme} | {visible_content} | {:.2} | {shot} | pass |",
+                        spec.id, image.variance
+                    );
+                }
+                Err(error) => {
+                    println!("| {} | {theme} | - | - | {shot} | fail: {error} |", spec.id);
+                    failures.push(format!("{} ({theme}): {error}", spec.id));
+                }
+            }
+        }
+    }
+    if failures.is_empty() {
+        println!(
+            "smoke: all {} tool(s) passed in light and dark",
+            index.tools.len()
+        );
+        Ok(())
+    } else {
+        Err(format!(
+            "smoke failed for {} case(s):\n{}",
+            failures.len(),
+            failures.join("\n")
+        ))
+    }
+}
+
 // ------------------------------------------------------------------ check --
 
 fn run_step(root: &Path, label: &str, program: &str, args: &[&str]) -> Result<(), String> {
@@ -406,6 +743,12 @@ fn run_check(root: &Path) -> Result<(), String> {
     run_step(root, "deny: cargo deny check", &cargo, &["deny", "check"])?;
     check_forbidden_markers(root)?;
     println!("markers: no unallowlisted forbidden markers");
+    run_step(
+        root,
+        "smoke: cargo xtask smoke",
+        &cargo,
+        &["xtask", "smoke"],
+    )?;
     println!("check: all steps passed");
     Ok(())
 }

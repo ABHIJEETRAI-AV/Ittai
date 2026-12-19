@@ -49,6 +49,7 @@ pub fn run_from_args(args: &[String]) -> ExitCode {
 
 fn parse_tool_args(id: &str, args: &[String]) -> RunRequest {
     let mut json = false;
+    let mut dump_widgets = false;
     let mut extra = Vec::new();
     let mut files = Vec::new();
     let mut options_done = false;
@@ -57,6 +58,8 @@ fn parse_tool_args(id: &str, args: &[String]) -> RunRequest {
             options_done = true;
         } else if arg == "--json" && !options_done {
             json = true;
+        } else if arg == "--dump-widgets" && !options_done {
+            dump_widgets = true;
         } else if arg.starts_with('-') && arg != "-" && !options_done {
             extra.push(arg.clone());
         } else {
@@ -66,6 +69,7 @@ fn parse_tool_args(id: &str, args: &[String]) -> RunRequest {
     RunRequest {
         id: id.to_string(),
         json,
+        dump_widgets,
         extra,
         files,
     }

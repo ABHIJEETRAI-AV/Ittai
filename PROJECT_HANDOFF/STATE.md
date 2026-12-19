@@ -9,7 +9,15 @@ search-first Home, Lucide icons, feel gates, honest baseline.
   `tool <id> [--json] [options] [files]`, `daemon`, `toggle`, `dashboard
   [tools|plugin-store|settings]`, `search <query> [--json]`, `doctor [--json]`,
   `ps [--json]`, `list [--json]`, `quit`, `launcher-window`, `--print-spec`,
-  `--version`, `--help`.
+  `--version`, `--help`. `ittai tool <id> --dump-widgets` prints every visible
+  widget (type, accessible name, allocation) and exits non-zero if the content
+  area has fewer than 5 visible widgets.
+- `crates/ittai-ui/src/tool_runtime.rs`: shared `run_tool_application` used by
+  every tool: theme load/watch, `catch_unwind` build fallback to an ErrorState
+  with the real error and `Copy details` button plus stderr/log entry,
+  `--dump-widgets`, and `ITTAI_SMOKE_SHOT` snapshot for smoke tests.
+  `ToolWindow` stores its `adw::ToolbarView` and exposes `set_content` and
+  `set_error`; blind replacement of `window.child()` is gone.
 - Cargo features: `daemon`, `dashboard`, `launcher`, `tools-core`,
   `tools-essentials`, `tools-files`, `tools-quick`, `tools-monitor` (all on by
   default). `--no-default-features --features daemon` gives a 2,493,648-byte
@@ -41,16 +49,54 @@ search-first Home, Lucide icons, feel gates, honest baseline.
   `scripts/generate-icons.py`, the glyph tree, old gradient branding assets,
   the xtask `new-tool` scaffold, accent/glass/launcher-mode settings.
 
-## Verification (2026-12-19, Ubuntu 26.04, GNOME on Wayland)
+## Verification (2026-12-19, Ubuntu 26.04, Xvfb for F1 interaction)
 
 - `cargo xtask check`: fmt, clippy `-D warnings`, workspace tests, cargo deny,
-  marker scan all pass.
+  marker scan and smoke all pass. In this sandbox (no DNS) the deny step used
+  `CARGO_NET_OFFLINE=true` with the cached advisory database; CI has network.
+- F1 root cause: six essentials tools (`calculator`, `quick-notes`, `pomodoro`,
+  `text-toolbox`, `unit-converter`, `world-clock`) created
+  `ToolWindow::new(app, title, &placeholder)` and then tried to replace content
+  with `window.child().downcast::<adw::ToolbarView>()`. `AdwApplicationWindow`
+  wraps content internally, so the downcast failed and the placeholder stayed.
+  Broken calculator `--dump-widgets`: `visible_total=... visible_content=1` with
+  an empty `GtkBox alloc=0,51,440,589`; fixed tool has `visible_content=35`.
+  Ruled out: data-load hang (content never built), zero height/expand (content
+  built but placeholder replaced), dark-mode color and CSS clipping (same in
+  light and `GSK_RENDERER=cairo`), swallowed panic (no panic or critical in
+  stderr), and a broken shared helper for every tool (about/files/quick/monitor
+  passed content to `ToolWindow::new` and were not blank).
+- `cargo xtask smoke`: 15/15 tools pass in light and dark (30/30 cases) under
+  Xvfb with cairo; content widget counts 35-472, content variance 215-5714;
+  table printed by
+  `PATH=/tmp/ittai-xvfb/root/usr/bin:$PATH cargo xtask smoke`. Screenshots:
+  `docs/screenshots/tool-<id>-<theme>.png` (30 files). `smoke` is wired into
+  `cargo xtask check` and CI installs `xvfb`.
+- `--dump-widgets` all 15 tools: visible_content counts 35-472, exit 0.
+- ErrorState fallback: a temporary panic in `about_ui::build_content` produced a
+  window with "This tool could not start", the real panic text and a `Copy
+  details` button; stderr logged `thread 'main' panicked ...` and
+  `ittai: tool window build failed: ...`. Reverted and rebuilt.
+- Real-use tests on Xvfb with XTest input: calculator `2+2` -> `4` and history;
+  Pomodoro Start -> 24:59, `state.json running: true`, timer daemon alive,
+  Stop -> state cleared and daemon exited; Quick Notes created "Test note" with
+  body persisted in SQLite; Unit Converter `5` -> `3.1068559612 mi`; World Clock
+  searched and added Tokyo (saved in `world-clock.json`); Text Toolbox duplicate
+  lines -> 2 lines; Bulk Renamer live preview 3 planned renames; Smart Organizer
+  dry-run 5 operations; Duplicate Finder found a.txt/b.txt (13 B reclaimable);
+  Folder Size 33 B/3 files; Color Picker `#ff0000` -> RGB (255,0,0) swatch;
+  Emoji search `cat`; QR Studio preview updated; System Monitor Processes tab
+  listed processes; About showed build info. All 15 tools stayed in the index;
+  none marked broken.
+- Sidebar spacing: nav row/content margins and `.ittai-nav-rail` now follow the
+  8 px grid (24 px from the window edge to nav content); wordmark aligned.
+  `docs/screenshots/home-light.png` and `home-dark.png` regenerated. Tool edge
+  fixes: calculator placeholder shortened to fit, world-clock search entry end
+  margin added at the paned divider, emoji status label spacing corrected.
 - `cargo xtask feel all`: 15/15 tools pass, window visible 181-225 ms, zero
   main-loop stalls (cairo test renderer). Table in `docs/feel-gates.md`.
 - `ittai ps`: while `ittai tool about` ran, `ittai ps` listed only `about`
   (PID, start time); no dashboard process.
-- Screenshots: `docs/screenshots/home-light.png`, `home-dark.png` from
-  `dashboard_screenshot --theme light|dark --seed` (icons fixed; verified).
 - App mark: three options in `assets/branding/option-{a,b,c}.svg` and renders
   in `docs/branding-options/`. Not installed; user pick pending.
 
@@ -58,6 +104,12 @@ search-first Home, Lucide icons, feel gates, honest baseline.
 
 - `reference/` folder is missing; Home could not be compared with the
   reference screenshots.
+- `xvfb` is not installed system-wide here; F1 smoke and interaction tests used
+  a locally extracted Xvfb binary under `/tmp`. CI installs `xvfb`. Real
+  desktop (GL/Vulkan) visual review of the regenerated tool screenshots is
+  still pending.
+- Emoji auto-paste stays disabled here (xdotool missing) and clipboard actions
+  depend on a backend (none installed); the windows show these limits honestly.
 - Global shortcut binding through the GlobalShortcuts portal and launcher
   toggle were not tested by hand.
 - Plugin Store is an empty state; plugin loading is a later step.

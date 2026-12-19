@@ -16,9 +16,7 @@ use ittai_monitor_logic::process::{
     EndSignal, ProcessSort, can_end_process, end_process, filter_processes, format_bytes,
     format_rate, sort_processes,
 };
-use ittai_plugin_sdk::{
-    ThemeManager, ToolWindow, capability_notice, load_theme_state, tr, watch_theme,
-};
+use ittai_plugin_sdk::{ToolWindow, capability_notice, tr};
 use libadwaita as adw;
 
 use adw::prelude::*;
@@ -105,36 +103,12 @@ impl BarChart {
 }
 
 /// Open the System Monitor window.
-pub fn run_window() -> ExitCode {
-    let app = adw::Application::builder()
-        .application_id("io.github.abhijeet-rai.Ittai.Monitor")
-        .flags(adw::gio::ApplicationFlags::NON_UNIQUE)
-        .build();
-    let build = RefCell::new(Some(
-        build_window as fn(&adw::Application) -> adw::ApplicationWindow,
-    ));
-    app.connect_activate(move |app| {
-        let manager = ThemeManager::new();
-        manager.apply(load_theme_state());
-        let builder = build.borrow_mut().take();
-        let window = match builder {
-            Some(builder) => builder(app),
-            None => return,
-        };
-        manager.attach_window(window.upcast_ref::<gtk::Window>());
-        let watch = watch_theme({
-            let manager = manager.clone();
-            move |state| manager.apply(state)
-        });
-        if let Some(watch) = watch {
-            window.connect_close_request(move |_| {
-                let _held = &watch;
-                gtk::glib::Propagation::Proceed
-            });
-        }
-        window.present();
-    });
-    ExitCode::from(app.run_with_args::<&str>(&[]).get())
+pub fn run_window(dump_widgets: bool) -> ExitCode {
+    ittai_plugin_sdk::run_tool_application(
+        "io.github.abhijeet-rai.Ittai.Monitor",
+        dump_widgets,
+        build_window,
+    )
 }
 
 fn page_box() -> gtk::Box {

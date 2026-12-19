@@ -1729,6 +1729,7 @@ name = "xtask"
 version = "0.1.0"
 dependencies = [
  "ittai-core",
+ "png",
  "serde_json",
  "toml",
 ]

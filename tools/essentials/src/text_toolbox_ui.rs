@@ -545,12 +545,7 @@ fn build_window(app: &adw::Application, initial_text: Option<String>) -> adw::Ap
     root.append(&paned);
 
     overlay.set_child(Some(&root));
-    if let Some(toolbar) = window
-        .child()
-        .and_then(|child| child.downcast::<adw::ToolbarView>().ok())
-    {
-        toolbar.set_content(Some(&overlay));
-    }
+    tool_window.set_content(&overlay);
 
     let ui = Rc::new(Ui {
         window: window.clone(),
@@ -710,6 +705,7 @@ pub fn run_request(request: &RunRequest) -> ExitCode {
     });
     crate::common::run_application(
         "io.github.abhijeet-rai.Ittai.Tools.Essentials.TextToolbox",
+        request.dump_widgets,
         move |app| build_window(app, initial_text),
     )
 }

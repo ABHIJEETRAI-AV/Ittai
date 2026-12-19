@@ -536,6 +536,7 @@ fn build_window(app: &adw::Application) -> adw::ApplicationWindow {
     paned.set_position(560);
 
     let left = gtk::Box::new(gtk::Orientation::Vertical, 8);
+    left.set_margin_end(8);
     let clocks_box = gtk::Box::new(gtk::Orientation::Vertical, 0);
     left.append(&clocks_box);
 
@@ -557,6 +558,7 @@ fn build_window(app: &adw::Application) -> adw::ApplicationWindow {
     paned.set_start_child(Some(&left));
 
     let right = gtk::Box::new(gtk::Orientation::Vertical, 6);
+    right.set_margin_start(8);
     right.set_size_request(360, -1);
     let planner_title = gtk::Label::new(Some(&tr("Meeting planner")));
     planner_title.add_css_class("ittai-section-title");
@@ -580,12 +582,7 @@ fn build_window(app: &adw::Application) -> adw::ApplicationWindow {
     root.append(&paned);
 
     overlay.set_child(Some(&root));
-    if let Some(toolbar) = window
-        .child()
-        .and_then(|child| child.downcast::<adw::ToolbarView>().ok())
-    {
-        toolbar.set_content(Some(&overlay));
-    }
+    tool_window.set_content(&overlay);
 
     let ui = Rc::new(Ui {
         window: window.clone(),
@@ -702,6 +699,7 @@ pub fn run_request(request: &RunRequest) -> ExitCode {
     }
     crate::common::run_application(
         "io.github.abhijeet-rai.Ittai.Tools.Essentials.WorldClock",
+        request.dump_widgets,
         build_window,
     )
 }

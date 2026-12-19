@@ -21,9 +21,10 @@ use ittai_quick_logic::qr::{
 use crate::common;
 
 /// Open the window.
-pub fn run(_flags: &[String]) -> ExitCode {
+pub fn run(_flags: &[String], dump_widgets: bool) -> ExitCode {
     common::run_application(
         "io.github.abhijeet-rai.Ittai.Tools.Quick.QrStudio",
+        dump_widgets,
         build_window,
     )
 }

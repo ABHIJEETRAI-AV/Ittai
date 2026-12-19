@@ -45,7 +45,7 @@ pub fn run_tool(request: &RunRequest) -> ExitCode {
                     "bulk-renamer",
                 )
             } else {
-                renamer_ui::run(&request.extra)
+                renamer_ui::run(&request.extra, request.dump_widgets)
             }
         }
         "smart-organizer" => {
@@ -55,7 +55,7 @@ pub fn run_tool(request: &RunRequest) -> ExitCode {
                     "smart-organizer",
                 )
             } else {
-                organizer_ui::run(&request.extra)
+                organizer_ui::run(&request.extra, request.dump_widgets)
             }
         }
         "duplicate-finder" => {
@@ -65,7 +65,7 @@ pub fn run_tool(request: &RunRequest) -> ExitCode {
                     "duplicate-finder",
                 )
             } else {
-                duplicates_ui::run(&request.extra)
+                duplicates_ui::run(&request.extra, request.dump_widgets)
             }
         }
         "folder-size" => {
@@ -75,7 +75,7 @@ pub fn run_tool(request: &RunRequest) -> ExitCode {
                     "folder-size",
                 )
             } else {
-                folder_size_ui::run(&request.extra)
+                folder_size_ui::run(&request.extra, request.dump_widgets)
             }
         }
         other => {

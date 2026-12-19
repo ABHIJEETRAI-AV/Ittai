@@ -22,7 +22,7 @@ use crate::common::{self, ApplyUi};
 
 /// Open the window. `--open-downloads` and `--folder=<path>` preselect a
 /// folder and show a dry-run preview; nothing is applied.
-pub fn run(flags: &[String]) -> ExitCode {
+pub fn run(flags: &[String], dump_widgets: bool) -> ExitCode {
     let prefill = if has_flag(flags, "open-downloads") {
         Some(downloads_dir())
     } else {
@@ -30,6 +30,7 @@ pub fn run(flags: &[String]) -> ExitCode {
     };
     common::run_application(
         "io.github.abhijeet-rai.Ittai.Tools.Files.Organizer",
+        dump_widgets,
         move |app| build_window(app, prefill),
     )
 }

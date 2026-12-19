@@ -499,6 +499,7 @@ button.ittai-card-tile:active {
 .ittai-nav-rail {
   background-color: var(--surface-1);
   border-right: 1px solid var(--border);
+  padding: var(--space-1);
 }
 
 .ittai-coming-soon {
@@ -519,6 +520,16 @@ button.ittai-card-tile:active {
   font-size: 18px;
   font-weight: 700;
   color: var(--text);
+}
+
+.ittai-error-details {
+  font-family: var(--font-mono);
+  font-size: var(--font-small);
+  color: var(--text);
+  background-color: var(--surface-0);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2);
 }
 
 .ittai-capability-notice {

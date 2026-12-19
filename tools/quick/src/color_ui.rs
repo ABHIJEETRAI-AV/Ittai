@@ -27,9 +27,10 @@ struct State {
 }
 
 /// Open the window.
-pub fn run(_flags: &[String]) -> ExitCode {
+pub fn run(_flags: &[String], dump_widgets: bool) -> ExitCode {
     common::run_application(
         "io.github.abhijeet-rai.Ittai.Tools.Quick.ColorPicker",
+        dump_widgets,
         build_window,
     )
 }

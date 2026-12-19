@@ -8,42 +8,17 @@ use std::sync::mpsc::TryRecvError;
 use std::time::Duration;
 
 use gtk4 as gtk;
-use ittai_plugin_sdk::{ThemeManager, load_theme_state, tr, watch_theme};
+use ittai_plugin_sdk::tr;
 use libadwaita as adw;
 
 use adw::prelude::*;
 
 /// Run a tool window as its own process, following theme changes.
-pub fn run_application<F>(app_id: &'static str, build: F) -> ExitCode
+pub fn run_application<F>(app_id: &'static str, dump_widgets: bool, build: F) -> ExitCode
 where
     F: FnOnce(&adw::Application) -> adw::ApplicationWindow + 'static,
 {
-    let app = adw::Application::builder()
-        .application_id(app_id)
-        .flags(adw::gio::ApplicationFlags::NON_UNIQUE)
-        .build();
-    let build = RefCell::new(Some(build));
-    app.connect_activate(move |app| {
-        let manager = ThemeManager::new();
-        manager.apply(load_theme_state());
-        let Some(build) = build.borrow_mut().take() else {
-            return;
-        };
-        let window = build(app);
-        manager.attach_window(window.upcast_ref::<gtk::Window>());
-        let watch = watch_theme({
-            let manager = manager.clone();
-            move |state| manager.apply(state)
-        });
-        if let Some(watch) = watch {
-            window.connect_close_request(move |_| {
-                let _held = &watch;
-                gtk::glib::Propagation::Proceed
-            });
-        }
-        window.present();
-    });
-    ExitCode::from(app.run_with_args::<&str>(&[]).get())
+    ittai_plugin_sdk::run_tool_application(app_id, dump_widgets, build)
 }
 
 /// Run blocking work on a worker thread and hand the result back on the GTK

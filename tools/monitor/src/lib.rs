@@ -12,8 +12,8 @@ pub fn spec() -> ToolSpec {
 }
 
 /// Open the System Monitor window.
-pub fn run_window(_args: &[String]) -> ExitCode {
-    ui::run_window()
+pub fn run_window(_args: &[String], dump_widgets: bool) -> ExitCode {
+    ui::run_window(dump_widgets)
 }
 
 /// Print headless JSON for `--json` or `--idle-measure`.
@@ -50,5 +50,5 @@ pub fn run_tool(request: &ittai_plugin_sdk::RunRequest) -> ExitCode {
             }
         };
     }
-    run_window(&request.extra)
+    run_window(&request.extra, request.dump_widgets)
 }

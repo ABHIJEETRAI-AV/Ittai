@@ -489,12 +489,7 @@ fn build_window(app: &adw::Application) -> adw::ApplicationWindow {
 
     scroller.set_child(Some(&root));
     overlay.set_child(Some(&scroller));
-    if let Some(toolbar) = window
-        .child()
-        .and_then(|child| child.downcast::<adw::ToolbarView>().ok())
-    {
-        toolbar.set_content(Some(&overlay));
-    }
+    tool_window.set_content(&overlay);
 
     let ui = Rc::new(Ui {
         window: window.clone(),
@@ -727,6 +722,7 @@ pub fn run_request(request: &RunRequest) -> ExitCode {
     }
     crate::common::run_application(
         "io.github.abhijeet-rai.Ittai.Tools.Essentials.Pomodoro",
+        request.dump_widgets,
         build_window,
     )
 }

@@ -319,6 +319,63 @@ pub fn capability_notice<F: Fn() + 'static>(
     container
 }
 
+/// Error state with a title, the real error details and a Copy details button.
+pub fn error_state(title: &str, details: &str) -> gtk::Overlay {
+    let overlay = gtk::Overlay::new();
+    let container = gtk::Box::new(Orientation::Vertical, 16);
+    container.add_css_class("ittai-empty-state");
+    container.set_halign(Align::Center);
+    container.set_valign(Align::Center);
+    container.set_vexpand(true);
+    container.set_margin_top(24);
+    container.set_margin_bottom(24);
+    container.set_margin_start(24);
+    container.set_margin_end(24);
+
+    let icon_box = gtk::Box::new(Orientation::Vertical, 0);
+    icon_box.add_css_class("ittai-empty-icon");
+    icon_box.set_size_request(64, 64);
+    icon_box.set_halign(Align::Center);
+    let image = gtk::Image::from_icon_name("dialog-error-symbolic");
+    image.set_pixel_size(32);
+    image.set_halign(Align::Center);
+    image.set_valign(Align::Center);
+    icon_box.append(&image);
+    container.append(&icon_box);
+
+    let title_label = gtk::Label::new(Some(title));
+    title_label.add_css_class("ittai-empty-title");
+    title_label.set_justify(gtk::Justification::Center);
+    title_label.set_wrap(true);
+    container.append(&title_label);
+
+    let detail_label = gtk::Label::new(Some(details));
+    detail_label.add_css_class("ittai-error-details");
+    detail_label.set_xalign(0.0);
+    detail_label.set_wrap(true);
+    detail_label.set_selectable(true);
+    detail_label.set_max_width_chars(80);
+    detail_label.update_property(&[gtk::accessible::Property::Label(details)]);
+    container.append(&detail_label);
+
+    let copy_label = tr("Copy details");
+    let copy_button = gtk::Button::with_label(&copy_label);
+    copy_button.add_css_class("ittai-button");
+    copy_button.update_property(&[gtk::accessible::Property::Label(&copy_label)]);
+    let overlay_for_copy = overlay.clone();
+    let details_for_copy = details.to_string();
+    copy_button.connect_clicked(move |_| {
+        crate::tool_support::copy_to_clipboard(&overlay_for_copy, &details_for_copy);
+    });
+    container.append(&copy_button);
+
+    container.update_property(&[gtk::accessible::Property::Label(&format!(
+        "{title}: {details}"
+    ))]);
+    overlay.set_child(Some(&container));
+    overlay
+}
+
 /// Gradient primary button.
 pub fn primary_button<F: Fn() + 'static>(label: &str, on_click: F) -> gtk::Button {
     let button = gtk::Button::with_label(label);

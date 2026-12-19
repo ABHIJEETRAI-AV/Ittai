@@ -12,11 +12,12 @@ pub use ittai_core::tool::{
 };
 pub use ittai_storage::settings::{Settings, SettingsStore};
 pub use ittai_ui::{
-    BadgeTone, PlanPreview, SearchEntry, ThemeManager, ThemeWatch, Toast, ToggleRow, ToolCard,
-    ToolSettings, ToolWindow, accept_file_drop, accept_text_drop, badge, brand_mark, button,
-    capability_notice, card, card_list, card_tight, copy_to_clipboard, empty_state, hairline,
-    header_button, icon_tile, install_standard_shortcuts, open_preferences_window, primary_button,
-    remember_window_size, section_header, show_help_dialog,
+    BadgeTone, MIN_VISIBLE_WIDGETS, PlanPreview, SearchEntry, ThemeManager, ThemeWatch, Toast,
+    ToggleRow, ToolCard, ToolSettings, ToolWindow, WidgetDump, accept_file_drop, accept_text_drop,
+    badge, brand_mark, button, capability_notice, card, card_list, card_tight, copy_to_clipboard,
+    dump_visible_widgets, empty_state, error_state, hairline, header_button, icon_tile,
+    install_standard_shortcuts, open_preferences_window, primary_button, remember_window_size,
+    run_tool_application, section_header, show_help_dialog,
 };
 
 use std::path::PathBuf;

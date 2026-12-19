@@ -115,10 +115,11 @@ enum ScanMessage {
 }
 
 /// Open the window. `--folder=<path>` prefills the folder.
-pub fn run(flags: &[String]) -> ExitCode {
+pub fn run(flags: &[String], dump_widgets: bool) -> ExitCode {
     let prefill = flag_value(flags, "folder").map(PathBuf::from);
     common::run_application(
         "io.github.abhijeet-rai.Ittai.Tools.Files.FolderSize",
+        dump_widgets,
         move |app| build_window(app, prefill),
     )
 }

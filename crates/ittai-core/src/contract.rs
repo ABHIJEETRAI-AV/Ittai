@@ -21,6 +21,8 @@ pub struct RunRequest {
     pub id: String,
     /// Headless JSON mode (`--json`).
     pub json: bool,
+    /// Print the visible widget tree and close (`--dump-widgets`).
+    pub dump_widgets: bool,
     /// Extra flags for the tool.
     pub extra: Vec<String>,
     /// File arguments for pre-filling.
@@ -85,6 +87,7 @@ fn parse_run(args: &[String]) -> Result<ToolInvocation, ContractError> {
     }
 
     let mut json = false;
+    let mut dump_widgets = false;
     let mut extra = Vec::new();
     let mut files = Vec::new();
     let mut options_done = false;
@@ -94,6 +97,8 @@ fn parse_run(args: &[String]) -> Result<ToolInvocation, ContractError> {
             options_done = true;
         } else if arg == "--json" && !options_done {
             json = true;
+        } else if arg == "--dump-widgets" && !options_done {
+            dump_widgets = true;
         } else if arg.starts_with('-') && arg != "-" && !options_done {
             extra.push(arg.clone());
         } else {
@@ -104,6 +109,7 @@ fn parse_run(args: &[String]) -> Result<ToolInvocation, ContractError> {
     Ok(ToolInvocation::Run(RunRequest {
         id: id.clone(),
         json,
+        dump_widgets,
         extra,
         files,
     }))
@@ -138,6 +144,7 @@ mod tests {
             ToolInvocation::Run(RunRequest {
                 id: "about".into(),
                 json: false,
+                dump_widgets: false,
                 extra: vec![],
                 files: vec![PathBuf::from("a.pdf"), PathBuf::from("b.png")],
             })
@@ -152,6 +159,7 @@ mod tests {
             ToolInvocation::Run(RunRequest {
                 id: "about".into(),
                 json: true,
+                dump_widgets: false,
                 extra: vec!["--verbose".into()],
                 files: vec![],
             })
@@ -166,6 +174,7 @@ mod tests {
             ToolInvocation::Run(RunRequest {
                 id: "about".into(),
                 json: false,
+                dump_widgets: false,
                 extra: vec![],
                 files: vec![PathBuf::from("--weird-file")],
             })

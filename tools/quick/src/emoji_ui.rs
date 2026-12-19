@@ -20,9 +20,10 @@ use ittai_quick_logic::emoji::{
 use crate::common;
 
 /// Open the window.
-pub fn run(_flags: &[String]) -> ExitCode {
+pub fn run(_flags: &[String], dump_widgets: bool) -> ExitCode {
     common::run_application(
         "io.github.abhijeet-rai.Ittai.Tools.Quick.EmojiPicker",
+        dump_widgets,
         build_window,
     )
 }
@@ -262,7 +263,7 @@ fn build_window(app: &adw::Application) -> adw::ApplicationWindow {
                     done_suppress.set(false);
                     *done_results.borrow_mut() = found;
                     let text = format!(
-                        "{} {}{} {}{} {}",
+                        "{} {} {} {} {} {}",
                         done_results.borrow().len(),
                         tr("results from"),
                         dataset().len(),

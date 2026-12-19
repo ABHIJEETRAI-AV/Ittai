@@ -18,3 +18,7 @@ Ordered task list after the reset session.
 6. Re-run string extraction when new UI strings appear.
 7. First heavy standalone tools (PDF, clipboard, screenshot, OCR, image
    toolbox) using `ittai tool <id>` and the feel gate from the start.
+8. Re-run `cargo xtask smoke` on a machine with a system-provided `xvfb` (or
+   headless Wayland) and review `docs/screenshots/tool-*.png` on a real
+   desktop with GL/Vulkan; F1 verification used a locally extracted Xvfb and
+   the cairo renderer.

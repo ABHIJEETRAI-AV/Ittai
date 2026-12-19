@@ -413,14 +413,7 @@ fn build_window(
     let store = match NotesStore::open(logic::default_db_path()) {
         Ok(store) => Rc::new(store),
         Err(error) => {
-            eprintln!("quick-notes: {error}");
-            let message = gtk::Label::new(Some(&error));
-            let toolbar = window
-                .child()
-                .and_then(|child| child.downcast::<adw::ToolbarView>().ok());
-            if let Some(toolbar) = toolbar {
-                toolbar.set_content(Some(&message));
-            }
+            tool_window.set_error(&error);
             return window;
         }
     };
@@ -572,12 +565,7 @@ fn build_window(
     root.append(&right);
 
     overlay.set_child(Some(&root));
-    if let Some(toolbar) = window
-        .child()
-        .and_then(|child| child.downcast::<adw::ToolbarView>().ok())
-    {
-        toolbar.set_content(Some(&overlay));
-    }
+    tool_window.set_content(&overlay);
 
     let ui = Rc::new(Ui {
         window: window.clone(),
@@ -934,6 +922,7 @@ pub fn run_request(request: &RunRequest) -> ExitCode {
     let initial_file = request.files.first().filter(|path| path.is_file()).cloned();
     crate::common::run_application(
         "io.github.abhijeet-rai.Ittai.Tools.Essentials.QuickNotes",
+        request.dump_widgets,
         move |app| build_window(app, new_note, initial_file),
     )
 }
