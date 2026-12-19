@@ -144,7 +144,14 @@ impl Launcher {
         hint.append(&hint_label);
         layout.append(&hint);
 
-        window.set_child(Some(&layout));
+        let frame = gtk::Box::new(Orientation::Vertical, 0);
+        frame.add_css_class("ittai-launcher-frame");
+        frame.set_margin_top(6);
+        frame.set_margin_start(6);
+        frame.set_margin_end(12);
+        frame.set_margin_bottom(12);
+        frame.append(&layout);
+        window.set_child(Some(&frame));
 
         let ui = Rc::new(RefCell::new(Ui {
             entry,

@@ -1,0 +1,475 @@
+/* Board 03: Riso print. Two-color print feel with yellow misregistration,
+ * halftone dots and sticker-sheet cards. Mixed square, pill and circle corners;
+ * black ink on paper in light, paper ink on near-black with yellow overprint
+ * in dark. No real gradients or blur. */
+
+window.board-riso {
+  --bd-panel: #ffffff;
+  --bd-panel-2: #fff3b8;
+  --bd-ink: #0a0a0a;
+  --bd-border: #0a0a0a;
+  --bd-shadow: #ffd000;
+}
+
+window.theme-dark.board-riso {
+  --bd-panel: #151515;
+  --bd-panel-2: #1f1f1f;
+  --bd-ink: #f5f5f5;
+  --bd-border: #f5f5f5;
+  --bd-shadow: #ffd000;
+}
+
+.board-riso .board-title {
+  font-size: 78px;
+  letter-spacing: -3px;
+  color: #0a0a0a;
+}
+
+.theme-dark.board-riso .board-title {
+  color: #f5f5f5;
+}
+
+.board-riso .board-panel {
+  border-radius: 4px 18px 4px 18px;
+  box-shadow:
+    4px 4px 0 #ffd000,
+    7px 7px 0 var(--bd-border);
+}
+
+.theme-dark.board-riso .board-panel {
+  box-shadow:
+    4px 4px 0 #ffd000,
+    7px 7px 0 #f5f5f5;
+}
+
+.board-riso .home-panel {
+  background-color: #ffffff;
+}
+
+.theme-dark.board-riso .home-panel {
+  background-color: #151515;
+}
+
+.board-riso .home-sidebar {
+  border: 2px solid #0a0a0a;
+  border-radius: 4px 16px 4px 16px;
+  background-color: #fff3b8;
+}
+
+.theme-dark.board-riso .home-sidebar {
+  border-color: #f5f5f5;
+  background-color: #1f1f1f;
+}
+
+.board-riso .home-wordmark {
+  color: #0a0a0a;
+  font-size: 72px;
+  letter-spacing: -2px;
+}
+
+.board-riso .home-nav-item {
+  color: #0a0a0a;
+  border: 2px solid transparent;
+  border-radius: 6px 14px 6px 14px;
+}
+
+.board-riso .home-nav-item-active {
+  background-color: #ffd000;
+  border-color: #0a0a0a;
+  box-shadow: 3px 3px 0 #0a0a0a;
+  color: #0a0a0a;
+}
+
+.board-riso .home-sidebar-note {
+  color: #0a0a0a;
+}
+
+.theme-dark.board-riso .home-wordmark,
+.theme-dark.board-riso .home-nav-item,
+.theme-dark.board-riso .home-sidebar-note {
+  color: #f5f5f5;
+}
+
+.theme-dark.board-riso .home-nav-item-active {
+  color: #0a0a0a;
+  border-color: #f5f5f5;
+  box-shadow: 3px 3px 0 #ffd000;
+}
+
+.board-riso .home-main {
+  background-color: #ffffff;
+  border: 2px solid #0a0a0a;
+  border-radius: 16px 4px 18px 4px;
+  padding: 14px;
+}
+
+.theme-dark.board-riso .home-main {
+  background-color: #0b0b0b;
+  border-color: #f5f5f5;
+}
+
+.board-riso .home-search-box {
+  border-radius: 999px;
+  border: 3px solid #0a0a0a;
+  box-shadow:
+    4px 4px 0 #ffd000,
+    7px 7px 0 #0a0a0a;
+  background-color: #ffffff;
+}
+
+.theme-dark.board-riso .home-search-box {
+  border-color: #f5f5f5;
+  box-shadow:
+    4px 4px 0 #ffd000,
+    7px 7px 0 #f5f5f5;
+  background-color: #151515;
+}
+
+.board-riso .home-search-box entry {
+  color: #0a0a0a;
+}
+
+.theme-dark.board-riso .home-search-box entry {
+  color: #f5f5f5;
+}
+
+.board-riso button.home-chip {
+  border-radius: 4px 999px 4px 999px;
+  box-shadow: 3px 3px 0 #ffd000;
+}
+
+.board-riso button.home-chip-active {
+  background-color: #0a0a0a;
+  color: #ffd000;
+  box-shadow: 3px 3px 0 #ffd000;
+}
+
+.theme-dark.board-riso button.home-chip-active {
+  background-color: #ffd000;
+  color: #0a0a0a;
+  border-color: #f5f5f5;
+}
+
+.board-riso .card-featured {
+  background-color: #ffd000;
+  border-radius: 4px 26px 4px 26px;
+  color: #0a0a0a;
+  box-shadow:
+    4px 4px 0 #0a0a0a,
+    7px 7px 0 #ffe066;
+}
+
+.board-riso .card-featured .card-title,
+.board-riso .card-featured .card-big {
+  color: #0a0a0a;
+}
+
+.board-riso .card-featured .card-desc {
+  color: #0a0a0a;
+}
+
+.board-riso .card-featured .card-tag {
+  border-color: #0a0a0a;
+  color: #0a0a0a;
+}
+
+.board-riso .card-mini-a,
+.board-riso .card-mini-b,
+.board-riso .card-wide,
+.board-riso .card-square,
+.board-riso .card-set-1,
+.board-riso .card-set-2,
+.board-riso .card-set-3,
+.board-riso .card-set-4 {
+  border-radius: 4px 18px 4px 18px;
+  color: #0a0a0a;
+}
+
+.theme-dark.board-riso .card-mini-a,
+.theme-dark.board-riso .card-mini-b,
+.theme-dark.board-riso .card-wide,
+.theme-dark.board-riso .card-square,
+.theme-dark.board-riso .card-set-1,
+.theme-dark.board-riso .card-set-2,
+.theme-dark.board-riso .card-set-3,
+.theme-dark.board-riso .card-set-4 {
+  color: #f5f5f5;
+}
+
+.theme-dark.board-riso .card-title,
+.theme-dark.board-riso .ittai-riso-main {
+  color: #f5f5f5;
+}
+
+.theme-dark.board-riso .card-desc {
+  color: #bdbdbd;
+}
+
+.board-riso .card-mini-a {
+  background-color: #fff3b8;
+}
+
+.board-riso .card-mini-b {
+  background-color: #ffffff;
+}
+
+.board-riso .card-wide {
+  background-color: #ffffff;
+}
+
+.board-riso .card-square {
+  background-color: #ffe066;
+  border-radius: 56px 4px 56px 4px;
+}
+
+.theme-dark.board-riso .card-mini-a {
+  background-color: #1f1f1f;
+}
+
+.theme-dark.board-riso .card-mini-b,
+.theme-dark.board-riso .card-wide {
+  background-color: #151515;
+}
+
+.theme-dark.board-riso .card-square {
+  background-color: #ffd000;
+  color: #0a0a0a;
+}
+
+.theme-dark.board-riso .card-square .card-title,
+.theme-dark.board-riso .card-square .ittai-riso-main {
+  color: #0a0a0a;
+}
+
+.theme-dark.board-riso .card-square .card-desc {
+  color: #0a0a0a;
+}
+
+.board-riso .card-set-1 {
+  background-color: #ffffff;
+  border-radius: 999px;
+}
+
+.board-riso .card-set-2 {
+  background-color: #ffd000;
+  border-radius: 4px;
+}
+
+.board-riso .card-set-3 {
+  background-color: #fff3b8;
+  border-radius: 18px 4px 56px 4px;
+}
+
+.board-riso .card-set-4 {
+  background-color: #ffe066;
+  border-radius: 4px 18px 4px 18px;
+}
+
+.theme-dark.board-riso .card-set-1 {
+  background-color: #1f1f1f;
+}
+
+.theme-dark.board-riso .card-set-3 {
+  background-color: #1f1f1f;
+}
+
+.theme-dark.board-riso .card-set-4 {
+  background-color: #ffd000;
+  color: #0a0a0a;
+}
+
+.theme-dark.board-riso .card-set-4 .card-title,
+.theme-dark.board-riso .card-set-4 .ittai-riso-main {
+  color: #0a0a0a;
+}
+
+.theme-dark.board-riso .card-set-4 .card-desc {
+  color: #0a0a0a;
+}
+
+.board-riso .board-motif-tile {
+  border-radius: 4px 16px 4px 16px;
+  background-color: #fff3b8;
+  box-shadow: 2px 2px 0 #0a0a0a;
+}
+
+.theme-dark.board-riso .board-motif-tile {
+  background-color: #1f1f1f;
+  border-color: #f5f5f5;
+  box-shadow: 2px 2px 0 #ffd000;
+}
+
+.board-riso .launcher-frame {
+  border-radius: 4px 18px 4px 18px;
+  box-shadow:
+    4px 4px 0 #ffd000,
+    7px 7px 0 var(--bd-border);
+}
+
+.theme-dark.board-riso .launcher-frame {
+  box-shadow:
+    4px 4px 0 #ffd000,
+    7px 7px 0 #f5f5f5;
+}
+
+.board-riso .launcher-search-entry {
+  border-radius: 999px;
+}
+
+.board-riso .launcher-row-selected {
+  background-color: #ffe066;
+  color: #0a0a0a;
+  border-radius: 4px 12px 4px 12px;
+}
+
+.theme-dark.board-riso .launcher-row-selected {
+  background-color: #ffd000;
+}
+
+.board-riso .launcher-row-selected .launcher-title,
+.board-riso .launcher-row-selected .launcher-sub {
+  color: #0a0a0a;
+}
+
+.board-riso .tool-frame {
+  border-radius: 4px 20px 4px 20px;
+  box-shadow:
+    4px 4px 0 #ffd000,
+    7px 7px 0 var(--bd-border);
+}
+
+.theme-dark.board-riso .tool-frame {
+  box-shadow:
+    4px 4px 0 #ffd000,
+    7px 7px 0 #f5f5f5;
+}
+
+.board-riso .tool-bar {
+  background-color: #fff3b8;
+  border-radius: 2px 16px 0 0;
+}
+
+.theme-dark.board-riso .tool-bar {
+  background-color: #1f1f1f;
+}
+
+.board-riso .timer-panel .tool-frame {
+  background-color: #ffffff;
+}
+
+.theme-dark.board-riso .timer-panel .tool-frame {
+  background-color: #151515;
+}
+
+.board-riso .timer-big {
+  color: #0a0a0a;
+}
+
+.theme-dark.board-riso .timer-big {
+  color: #ffd000;
+}
+
+.board-riso .calc-panel .tool-frame {
+  background-color: #ffffff;
+}
+
+.theme-dark.board-riso .calc-panel .tool-frame {
+  background-color: #151515;
+}
+
+.board-riso .calc-panel .tool-bar {
+  background-color: #ffd000;
+  border-color: #0a0a0a;
+}
+
+.board-riso .calc-panel .tool-bar-title {
+  color: #0a0a0a;
+}
+
+.board-riso .calc-result {
+  color: #0a0a0a;
+}
+
+.theme-dark.board-riso .calc-result {
+  color: #ffd000;
+}
+
+.board-riso .calc-panel entry.calc-entry {
+  border-radius: 999px;
+}
+
+.board-riso .empty-shell {
+  background-color: #fff3b8;
+  border: 2px solid #0a0a0a;
+  border-radius: 4px 22px 4px 22px;
+  box-shadow:
+    4px 4px 0 #ffd000,
+    7px 7px 0 #0a0a0a;
+  padding: 14px;
+  color: #0a0a0a;
+}
+
+.theme-dark.board-riso .empty-shell {
+  background-color: #1f1f1f;
+  border-color: #f5f5f5;
+  box-shadow:
+    4px 4px 0 #ffd000,
+    7px 7px 0 #f5f5f5;
+  color: #f5f5f5;
+}
+
+.board-riso .empty-shell .empty-title,
+.board-riso .empty-shell .ittai-riso-main {
+  color: #0a0a0a;
+}
+
+.theme-dark.board-riso .empty-shell .empty-title,
+.theme-dark.board-riso .empty-shell .ittai-riso-main {
+  color: #f5f5f5;
+}
+
+.board-riso .empty-shell .empty-desc {
+  color: #0a0a0a;
+}
+
+.theme-dark.board-riso .empty-shell .empty-desc {
+  color: #bdbdbd;
+}
+
+.board-riso .empty-title {
+  font-size: 38px;
+}
+
+/* Dark mode: yellow-filled cards use black ink for text, tags and glyphs. */
+.theme-dark.board-riso .card-featured,
+.theme-dark.board-riso .card-square,
+.theme-dark.board-riso .card-set-2,
+.theme-dark.board-riso .card-set-4,
+.theme-dark.board-riso .launcher-row-selected {
+  color: #0a0a0a;
+}
+
+.theme-dark.board-riso .card-featured .card-title,
+.theme-dark.board-riso .card-featured .card-desc,
+.theme-dark.board-riso .card-featured .ittai-riso-main,
+.theme-dark.board-riso .card-square .card-title,
+.theme-dark.board-riso .card-square .card-desc,
+.theme-dark.board-riso .card-square .ittai-riso-main,
+.theme-dark.board-riso .card-set-2 .card-title,
+.theme-dark.board-riso .card-set-2 .card-desc,
+.theme-dark.board-riso .card-set-2 .ittai-riso-main,
+.theme-dark.board-riso .card-set-4 .card-title,
+.theme-dark.board-riso .card-set-4 .card-desc,
+.theme-dark.board-riso .card-set-4 .ittai-riso-main,
+.theme-dark.board-riso .launcher-row-selected .ittai-riso-main {
+  color: #0a0a0a;
+}
+
+.theme-dark.board-riso .card-featured .card-tag,
+.theme-dark.board-riso .card-square .card-tag,
+.theme-dark.board-riso .card-set-2 .card-tag,
+.theme-dark.board-riso .card-set-4 .card-tag,
+.theme-dark.board-riso .launcher-row-selected .launcher-badge {
+  border-color: #0a0a0a;
+  color: #0a0a0a;
+}

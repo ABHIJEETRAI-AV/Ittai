@@ -8,94 +8,321 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ittai 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 00:59+0530\n"
+"POT-Creation-Date: 2026-12-20 03:53+0530\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: \n"
 "MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=CHARSET\n"
+"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-#: apps/ittai-dashboard/src/lib.rs:311
-msgid ""
-"A lightweight, offline-first toolbox. Pick a tool, open it in its own "
-"process, and close it when you are done."
+#: tools/essentials/src/unit_converter_ui.rs:113
+#: tools/essentials/src/unit_converter_ui.rs:118
+#: tools/essentials/src/unit_converter_ui.rs:147
+#: tools/essentials/src/world_clock_ui.rs:167
+msgid "-"
 msgstr ""
 
-#: tools/core/src/about_ui.rs:59
+#: tools/essentials/src/world_clock_ui.rs:362
+msgid "24-hour time"
+msgstr ""
+
+#: tools/quick/src/color_ui.rs:236
+msgid "3 or more"
+msgstr ""
+
+#: tools/quick/src/color_ui.rs:230 tools/quick/src/color_ui.rs:239
+msgid "4.5 or more"
+msgstr ""
+
+#: tools/quick/src/color_ui.rs:233
+msgid "7 or more"
+msgstr ""
+
+#: tools/core/src/about_ui.rs:53
 msgid ""
 "A private, offline-first toolbox for everyday document, image, media and "
 "system tasks."
 msgstr ""
 
-#: tools/core/src/about_ui.rs:48 tools/core/src/about_ui.rs:105
+#: tools/quick/src/color_ui.rs:235
+msgid "AA large text"
+msgstr ""
+
+#: tools/quick/src/color_ui.rs:229
+msgid "AA normal text"
+msgstr ""
+
+#: tools/quick/src/color_ui.rs:238
+msgid "AAA large text"
+msgstr ""
+
+#: tools/quick/src/color_ui.rs:232
+msgid "AAA normal text"
+msgstr ""
+
+#: apps/ittai/src/dashboard.rs:1023
+msgid "About"
+msgstr ""
+
+#: tools/core/src/about_ui.rs:42 tools/core/src/about_ui.rs:118
 msgid "About ittai"
 msgstr ""
 
-#: tools/core/src/about_ui.rs:81
+#: tools/core/src/about_ui.rs:75
 msgid ""
-"About ittai runs from the ittai-tools-core pack as its own process. Closing "
-"this window ends the process."
+"About ittai runs as `ittai tool about` in its own process. Closing this "
+"window ends the process."
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:731
-msgid "About this window"
+#: crates/ittai-ui/src/plan_preview.rs:162
+msgid "Action"
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:686
-msgid "Accent color"
+#: tools/essentials/src/world_clock_ui.rs:543
+msgid "Add a clock"
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:391 crates/ittai-core/src/i18n.rs:35
+#: tools/essentials/src/world_clock_ui.rs:189
+msgid "Add a clock to plan a meeting."
+msgstr ""
+
+#: tools/quick/src/color_ui.rs:156
+msgid "Add current color"
+msgstr ""
+
+#: tools/files/src/renamer_ui.rs:125
+msgid "Add sequential number"
+msgstr ""
+
+#: tools/quick/src/emoji_ui.rs:369
+msgid "Added to favorites"
+msgstr ""
+
+#: tools/quick/src/color_ui.rs:508
+msgid "Added to palette"
+msgstr ""
+
+#: crates/ittai-ui/src/plan_preview.rs:170
+msgid "After"
+msgstr ""
+
+#: apps/ittai/src/dashboard.rs:812 tools/quick/src/emoji_ui.rs:94
+msgid "All"
+msgstr ""
+
+#: apps/ittai/src/dashboard.rs:49 apps/ittai/src/dashboard.rs:783
+#: crates/ittai-core/src/i18n.rs:35
 msgid "All Tools"
 msgstr ""
 
-#: crates/ittai-ui/examples/gallery.rs:261
-msgid ""
-"Amber banner used when a system binary or desktop portal is missing. It "
-"states what to install or change."
+#: tools/quick/src/emoji_ui.rs:80
+msgid "All categories"
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:645
+#: apps/ittai/src/dashboard.rs:859
+msgid "All tools"
+msgstr ""
+
+#: tools/essentials/src/calculator_ui.rs:183
+msgid "Always on top is not available here."
+msgstr ""
+
+#: tools/essentials/src/calculator_ui.rs:186
+msgid "Always on top is unavailable"
+msgstr ""
+
+#: tools/essentials/src/calculator_ui.rs:245
+msgid "Angle"
+msgstr ""
+
+#: tools/essentials/src/calculator_ui.rs:254
+msgid "Angle unit"
+msgstr ""
+
+#: apps/ittai/src/dashboard.rs:914
 msgid "Appearance"
 msgstr ""
 
-#: tools/core/src/about_ui.rs:74
-msgid "Authors"
+#: tools/files/src/duplicates_ui.rs:449 tools/files/src/folder_size_ui.rs:709
+#: tools/files/src/organizer_ui.rs:245 tools/files/src/renamer_ui.rs:363
+msgid "Applied steps"
 msgstr ""
 
-#: crates/ittai-ui/examples/gallery.rs:126
-msgid "Auto"
+#: crates/ittai-ui/src/plan_preview.rs:284 tools/files/src/common.rs:196
+msgid "Apply"
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:707
-msgid ""
-"Auto blurs inside the window when supported, Translucent skips blur, Solid "
-"uses opaque surfaces."
+#: tools/essentials/src/text_toolbox_ui.rs:402
+msgid "Apply case"
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:336
-msgid "Browse all tools"
+#: tools/files/src/common.rs:189
+msgid "Apply this plan?"
+msgstr ""
+
+#: tools/files/src/common.rs:212
+msgid "Applying..."
 msgstr ""
 
 #: tools/core/src/about_ui.rs:68
+msgid "Authors"
+msgstr ""
+
+#: tools/quick/src/emoji_ui.rs:102
+msgid "Auto-paste after copy"
+msgstr ""
+
+#: tools/essentials/src/notes_ui.rs:303
+msgid ""
+"Autosave runs at most every 700 ms and when the window closes. Deleted notes "
+"stay in the in-app trash for 30 days."
+msgstr ""
+
+#: tools/monitor/src/ui.rs:343
+msgid "Available:"
+msgstr ""
+
+#: crates/ittai-ui/src/plan_preview.rs:166
+msgid "Before"
+msgstr ""
+
+#: apps/ittai/src/dashboard.rs:991 apps/ittai/src/dashboard.rs:994
+msgid "Bind Ctrl+K"
+msgstr ""
+
+#: tools/quick/src/qr_ui.rs:141
+msgid "Body"
+msgstr ""
+
+#: tools/core/src/about_ui.rs:62
 msgid "Build information"
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:855
+#: crates/ittai-core/src/provider.rs:141
+msgid "Built-in"
+msgstr ""
+
+#: tools/files/src/renamer_ui.rs:330
+msgid "Bulk File Renamer"
+msgstr ""
+
+#: tools/essentials/src/calculator_ui.rs:158
+msgid "Button pad"
+msgstr ""
+
+#: tools/monitor/src/ui.rs:148 tools/monitor/src/ui.rs:196
+msgid "CPU"
+msgstr ""
+
+#: tools/monitor/src/ui.rs:413
+msgid "CPU model"
+msgstr ""
+
+#: tools/monitor/src/ui.rs:345
+msgid "Cached:"
+msgstr ""
+
+#: tools/essentials/src/calculator_ui.rs:197
+msgid "Calculator"
+msgstr ""
+
+#: tools/essentials/src/calculator_ui.rs:191
+msgid "Calculator preferences"
+msgstr ""
+
+#: tools/quick/src/qr_ui.rs:206
 msgid ""
-"Built-in tools are already in the index. Plugin installation will appear "
-"here when plugin loading exists."
+"Camera scanning needs PipeWire or GStreamer, which is too heavy for the "
+"default install. It is planned as an optional official plugin instead of a "
+"hidden dependency. Screen-region scanning is wired after Prompt 8. Image "
+"file and clipboard scanning work now."
 msgstr ""
 
-#: crates/ittai-ui/examples/gallery.rs:259
-msgid "Capability notice"
+#: crates/ittai-ui/src/plan_preview.rs:280 tools/essentials/src/notes_ui.rs:753
+#: tools/essentials/src/pomodoro_ui.rs:559
+#: tools/essentials/src/text_toolbox_ui.rs:496 tools/files/src/common.rs:142
+#: tools/monitor/src/ui.rs:510
+msgid "Cancel"
 msgstr ""
 
-#: crates/ittai-ui/examples/gallery.rs:210
-msgid "Card"
+#: tools/files/src/duplicates_ui.rs:84 tools/files/src/folder_size_ui.rs:183
+msgid "Cancel scan"
+msgstr ""
+
+#: tools/essentials/src/text_toolbox_ui.rs:242
+#: tools/essentials/src/text_toolbox_ui.rs:243
+msgid "Cancelled"
+msgstr ""
+
+#: tools/essentials/src/text_toolbox_ui.rs:603
+msgid "Cancelling..."
+msgstr ""
+
+#: tools/files/src/common.rs:181
+msgid "Cannot build the plan"
+msgstr ""
+
+#: tools/quick/src/qr_ui.rs:668
+msgid "Cannot decode image"
+msgstr ""
+
+#: tools/essentials/src/world_clock_ui.rs:318
+#: tools/essentials/src/world_clock_ui.rs:345
+msgid "Cannot load zone names"
+msgstr ""
+
+#: tools/essentials/src/pomodoro_ui.rs:75
+#: tools/essentials/src/pomodoro_ui.rs:104
+msgid "Cannot locate state directory"
+msgstr ""
+
+#: tools/essentials/src/pomodoro_ui.rs:83
+msgid "Cannot locate the tool binary"
+msgstr ""
+
+#: tools/files/src/common.rs:361
+msgid "Cannot open the file manager"
+msgstr ""
+
+#: tools/essentials/src/notes_ui.rs:842 tools/essentials/src/notes_ui.rs:862
+#: tools/essentials/src/text_toolbox_ui.rs:645
+#: tools/essentials/src/text_toolbox_ui.rs:657
+msgid "Cannot read dropped file"
+msgstr ""
+
+#: tools/essentials/src/notes_ui.rs:876
+msgid "Cannot read file"
+msgstr ""
+
+#: tools/quick/src/qr_ui.rs:635
+msgid "Cannot read image"
+msgstr ""
+
+#: tools/monitor/src/ui.rs:641
+msgid "Cannot read system data"
+msgstr ""
+
+#: tools/quick/src/qr_ui.rs:719
+msgid "Cannot read the clipboard image"
+msgstr ""
+
+#: tools/quick/src/common.rs:103 tools/quick/src/common.rs:108
+msgid "Cannot save file"
+msgstr ""
+
+#: tools/files/src/organizer_ui.rs:186
+msgid "Cannot save rules"
+msgstr ""
+
+#: tools/quick/src/qr_ui.rs:433
+msgid "Cannot show preview"
+msgstr ""
+
+#: tools/essentials/src/pomodoro_ui.rs:98
+msgid "Cannot start the timer process"
 msgstr ""
 
 #: crates/ittai-ui/src/widgets.rs:15 crates/ittai-ui/src/widgets.rs:24
@@ -103,139 +330,807 @@ msgstr ""
 msgid "Card panel"
 msgstr ""
 
-#: crates/ittai-ui/examples/gallery.rs:270
-msgid "Centered card used when a page or search has nothing to show."
+#: tools/files/src/renamer_ui.rs:144
+msgid "Case"
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:447 crates/ittai-ui/examples/gallery.rs:271
-msgid "Clear search"
+#: tools/essentials/src/text_toolbox_ui.rs:399
+msgid "Case style"
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:230
-msgid "Could not launch tool"
+#: tools/essentials/src/unit_converter_ui.rs:245
+msgid "Category"
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:649 crates/ittai-ui/examples/gallery.rs:101
+#: tools/essentials/src/text_toolbox_ui.rs:130
+msgid "Characters"
+msgstr ""
+
+#: apps/ittai/src/dashboard.rs:1211
+msgid "Checking daemon..."
+msgstr ""
+
+#: tools/quick/src/color_ui.rs:337
+msgid "Choose a color"
+msgstr ""
+
+#: tools/files/src/common.rs:78
+msgid "Choose a folder"
+msgstr ""
+
+#: tools/files/src/duplicates_ui.rs:101 tools/files/src/folder_size_ui.rs:195
+msgid "Choose a folder and scan"
+msgstr ""
+
+#: tools/files/src/duplicates_ui.rs:298 tools/files/src/folder_size_ui.rs:520
+msgid "Choose a folder first"
+msgstr ""
+
+#: tools/files/src/organizer_ui.rs:102
+msgid "Choose a folder to see a dry-run preview"
+msgstr ""
+
+#: tools/files/src/renamer_ui.rs:213
+msgid "Choose a folder to see a live preview"
+msgstr ""
+
+#: tools/quick/src/color_ui.rs:527 tools/quick/src/color_ui.rs:562
+msgid "Choose a palette first"
+msgstr ""
+
+#: tools/quick/src/qr_ui.rs:626
+msgid "Choose an image with a QR code"
+msgstr ""
+
+#: tools/files/src/common.rs:69 tools/files/src/duplicates_ui.rs:61
+#: tools/files/src/duplicates_ui.rs:78 tools/files/src/folder_size_ui.rs:170
+#: tools/files/src/organizer_ui.rs:48 tools/files/src/renamer_ui.rs:94
+msgid "Choose folder"
+msgstr ""
+
+#: tools/files/src/duplicates_ui.rs:174
+msgid "Choose the folder whose copies are kept"
+msgstr ""
+
+#: tools/quick/src/color_ui.rs:359
+msgid "Chosen color"
+msgstr ""
+
+#: tools/essentials/src/text_toolbox_ui.rs:438
+msgid "Clean formatting"
+msgstr ""
+
+#: tools/essentials/src/text_toolbox_ui.rs:440
+msgid "Cleaning formatting..."
+msgstr ""
+
+#: tools/essentials/src/calculator_ui.rs:256
+msgid "Clear history"
+msgstr ""
+
+#: tools/essentials/src/world_clock_ui.rs:80
+msgid "Clock added"
+msgstr ""
+
+#: crates/ittai-ui/src/tool_support.rs:212 tools/files/src/duplicates_ui.rs:294
+#: tools/files/src/folder_size_ui.rs:516
+msgid "Close"
+msgstr ""
+
+#: tools/quick/src/color_ui.rs:279
+msgid "Color"
+msgstr ""
+
+#: tools/quick/src/color_ui.rs:204
+msgid "Color Picker"
+msgstr ""
+
+#: tools/quick/src/color_ui.rs:97 tools/quick/src/color_ui.rs:189
+msgid "Color dialog"
+msgstr ""
+
+#: crates/ittai-ui/src/plan_preview.rs:174
+msgid "Conflict"
+msgstr ""
+
+#: crates/ittai-ui/src/plan_preview.rs:334
+msgid "Conflicts"
+msgstr ""
+
+#: tools/quick/src/qr_ui.rs:80
+msgid "Contact card"
+msgstr ""
+
+#: tools/quick/src/color_ui.rs:227
+msgid "Contrast ratio"
+msgstr ""
+
+#: tools/essentials/src/unit_converter_ui.rs:432
+msgid "Conversion loaded"
+msgstr ""
+
+#: tools/essentials/src/text_toolbox_ui.rs:416
+msgid "Converting case..."
+msgstr ""
+
+#: tools/quick/src/color_ui.rs:379
+msgid "Copied"
+msgstr ""
+
+#: crates/ittai-ui/src/tool_support.rs:292
+msgid "Copied to clipboard"
+msgstr ""
+
+#: tools/quick/src/color_ui.rs:123 tools/quick/src/qr_ui.rs:272
+msgid "Copy"
+msgstr ""
+
+#: tools/essentials/src/world_clock_ui.rs:617
+msgid "Copy clocks"
+msgstr ""
+
+#: crates/ittai-ui/src/widgets.rs:415
+msgid "Copy details"
+msgstr ""
+
+#: tools/quick/src/qr_ui.rs:163
+msgid "Copy image"
+msgstr ""
+
+#: tools/essentials/src/calculator_ui.rs:232
+#: tools/essentials/src/calculator_ui.rs:233
+#: tools/essentials/src/unit_converter_ui.rs:405
+msgid "Copy result"
+msgstr ""
+
+#: tools/quick/src/qr_ui.rs:192
+msgid "Copy scanned text"
+msgstr ""
+
+#: tools/essentials/src/text_toolbox_ui.rs:613
+msgid "Copy text"
+msgstr ""
+
+#: tools/monitor/src/ui.rs:328
+msgid "Core"
+msgstr ""
+
+#: tools/quick/src/color_ui.rs:155
+msgid "Create"
+msgstr ""
+
+#: tools/quick/src/color_ui.rs:502
+msgid "Create or choose a palette first"
+msgstr ""
+
+#: apps/ittai/src/dashboard.rs:592
+msgid "Ctrl K"
+msgstr ""
+
+#: tools/essentials/src/unit_converter_ui.rs:215
+msgid ""
+"Currency conversion is not included because exchange rates need the network. "
+"An optional plugin can fetch rates when you ask."
+msgstr ""
+
+#: tools/essentials/src/world_clock_ui.rs:129
+#: tools/essentials/src/world_clock_ui.rs:468
+msgid "DST"
+msgstr ""
+
+#: apps/ittai/src/dashboard.rs:1243
+msgid "Daemon is not running. Start it with `ittai daemon`."
+msgstr ""
+
+#: tools/essentials/src/pomodoro_ui.rs:453
+msgid "Daily focus"
+msgstr ""
+
+#: tools/essentials/src/pomodoro_ui.rs:467
+msgid "Daily focus minutes chart"
+msgstr ""
+
+#: apps/ittai/src/dashboard.rs:920 tools/quick/src/emoji_ui.rs:90
 msgid "Dark"
 msgstr ""
 
-#: crates/ittai-ui/examples/gallery.rs:239
-msgid "Documents"
+#: tools/files/src/renamer_ui.rs:146
+msgid "Date"
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:361
-msgid "Each tool opens in its own process and exits when its window closes."
+#: tools/files/src/renamer_ui.rs:123
+msgid "Date from EXIF when available"
 msgstr ""
 
-#: crates/ittai-ui/examples/gallery.rs:269
-msgid "Empty state"
+#: tools/files/src/renamer_ui.rs:122
+msgid "Date from modified time"
 msgstr ""
 
-#: crates/ittai-ui/examples/gallery.rs:190
-msgid "Every shared widget in the current theme, accent and glass mode."
+#: tools/essentials/src/world_clock_ui.rs:131
+msgid "Daylight saving time is active"
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:298
-msgid "Everything runs on your machine. No account, no network, no telemetry."
+#: tools/quick/src/emoji_ui.rs:85
+msgid "Default skin tone"
 msgstr ""
 
-#: crates/ittai-ui/examples/gallery.rs:198
-msgid "Example"
+#: apps/ittai/src/dashboard.rs:980
+msgid ""
+"Default: Ctrl+K. The daemon shows the search bar over any window, even when "
+"the dashboard is closed."
 msgstr ""
 
-#: crates/ittai-ui/examples/gallery.rs:263
-msgid "Example action"
+#: tools/essentials/src/calculator_ui.rs:248
+msgid "Degrees"
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:863
-msgid "External plugin executables appear here after installation."
+#: tools/essentials/src/notes_ui.rs:550 tools/quick/src/qr_ui.rs:277
+msgid "Delete"
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:865
-msgid "External plugins cannot load yet"
+#: tools/essentials/src/notes_ui.rs:556 tools/essentials/src/notes_ui.rs:754
+msgid "Delete forever"
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:878
+#: tools/essentials/src/notes_ui.rs:748
+msgid "Delete permanently?"
+msgstr ""
+
+#: tools/essentials/src/notes_ui.rs:771
+msgid "Deleted forever"
+msgstr ""
+
+#: tools/monitor/src/ui.rs:197
+msgid "Descending"
+msgstr ""
+
+#: tools/essentials/src/calculator_ui.rs:176
+msgid "Detected compositor:"
+msgstr ""
+
+#: tools/monitor/src/ui.rs:163
+msgid "Disks"
+msgstr ""
+
+#: tools/essentials/src/text_toolbox_ui.rs:230
+#: tools/essentials/src/text_toolbox_ui.rs:231
+msgid "Done"
+msgstr ""
+
+#: tools/essentials/src/notes_ui.rs:846
+msgid "Dropped file is larger than 2 MiB"
+msgstr ""
+
+#: tools/essentials/src/text_toolbox_ui.rs:649
+msgid "Dropped file is larger than 20 MiB"
+msgstr ""
+
+#: tools/essentials/src/world_clock_ui.rs:660
+msgid "Dropped text is not a known time zone"
+msgstr ""
+
+#: tools/essentials/src/text_toolbox_ui.rs:635
+msgid "Dropped text loaded"
+msgstr ""
+
+#: tools/files/src/organizer_ui.rs:122
+msgid "Dry run"
+msgstr ""
+
+#: tools/files/src/organizer_ui.rs:76
+msgid "Dry run preview"
+msgstr ""
+
+#: tools/files/src/duplicates_ui.rs:412
+msgid "Duplicate File Finder"
+msgstr ""
+
+#: tools/files/src/duplicates_ui.rs:202
+msgid "Duplicate groups"
+msgstr ""
+
+#: tools/essentials/src/pomodoro_ui.rs:326
+msgid ""
+"Duration changes apply to the next session. The timer process reads the "
+"lengths when a session starts."
+msgstr ""
+
+#: tools/quick/src/qr_ui.rs:81 tools/quick/src/qr_ui.rs:131
+msgid "Email"
+msgstr ""
+
+#: tools/quick/src/emoji_ui.rs:398
+msgid "Emoji Picker"
+msgstr ""
+
+#: tools/monitor/src/ui.rs:199 tools/monitor/src/ui.rs:511
+msgid "End process"
+msgstr ""
+
+#: tools/monitor/src/ui.rs:522
+msgid "End request sent to process"
+msgstr ""
+
+#: tools/monitor/src/ui.rs:501
+msgid "End this process?"
+msgstr ""
+
+#: tools/quick/src/color_ui.rs:93
+msgid "Enter HEX, for example #3B82F6"
+msgstr ""
+
+#: tools/essentials/src/unit_converter_ui.rs:114
+msgid "Enter a number"
+msgstr ""
+
+#: apps/ittai/src/launcher_ui.rs:139
+msgid "Enter launch · Esc dismiss · Ctrl+1..9 pick · Tab quick actions"
+msgstr ""
+
+#: tools/files/src/common.rs:194
+msgid "Every applied step is recorded in the undo journal."
+msgstr ""
+
+#: tools/quick/src/color_ui.rs:157
+msgid "Export GPL"
+msgstr ""
+
+#: tools/quick/src/color_ui.rs:538
+msgid "Export GPL palette"
+msgstr ""
+
+#: tools/quick/src/qr_ui.rs:164
+msgid "Export PNG"
+msgstr ""
+
+#: tools/quick/src/qr_ui.rs:538
+msgid "Export QR code as PNG"
+msgstr ""
+
+#: tools/quick/src/qr_ui.rs:577
+msgid "Export QR code as SVG"
+msgstr ""
+
+#: tools/quick/src/qr_ui.rs:165
+msgid "Export SVG"
+msgstr ""
+
+#: tools/essentials/src/notes_ui.rs:450 tools/essentials/src/notes_ui.rs:452
+msgid "Export notes to folder"
+msgstr ""
+
+#: tools/quick/src/color_ui.rs:158
+msgid "Export plain text"
+msgstr ""
+
+#: tools/quick/src/color_ui.rs:573
+msgid "Export plain text palette"
+msgstr ""
+
+#: tools/essentials/src/notes_ui.rs:382
+msgid "Exported"
+msgstr ""
+
+#: tools/essentials/src/calculator_ui.rs:220
+msgid "Expression"
+msgstr ""
+
+#: tools/files/src/renamer_ui.rs:145
+msgid "Extension"
+msgstr ""
+
+#: apps/ittai/src/dashboard.rs:1032
+msgid ""
+"Fast, private, lightweight, native. Offline, no accounts, no telemetry, no "
+"root."
+msgstr ""
+
+#: apps/ittai/src/dashboard.rs:849 tools/quick/src/emoji_ui.rs:94
 msgid "Favorites"
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:881
-msgid "Favorites need the tool detail page"
+#: tools/files/src/folder_size_ui.rs:344 tools/files/src/folder_size_ui.rs:380
+msgid "File"
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:657
-msgid "Follow the desktop light or dark preference, or force one theme."
+#: tools/essentials/src/text_toolbox_ui.rs:655
+msgid "File loaded"
 msgstr ""
 
-#: crates/ittai-ui/examples/gallery.rs:215
-msgid "Glass container with 24 px padding, a hairline border and elevation 1."
+#: tools/files/src/duplicates_ui.rs:204 tools/files/src/folder_size_ui.rs:577
+#: tools/files/src/folder_size_ui.rs:599 tools/files/src/renamer_ui.rs:231
+msgid "Files"
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:706 crates/ittai-ui/examples/gallery.rs:135
-msgid "Glass surfaces"
+#: tools/monitor/src/ui.rs:193
+msgid "Filter by name, command or pid"
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:297
+#: tools/files/src/renamer_ui.rs:139
+msgid "Find"
+msgstr ""
+
+#: tools/files/src/renamer_ui.rs:101
+msgid "Find text or regex"
+msgstr ""
+
+#: tools/quick/src/qr_ui.rs:127
+msgid "First name"
+msgstr ""
+
+#: tools/essentials/src/pomodoro_ui.rs:148
+#: tools/essentials/src/pomodoro_ui.rs:167
+msgid "Focus session"
+msgstr ""
+
+#: tools/essentials/src/pomodoro_ui.rs:121
+msgid "Focus timer started"
+msgstr ""
+
+#: tools/files/src/folder_size_ui.rs:342
+msgid "Folder"
+msgstr ""
+
+#: tools/files/src/folder_size_ui.rs:669
+msgid "Folder Size Analyzer"
+msgstr ""
+
+#: tools/files/src/common.rs:65 tools/files/src/duplicates_ui.rs:291
+#: tools/files/src/folder_size_ui.rs:513
+msgid "Folder access in a sandbox"
+msgstr ""
+
+#: tools/files/src/folder_size_ui.rs:168
+msgid "Folder to analyze"
+msgstr ""
+
+#: tools/files/src/organizer_ui.rs:46
+msgid "Folder to organize"
+msgstr ""
+
+#: tools/files/src/renamer_ui.rs:92
+msgid "Folder to rename files in"
+msgstr ""
+
+#: tools/files/src/duplicates_ui.rs:59
+msgid "Folder to scan for duplicates"
+msgstr ""
+
+#: tools/files/src/duplicates_ui.rs:76
+msgid "Folder whose copies are kept"
+msgstr ""
+
+#: tools/files/src/folder_size_ui.rs:575 tools/files/src/folder_size_ui.rs:601
+msgid "Folders"
+msgstr ""
+
+#: tools/essentials/src/text_toolbox_ui.rs:465
+msgid "Format JSON"
+msgstr ""
+
+#: tools/essentials/src/text_toolbox_ui.rs:270
+msgid "Formatting JSON..."
+msgstr ""
+
+#: tools/essentials/src/unit_converter_ui.rs:269
+msgid "From unit"
+msgstr ""
+
+#: tools/essentials/src/calculator_ui.rs:178
+msgid ""
+"GTK 4 has no cross-desktop keep-above API. GNOME and X11 have no public API; "
+"wlr-layer-shell compositors can support it."
+msgstr ""
+
+#: apps/ittai/src/dashboard.rs:972
+msgid "Global shortcut"
+msgstr ""
+
+#: tools/quick/src/color_ui.rs:110
+msgid "HEX"
+msgstr ""
+
+#: tools/quick/src/color_ui.rs:110
+msgid "HSL"
+msgstr ""
+
+#: tools/monitor/src/ui.rs:177
+msgid "Hardware"
+msgstr ""
+
+#: tools/quick/src/qr_ui.rs:113
+msgid "Hidden network"
+msgstr ""
+
+#: tools/essentials/src/calculator_ui.rs:294
+msgid "History"
+msgstr ""
+
+#: tools/essentials/src/calculator_ui.rs:387
+msgid "History cleared"
+msgstr ""
+
+#: apps/ittai/src/dashboard.rs:48
 msgid "Home"
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:847
-msgid "Install plugins that extend ittai with the same tool schema."
+#: tools/monitor/src/ui.rs:409
+msgid "Host name"
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:862
-msgid "Installed Plugins"
+#: tools/files/src/folder_size_ui.rs:231 tools/files/src/folder_size_ui.rs:296
+msgid "Hover a cell for details; click a folder to drill down"
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:576
-msgid "Last used"
+#: tools/files/src/duplicates_ui.rs:69
+msgid "Ignore files smaller than this many bytes"
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:225
-msgid "Launched"
+#: tools/quick/src/qr_ui.rs:511
+msgid "Image copied to the clipboard"
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:578
-msgid "Launches"
+#: tools/quick/src/qr_ui.rs:631
+msgid "Image file is too large to scan"
 msgstr ""
 
-#: tools/core/src/about_ui.rs:73
+#: tools/quick/src/qr_ui.rs:646
+msgid "Image is too large to scan"
+msgstr ""
+
+#: tools/essentials/src/notes_ui.rs:457 tools/essentials/src/notes_ui.rs:459
+msgid "Import notes from folder"
+msgstr ""
+
+#: tools/essentials/src/notes_ui.rs:386
+msgid "Imported"
+msgstr ""
+
+#: tools/essentials/src/notes_ui.rs:233
+msgid "In trash. Notes stay here for 30 days."
+msgstr ""
+
+#: tools/files/src/folder_size_ui.rs:177
+msgid "Include hidden files"
+msgstr ""
+
+#: tools/essentials/src/text_toolbox_ui.rs:281
+#: tools/essentials/src/text_toolbox_ui.rs:298
+msgid "Invalid JSON:"
+msgstr ""
+
+#: tools/files/src/common.rs:67
+msgid ""
+"Ittai runs in a sandbox here. Choose a folder with the system file chooser; "
+"the desktop portal grants access to the folder you pick."
+msgstr ""
+
+#: tools/essentials/src/text_toolbox_ui.rs:296
+msgid "JSON is valid"
+msgstr ""
+
+#: tools/files/src/renamer_ui.rs:114
+msgid "Keep case"
+msgstr ""
+
+#: tools/files/src/duplicates_ui.rs:72
+msgid "Keep in folder"
+msgstr ""
+
+#: tools/files/src/duplicates_ui.rs:72
+msgid "Keep newest"
+msgstr ""
+
+#: tools/files/src/duplicates_ui.rs:72
+msgid "Keep oldest"
+msgstr ""
+
+#: tools/files/src/duplicates_ui.rs:94
+msgid "Keep rule"
+msgstr ""
+
+#: tools/essentials/src/pomodoro_ui.rs:561
+msgid "Keep running"
+msgstr ""
+
+#: tools/essentials/src/pomodoro_ui.rs:554
+msgid "Keep the timer running?"
+msgstr ""
+
+#: tools/monitor/src/ui.rs:407
+msgid "Kernel"
+msgstr ""
+
+#: tools/quick/src/emoji_ui.rs:272
+msgid "KiB loaded on first use"
+msgstr ""
+
+#: tools/files/src/folder_size_ui.rs:246
+msgid "Largest files"
+msgstr ""
+
+#: tools/files/src/folder_size_ui.rs:245
+msgid "Largest folders"
+msgstr ""
+
+#: tools/essentials/src/pomodoro_ui.rs:205
+msgid "Last 7 days:"
+msgstr ""
+
+#: tools/quick/src/qr_ui.rs:128
+msgid "Last name"
+msgstr ""
+
+#: apps/ittai/src/launcher_ui.rs:132
+msgid "Launcher results"
+msgstr ""
+
+#: tools/core/src/about_ui.rs:67
 msgid "License"
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:649 crates/ittai-ui/examples/gallery.rs:101
+#: apps/ittai/src/dashboard.rs:1031
+msgid "License: MIT OR Apache-2.0"
+msgstr ""
+
+#: apps/ittai/src/dashboard.rs:920 tools/quick/src/emoji_ui.rs:86
 msgid "Light"
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:867
+#: tools/essentials/src/text_toolbox_ui.rs:132
+msgid "Lines"
+msgstr ""
+
+#: tools/essentials/src/notes_ui.rs:289
+msgid "Live Markdown styling"
+msgstr ""
+
+#: tools/monitor/src/ui.rs:307
+msgid "Load average:"
+msgstr ""
+
+#: tools/essentials/src/world_clock_ui.rs:283
+msgid "Loading all IANA zones..."
+msgstr ""
+
+#: tools/monitor/src/ui.rs:415
+msgid "Logical CPUs"
+msgstr ""
+
+#: tools/monitor/src/ui.rs:411
+msgid "Machine"
+msgstr ""
+
+#: tools/essentials/src/text_toolbox_ui.rs:477
+#: tools/essentials/src/text_toolbox_ui.rs:529
+msgid "Markdown preview"
+msgstr ""
+
+#: tools/quick/src/emoji_ui.rs:88
+msgid "Medium"
+msgstr ""
+
+#: tools/quick/src/emoji_ui.rs:89
+msgid "Medium-Dark"
+msgstr ""
+
+#: tools/quick/src/emoji_ui.rs:87
+msgid "Medium-Light"
+msgstr ""
+
+#: tools/essentials/src/world_clock_ui.rs:563
+msgid "Meeting planner"
+msgstr ""
+
+#: tools/monitor/src/ui.rs:157 tools/monitor/src/ui.rs:196
+msgid "Memory"
+msgstr ""
+
+#: tools/monitor/src/ui.rs:335
+msgid "Memory used:"
+msgstr ""
+
+#: tools/files/src/duplicates_ui.rs:89
+msgid "Minimum size (bytes)"
+msgstr ""
+
+#: tools/essentials/src/text_toolbox_ui.rs:329
+msgid "Monospace editor"
+msgstr ""
+
+#: tools/files/src/folder_size_ui.rs:238
+msgid "Move to Trash"
+msgstr ""
+
+#: tools/essentials/src/notes_ui.rs:718
+msgid "Moved to trash"
+msgstr ""
+
+#: apps/ittai/src/dashboard.rs:1115
+msgid "NO ACCOUNT. NO CLOUD."
+msgstr ""
+
+#: tools/monitor/src/ui.rs:196
+msgid "Name"
+msgstr ""
+
+#: tools/quick/src/color_ui.rs:145
+msgid "Named palettes"
+msgstr ""
+
+#: tools/monitor/src/ui.rs:169 tools/quick/src/qr_ui.rs:114
+msgid "Network"
+msgstr ""
+
+#: tools/files/src/renamer_ui.rs:112
+msgid "New extension, empty keeps it"
+msgstr ""
+
+#: tools/essentials/src/notes_ui.rs:439 tools/essentials/src/notes_ui.rs:440
+msgid "New note"
+msgstr ""
+
+#: tools/quick/src/color_ui.rs:154
+msgid "New palette name"
+msgstr ""
+
+#: tools/quick/src/qr_ui.rs:685
+msgid "No clipboard available"
+msgstr ""
+
+#: tools/quick/src/color_ui.rs:666
+msgid "No colors in this palette yet"
+msgstr ""
+
+#: tools/essentials/src/unit_converter_ui.rs:299
 msgid ""
-"Loading external executables depends on the plugin manifest and plugin "
-"loader, which are not implemented. The ittai-plugin-sdk crate shares "
-"ToolSpec, theme and launch helpers with tool packs for that step."
+"No currency conversion: exchange rates need the network. Data storage units "
+"are labeled decimal (1000) or binary (1024)."
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:787
-msgid "Main navigation"
+#: tools/files/src/renamer_ui.rs:121
+msgid "No date prefix"
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:885
-msgid "No favorites yet"
+#: tools/quick/src/qr_ui.rs:257
+msgid "No history yet"
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:853
-msgid "No plugin catalog yet"
+#: tools/essentials/src/world_clock_ui.rs:212
+msgid "No hour in the next 24 hours has all clocks inside working hours."
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:869
-msgid "No plugins installed"
+#: tools/quick/src/qr_ui.rs:506
+msgid "No image to copy yet"
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:548
-msgid "No recent activity"
+#: tools/essentials/src/world_clock_ui.rs:277
+msgid "No matching city or zone"
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:333
-msgid "No root"
+#: tools/monitor/src/ui.rs:368
+msgid "No mounted filesystems could be read"
+msgstr ""
+
+#: tools/monitor/src/ui.rs:392
+msgid "No network interfaces could be read"
+msgstr ""
+
+#: tools/essentials/src/notes_ui.rs:203
+msgid "No note selected"
+msgstr ""
+
+#: tools/essentials/src/notes_ui.rs:539
+msgid "No note selected. Press Ctrl+N or use New note to write one."
+msgstr ""
+
+#: crates/ittai-ui/src/plan_preview.rs:147
+#: crates/ittai-ui/src/plan_preview.rs:368
+msgid "No operations yet"
+msgstr ""
+
+#: tools/quick/src/color_ui.rs:445
+msgid "No palettes yet"
 msgstr ""
 
 #: crates/ittai-core/src/i18n.rs:36
@@ -244,26 +1139,77 @@ msgid_plural "No tools"
 msgstr[0] ""
 msgstr[1] ""
 
-#: apps/ittai-dashboard/src/lib.rs:455
-msgid "No tools are installed yet."
+#: apps/ittai/src/dashboard.rs:404
+msgid "No tools match your search."
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:466
-msgid "No tools match your search"
+#: tools/quick/src/qr_ui.rs:527 tools/quick/src/qr_ui.rs:566
+msgid "No valid QR content yet"
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:459
-msgid "Nothing matched"
+#: crates/ittai-ui/src/plan_preview.rs:46
+msgid "Note"
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:332
-msgid "Offline first"
+#: tools/essentials/src/notes_ui.rs:531
+msgid "Note body"
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:742
-msgid ""
-"Offline first, private by default. Run `ittai doctor` in a terminal to "
-"inspect desktop capabilities and missing dependencies."
+#: tools/essentials/src/notes_ui.rs:737
+msgid "Note restored"
+msgstr ""
+
+#: tools/essentials/src/notes_ui.rs:522
+msgid "Note title"
+msgstr ""
+
+#: crates/ittai-ui/src/plan_preview.rs:336
+msgid "Notes"
+msgstr ""
+
+#: apps/ittai/src/dashboard.rs:893
+msgid "Nothing here yet."
+msgstr ""
+
+#: tools/quick/src/qr_ui.rs:735
+msgid "Nothing scanned yet"
+msgstr ""
+
+#: tools/files/src/common.rs:186
+msgid "Nothing to apply"
+msgstr ""
+
+#: tools/essentials/src/calculator_ui.rs:370
+#: tools/essentials/src/unit_converter_ui.rs:408
+msgid "Nothing to copy"
+msgstr ""
+
+#: tools/quick/src/qr_ui.rs:309
+msgid "Nothing to save yet"
+msgstr ""
+
+#: tools/files/src/common.rs:289
+msgid "Nothing to undo"
+msgstr ""
+
+#: tools/files/src/renamer_ui.rs:132
+msgid "Number after name"
+msgstr ""
+
+#: tools/essentials/src/unit_converter_ui.rs:119
+msgid "Number is too large"
+msgstr ""
+
+#: apps/ittai/src/dashboard.rs:568
+msgid "OFFLINE FIRST / NO ACCOUNT"
+msgstr ""
+
+#: tools/quick/src/color_ui.rs:110
+msgid "OKLCH"
+msgstr ""
+
+#: tools/monitor/src/ui.rs:405
+msgid "OS"
 msgstr ""
 
 #: crates/ittai-core/src/i18n.rs:37
@@ -272,197 +1218,949 @@ msgid_plural "Many tools"
 msgstr[0] ""
 msgstr[1] ""
 
-#: apps/ittai-dashboard/src/lib.rs:871
-msgid ""
-"Only built-in packs such as ittai-tools-core are available. Installed "
-"plugins will be listed here once the loader exists."
+#: tools/monitor/src/ui.rs:507
+msgid "Only processes owned by your user can be ended. No root is used."
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:549
-msgid ""
-"Open All Tools and launch a tool. It will appear here with its last used "
-"time."
+#: crates/ittai-core/src/provider.rs:146
+msgid "Open"
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:356
-msgid ""
-"Open All Tools and start typing a name, keyword, category, or a word with a "
-"small typo."
+#: tools/files/src/folder_size_ui.rs:237
+msgid "Open in file manager"
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:887
-msgid ""
-"Open All Tools to launch a tool. A star action on each tool will add "
-"favorites here when it is available."
+#: crates/ittai-ui/src/plan_preview.rs:332
+msgid "Operations"
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:846
+#: tools/quick/src/qr_ui.rs:129
+msgid "Organization"
+msgstr ""
+
+#: tools/essentials/src/world_clock_ui.rs:207
+msgid "Overlapping working hours in the next 24 hours:"
+msgstr ""
+
+#: tools/monitor/src/ui.rs:196
+msgid "PID"
+msgstr ""
+
+#: apps/ittai/src/dashboard.rs:1073
+msgid "PRIVATE TOOLBOX"
+msgstr ""
+
+#: tools/files/src/renamer_ui.rs:165
+msgid "Padding"
+msgstr ""
+
+#: tools/quick/src/color_ui.rs:484
+msgid "Palette created"
+msgstr ""
+
+#: tools/quick/src/qr_ui.rs:115
+msgid "Password"
+msgstr ""
+
+#: tools/monitor/src/ui.rs:620
+msgid "Paused: refresh runs only while the window is visible and focused"
+msgstr ""
+
+#: tools/quick/src/qr_ui.rs:130
+msgid "Phone"
+msgstr ""
+
+#: tools/quick/src/color_ui.rs:302
+msgid "Pick a color on the screen..."
+msgstr ""
+
+#: tools/quick/src/color_ui.rs:95
+msgid "Pick from screen"
+msgstr ""
+
+#: tools/quick/src/color_ui.rs:316
+msgid "Picked color"
+msgstr ""
+
+#: tools/essentials/src/notes_ui.rs:230 tools/essentials/src/notes_ui.rs:547
+msgid "Pin"
+msgstr ""
+
+#: tools/essentials/src/notes_ui.rs:127
+msgid "Pinned"
+msgstr ""
+
+#: tools/files/src/common.rs:293
+msgid "Plan"
+msgstr ""
+
+#: crates/ittai-ui/src/plan_preview.rs:268
+msgid "Planned file operations"
+msgstr ""
+
+#: tools/files/src/organizer_ui.rs:124
+msgid "Planned operations"
+msgstr ""
+
+#: tools/files/src/renamer_ui.rs:233
+msgid "Planned renames"
+msgstr ""
+
+#: crates/ittai-core/src/provider.rs:142
+msgid "Plugin"
+msgstr ""
+
+#: apps/ittai/src/dashboard.rs:50 apps/ittai/src/dashboard.rs:887
 msgid "Plugin Store"
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:851
-msgid ""
-"Plugin Store depends on the plugin manifest and plugin loader from a later "
-"prompt. No plugin catalog or network source is configured in this build."
+#: apps/ittai/src/dashboard.rs:894
+msgid "Plugins will show up here when they are ready."
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:849
-msgid "Plugin packages are not supported yet"
+#: tools/essentials/src/pomodoro_ui.rs:384
+msgid "Pomodoro"
 msgstr ""
 
-#: tools/core/src/about_ui.rs:76
+#: tools/essentials/src/pomodoro_ui.rs:333
+msgid "Pomodoro preferences"
+msgstr ""
+
+#: tools/essentials/src/calculator_ui.rs:419
+#: tools/essentials/src/notes_ui.rs:788 tools/essentials/src/pomodoro_ui.rs:528
+#: tools/essentials/src/text_toolbox_ui.rs:609
+#: tools/essentials/src/unit_converter_ui.rs:414
+#: tools/essentials/src/world_clock_ui.rs:636
+msgid "Preferences"
+msgstr ""
+
+#: tools/files/src/renamer_ui.rs:108 tools/files/src/renamer_ui.rs:142
+msgid "Prefix"
+msgstr ""
+
+#: tools/essentials/src/text_toolbox_ui.rs:89
+msgid "Preview is limited to the first 200,000 characters."
+msgstr ""
+
+#: tools/quick/src/qr_ui.rs:444
+msgid "Preview updated"
+msgstr ""
+
+#: tools/core/src/about_ui.rs:70
 msgid "Privacy"
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:349
-msgid "Quick start"
+#: tools/monitor/src/ui.rs:504
+msgid "Process"
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:514
-msgid "Recent Activity"
+#: tools/monitor/src/ui.rs:425
+msgid "Process list hidden in the Flatpak sandbox"
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:720 crates/ittai-ui/examples/gallery.rs:152
+#: tools/monitor/src/ui.rs:183
+msgid "Process list is limited inside Flatpak"
+msgstr ""
+
+#: tools/monitor/src/ui.rs:252 tools/monitor/src/ui.rs:459
+msgid "Processes"
+msgstr ""
+
+#: tools/quick/src/qr_ui.rs:228
+msgid "QR Studio"
+msgstr ""
+
+#: tools/essentials/src/notes_ui.rs:408
+msgid "Quick Notes"
+msgstr ""
+
+#: tools/essentials/src/notes_ui.rs:310
+msgid "Quick Notes preferences"
+msgstr ""
+
+#: tools/quick/src/color_ui.rs:110
+msgid "RGB"
+msgstr ""
+
+#: tools/essentials/src/calculator_ui.rs:248
+msgid "Radians"
+msgstr ""
+
+#: tools/files/src/common.rs:110 tools/quick/src/color_ui.rs:129
+#: tools/quick/src/qr_ui.rs:176
+msgid "Ready"
+msgstr ""
+
+#: tools/essentials/src/pomodoro_ui.rs:173
+msgid "Ready to focus."
+msgstr ""
+
+#: apps/ittai/src/dashboard.rs:855
+msgid "Recent"
+msgstr ""
+
+#: tools/quick/src/color_ui.rs:136
+msgid "Recent colors"
+msgstr ""
+
+#: tools/quick/src/qr_ui.rs:215
+msgid "Recent history"
+msgstr ""
+
+#: tools/quick/src/emoji_ui.rs:94
+msgid "Recents"
+msgstr ""
+
+#: tools/files/src/duplicates_ui.rs:206
+msgid "Reclaimable"
+msgstr ""
+
+#: apps/ittai/src/dashboard.rs:954
 msgid "Reduce motion"
 msgstr ""
 
-#: crates/ittai-ui/examples/gallery.rs:252
-#: crates/ittai-ui/examples/gallery.rs:327
-msgid "Sample toast message"
+#: tools/monitor/src/ui.rs:264
+msgid "Refresh (s)"
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:393
+#: tools/monitor/src/ui.rs:262
+msgid "Refresh interval in seconds"
+msgstr ""
+
+#: tools/essentials/src/text_toolbox_ui.rs:315
 msgid ""
-"Search by name, keyword, category, or a close spelling. Tools you launch "
-"more often rank first."
+"Refresh the Markdown preview after you stop typing. Large previews are "
+"limited to 200,000 characters."
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:400 crates/ittai-ui/examples/gallery.rs:245
+#: tools/monitor/src/ui.rs:627
+msgid "Refreshing"
+msgstr ""
+
+#: tools/files/src/renamer_ui.rs:106
+msgid "Regular expression"
+msgstr ""
+
+#: tools/essentials/src/world_clock_ui.rs:137
+#: tools/essentials/src/world_clock_ui.rs:138
+msgid "Remove clock"
+msgstr ""
+
+#: tools/essentials/src/text_toolbox_ui.rs:422
+msgid "Remove duplicate lines"
+msgstr ""
+
+#: tools/quick/src/emoji_ui.rs:371
+msgid "Removed from favorites"
+msgstr ""
+
+#: tools/essentials/src/text_toolbox_ui.rs:424
+msgid "Removing duplicate lines..."
+msgstr ""
+
+#: tools/files/src/renamer_ui.rs:140
+msgid "Replace"
+msgstr ""
+
+#: tools/files/src/renamer_ui.rs:104
+msgid "Replace with"
+msgstr ""
+
+#: tools/essentials/src/notes_ui.rs:553
+msgid "Restore"
+msgstr ""
+
+#: tools/files/src/organizer_ui.rs:75
+msgid "Restore defaults"
+msgstr ""
+
+#: apps/ittai/src/dashboard.rs:755
+msgid "Results"
+msgstr ""
+
+#: tools/files/src/duplicates_ui.rs:384
+msgid "Results may be incomplete"
+msgstr ""
+
+#: tools/files/src/folder_size_ui.rs:456
+msgid "Review the Trash operation and confirm with Apply"
+msgstr ""
+
+#: tools/files/src/organizer_ui.rs:54
+msgid "Rules (TOML)"
+msgstr ""
+
+#: tools/files/src/organizer_ui.rs:183
+msgid "Rules saved"
+msgstr ""
+
+#: tools/essentials/src/notes_ui.rs:119
+msgid "Save failed"
+msgstr ""
+
+#: tools/essentials/src/calculator_ui.rs:132
+msgid "Save history"
+msgstr ""
+
+#: tools/files/src/organizer_ui.rs:74
+msgid "Save rules"
+msgstr ""
+
+#: tools/quick/src/qr_ui.rs:166
+msgid "Save to history"
+msgstr ""
+
+#: tools/essentials/src/notes_ui.rs:115 tools/essentials/src/notes_ui.rs:235
+#: tools/essentials/src/notes_ui.rs:272
+msgid "Saved"
+msgstr ""
+
+#: tools/quick/src/qr_ui.rs:534
+msgid "Saved PNG"
+msgstr ""
+
+#: tools/quick/src/qr_ui.rs:573
+msgid "Saved SVG"
+msgstr ""
+
+#: tools/quick/src/color_ui.rs:535 tools/quick/src/color_ui.rs:570
+msgid "Saved palette"
+msgstr ""
+
+#: tools/quick/src/qr_ui.rs:320
+msgid "Saved to history"
+msgstr ""
+
+#: tools/files/src/folder_size_ui.rs:181
+msgid "Scan"
+msgstr ""
+
+#: tools/quick/src/qr_ui.rs:183
+msgid "Scan a QR code"
+msgstr ""
+
+#: tools/files/src/duplicates_ui.rs:383 tools/files/src/folder_size_ui.rs:640
+msgid "Scan cancelled"
+msgstr ""
+
+#: tools/quick/src/qr_ui.rs:191
+msgid "Scan clipboard image"
+msgstr ""
+
+#: tools/files/src/duplicates_ui.rs:390 tools/files/src/folder_size_ui.rs:647
+msgid "Scan failed"
+msgstr ""
+
+#: tools/files/src/duplicates_ui.rs:82
+msgid "Scan for duplicates"
+msgstr ""
+
+#: tools/quick/src/qr_ui.rs:190
+msgid "Scan image file"
+msgstr ""
+
+#: tools/quick/src/qr_ui.rs:755
+msgid "Scanned"
+msgstr ""
+
+#: tools/quick/src/qr_ui.rs:733
+msgid "Scanned text copied"
+msgstr ""
+
+#: tools/files/src/duplicates_ui.rs:313 tools/files/src/folder_size_ui.rs:536
+msgid "Scanning..."
+msgstr ""
+
+#: tools/quick/src/color_ui.rs:321
+msgid "Screen color pick failed"
+msgstr ""
+
+#: tools/quick/src/color_ui.rs:54
+msgid "Screen color picking is not available"
+msgstr ""
+
+#: tools/essentials/src/world_clock_ui.rs:550
+msgid "Search city or zone"
+msgstr ""
+
+#: tools/essentials/src/world_clock_ui.rs:549
+msgid "Search city or zone, e.g. Tokyo"
+msgstr ""
+
+#: tools/quick/src/emoji_ui.rs:75
+msgid "Search emoji by name or keyword"
+msgstr ""
+
+#: tools/essentials/src/notes_ui.rs:433 tools/essentials/src/notes_ui.rs:434
+msgid "Search notes"
+msgstr ""
+
+#: apps/ittai/src/dashboard.rs:591 apps/ittai/src/dashboard.rs:797
+#: apps/ittai/src/launcher_ui.rs:109
 msgid "Search tools"
 msgstr ""
 
-#: crates/ittai-ui/examples/gallery.rs:254
-msgid "Secondary button"
+#: apps/ittai/src/dashboard.rs:794
+msgid "Search tools, for example rename or QR"
 msgstr ""
 
-#: crates/ittai-ui/examples/gallery.rs:200
-msgid "Section header"
+#: tools/quick/src/color_ui.rs:187
+msgid "Second color, for example #FFFFFF"
 msgstr ""
 
-#: crates/ittai-ui/examples/gallery.rs:202
-msgid "SectionHeader with title, subtitle and a trailing badge."
+#: tools/quick/src/qr_ui.rs:116
+msgid "Security"
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:641
+#: tools/files/src/common.rs:80
+msgid "Select"
+msgstr ""
+
+#: tools/quick/src/emoji_ui.rs:363
+msgid "Select a character first"
+msgstr ""
+
+#: tools/monitor/src/ui.rs:488
+msgid "Select a process first"
+msgstr ""
+
+#: tools/essentials/src/text_toolbox_ui.rs:392
+#: tools/files/src/renamer_ui.rs:118
+msgid "Sentence case"
+msgstr ""
+
+#: tools/essentials/src/text_toolbox_ui.rs:134
+msgid "Sentences"
+msgstr ""
+
+#: apps/ittai/src/dashboard.rs:51 apps/ittai/src/dashboard.rs:909
 msgid "Settings"
 msgstr ""
 
-#: crates/ittai-ui/examples/gallery.rs:251
-msgid "Show toast"
+#: apps/ittai/src/dashboard.rs:1007
+msgid "Shortcut binding requested. The desktop may ask you to confirm."
 msgstr ""
 
-#: crates/ittai-ui/examples/gallery.rs:126
-msgid "Solid"
+#: tools/essentials/src/world_clock_ui.rs:363
+msgid "Show clocks in 24-hour time. Turn off for 12-hour time with AM and PM."
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:649 crates/ittai-ui/examples/gallery.rs:101
+#: tools/essentials/src/unit_converter_ui.rs:203
+msgid "Show conversion details"
+msgstr ""
+
+#: tools/essentials/src/calculator_ui.rs:159
+msgid "Show on-screen buttons for touch and mouse use."
+msgstr ""
+
+#: tools/essentials/src/unit_converter_ui.rs:204
+msgid "Show the full equation under the result."
+msgstr ""
+
+#: tools/files/src/folder_size_ui.rs:579
+msgid "Size"
+msgstr ""
+
+#: tools/files/src/organizer_ui.rs:209
+msgid "Smart File Organizer"
+msgstr ""
+
+#: tools/files/src/duplicates_ui.rs:375 tools/files/src/folder_size_ui.rs:632
+msgid "Some folders or files could not be read"
+msgstr ""
+
+#: tools/essentials/src/text_toolbox_ui.rs:449
+msgid "Sort A-Z"
+msgstr ""
+
+#: tools/essentials/src/text_toolbox_ui.rs:457
+msgid "Sort Z-A"
+msgstr ""
+
+#: tools/essentials/src/text_toolbox_ui.rs:451
+#: tools/essentials/src/text_toolbox_ui.rs:459
+msgid "Sorting lines..."
+msgstr ""
+
+#: tools/files/src/renamer_ui.rs:159
+msgid "Start"
+msgstr ""
+
+#: tools/essentials/src/pomodoro_ui.rs:435
+msgid "Start focus"
+msgstr ""
+
+#: tools/files/src/folder_size_ui.rs:176
+msgid "Stay on one filesystem"
+msgstr ""
+
+#: tools/files/src/renamer_ui.rs:162
+msgid "Step"
+msgstr ""
+
+#: tools/essentials/src/pomodoro_ui.rs:438
+msgid "Stop"
+msgstr ""
+
+#: tools/essentials/src/pomodoro_ui.rs:560
+msgid "Stop timer"
+msgstr ""
+
+#: tools/quick/src/qr_ui.rs:173
+msgid "Store Wi-Fi passwords in history"
+msgstr ""
+
+#: tools/essentials/src/calculator_ui.rs:133
+msgid "Store recent calculations locally. Turn off to stop recording."
+msgstr ""
+
+#: tools/essentials/src/notes_ui.rs:290
+msgid "Style headings, emphasis, code and links in the editor."
+msgstr ""
+
+#: tools/quick/src/qr_ui.rs:140
+msgid "Subject"
+msgstr ""
+
+#: tools/files/src/renamer_ui.rs:110 tools/files/src/renamer_ui.rs:143
+msgid "Suffix"
+msgstr ""
+
+#: tools/essentials/src/unit_converter_ui.rs:273
+#: tools/essentials/src/unit_converter_ui.rs:275
+msgid "Swap units"
+msgstr ""
+
+#: tools/monitor/src/ui.rs:339
+msgid "Swap used:"
+msgstr ""
+
+#: apps/ittai/src/dashboard.rs:920
 msgid "System"
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:883
-msgid ""
-"The favorites table exists in SQLite, but no action writes to it yet. "
-"Marking tools depends on the tool detail page and quick actions from a later "
-"prompt."
+#: tools/monitor/src/ui.rs:256
+msgid "System Monitor"
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:656 crates/ittai-ui/examples/gallery.rs:110
+#: apps/ittai/src/dashboard.rs:949
+msgid "System follows the desktop light or dark preference."
+msgstr ""
+
+#: tools/quick/src/qr_ui.rs:78 tools/quick/src/qr_ui.rs:105
+msgid "Text"
+msgstr ""
+
+#: tools/essentials/src/text_toolbox_ui.rs:369
+msgid "Text Toolbox"
+msgstr ""
+
+#: tools/essentials/src/text_toolbox_ui.rs:352
+msgid "Text Toolbox preferences"
+msgstr ""
+
+#: tools/essentials/src/text_toolbox_ui.rs:514
+msgid "Text editor"
+msgstr ""
+
+#: tools/essentials/src/world_clock_ui.rs:71
+msgid "That zone is already saved"
+msgstr ""
+
+#: tools/monitor/src/ui.rs:185
+msgid ""
+"The Flatpak sandbox uses a private pid namespace, so /proc shows only a "
+"small set of processes. Instead of a misleadingly short list, the process "
+"view is hidden here. CPU, memory, disks, network and hardware values are "
+"still real."
+msgstr ""
+
+#: tools/quick/src/common.rs:98
+msgid "The chosen location has no local path"
+msgstr ""
+
+#: tools/quick/src/qr_ui.rs:714
+msgid "The clipboard does not contain an image"
+msgstr ""
+
+#: tools/quick/src/color_ui.rs:56
+msgid ""
+"The desktop portal PickColor call failed or is not available here. Manual "
+"HEX entry and the color dialog still work."
+msgstr ""
+
+#: tools/essentials/src/pomodoro_ui.rs:556
+msgid ""
+"The timer process can keep the countdown and notify you at the end of each "
+"phase while this window is closed."
+msgstr ""
+
+#: apps/ittai/src/dashboard.rs:928 apps/ittai/src/dashboard.rs:948
 msgid "Theme"
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:642
-msgid ""
-"Theme, accent, glass and motion apply live and are saved in settings.toml."
+#: tools/essentials/src/notes_ui.rs:750
+msgid "This note will be removed from the trash and cannot be recovered."
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:365
-msgid ""
-"Theme, accent, glass and motion live in Settings and are saved in "
-"settings.toml."
+#: crates/ittai-ui/src/tool_window.rs:72
+msgid "This tool could not start"
 msgstr ""
 
-#: tools/core/src/about_ui.rs:79
+#: tools/core/src/about_ui.rs:73
 msgid "This window"
 msgstr ""
 
-#: tools/core/src/about_ui.rs:75
+#: tools/essentials/src/pomodoro_ui.rs:155
+msgid "Timer is running in the background process."
+msgstr ""
+
+#: tools/essentials/src/world_clock_ui.rs:222
+msgid "Times shown in"
+msgstr ""
+
+#: tools/essentials/src/notes_ui.rs:521
+msgid "Title"
+msgstr ""
+
+#: tools/essentials/src/text_toolbox_ui.rs:391
+#: tools/files/src/renamer_ui.rs:117
+msgid "Title Case"
+msgstr ""
+
+#: tools/quick/src/qr_ui.rs:139
+msgid "To"
+msgstr ""
+
+#: tools/essentials/src/unit_converter_ui.rs:280
+msgid "To unit"
+msgstr ""
+
+#: apps/ittai/src/dashboard.rs:312 apps/ittai/src/dashboard.rs:313
+#: tools/quick/src/emoji_ui.rs:162
+msgid "Toggle favorite"
+msgstr ""
+
+#: crates/ittai-ui/src/tool_runtime.rs:265
+msgid "Tool error"
+msgstr ""
+
+#: tools/core/src/about_ui.rs:69
 msgid "Toolkit"
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:515
-msgid "Tools you launch from the dashboard, newest first."
+#: tools/monitor/src/ui.rs:305
+msgid "Total CPU:"
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:879
-msgid "Tools you mark as favorites will stay within easy reach."
+#: tools/files/src/folder_size_ui.rs:597
+msgid "Total size"
 msgstr ""
 
-#: crates/ittai-ui/examples/gallery.rs:126
-msgid "Translucent only"
+#: tools/files/src/folder_size_ui.rs:641
+msgid "Totals are partial"
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:461
-msgid "Try a shorter word or a category."
+#: tools/essentials/src/text_toolbox_ui.rs:345
+msgid ""
+"Transforms run on a worker thread. Use Cancel to stop a long operation and "
+"keep the original text."
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:721 crates/ittai-ui/examples/gallery.rs:153
-msgid "Turn off non-essential animations and transitions."
+#: crates/ittai-ui/src/plan_preview.rs:62 tools/essentials/src/notes_ui.rs:445
+#: tools/essentials/src/notes_ui.rs:446
+msgid "Trash"
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:687
-msgid "Used for active rows, focus rings, badges and primary buttons."
+#: tools/essentials/src/notes_ui.rs:674
+msgid "Trash keeps deleted notes for 30 days."
 msgstr ""
 
-#: tools/core/src/about_ui.rs:72
+#: tools/files/src/duplicates_ui.rs:208
+msgid "Trash operations"
+msgstr ""
+
+#: tools/files/src/folder_size_ui.rs:247
+msgid "Treemap"
+msgstr ""
+
+#: tools/essentials/src/text_toolbox_ui.rs:430
+msgid "Trim lines"
+msgstr ""
+
+#: tools/essentials/src/text_toolbox_ui.rs:432
+msgid "Trimming lines..."
+msgstr ""
+
+#: apps/ittai/src/dashboard.rs:955
+msgid "Turn off transitions and other non-essential motion."
+msgstr ""
+
+#: tools/essentials/src/calculator_ui.rs:218
+msgid "Type an expression, e.g. 200 + 10%"
+msgstr ""
+
+#: tools/essentials/src/text_toolbox_ui.rs:389
+#: tools/files/src/renamer_ui.rs:116
+msgid "UPPER CASE"
+msgstr ""
+
+#: tools/quick/src/qr_ui.rs:77 tools/quick/src/qr_ui.rs:100
+msgid "URL"
+msgstr ""
+
+#: tools/files/src/common.rs:294
+msgid "Undo"
+msgstr ""
+
+#: tools/files/src/duplicates_ui.rs:425 tools/files/src/folder_size_ui.rs:684
+#: tools/files/src/organizer_ui.rs:222 tools/files/src/renamer_ui.rs:345
+msgid "Undo finished"
+msgstr ""
+
+#: tools/files/src/duplicates_ui.rs:417 tools/files/src/folder_size_ui.rs:674
+#: tools/files/src/organizer_ui.rs:214 tools/files/src/renamer_ui.rs:335
+msgid "Undo last"
+msgstr ""
+
+#: tools/files/src/common.rs:292
+msgid "Undo the last applied plan?"
+msgstr ""
+
+#: tools/files/src/common.rs:305
+msgid "Undoing..."
+msgstr ""
+
+#: tools/essentials/src/unit_converter_ui.rs:232
+msgid "Unit Converter"
+msgstr ""
+
+#: tools/essentials/src/unit_converter_ui.rs:222
+msgid "Unit Converter preferences"
+msgstr ""
+
+#: tools/quick/src/color_ui.rs:676 tools/quick/src/qr_ui.rs:439
+msgid "Unnamed"
+msgstr ""
+
+#: tools/essentials/src/notes_ui.rs:230
+msgid "Unpin"
+msgstr ""
+
+#: tools/essentials/src/notes_ui.rs:84
+msgid "Unsaved changes"
+msgstr ""
+
+#: tools/files/src/folder_size_ui.rs:216
+msgid "Up"
+msgstr ""
+
+#: tools/essentials/src/text_toolbox_ui.rs:313
+msgid "Update preview while typing"
+msgstr ""
+
+#: tools/monitor/src/ui.rs:311
+msgid "Uptime:"
+msgstr ""
+
+#: tools/essentials/src/text_toolbox_ui.rs:330
+msgid "Use a monospace font for the text editor."
+msgstr ""
+
+#: tools/essentials/src/text_toolbox_ui.rs:471
+msgid "Validate JSON"
+msgstr ""
+
+#: tools/essentials/src/text_toolbox_ui.rs:288
+msgid "Validating JSON..."
+msgstr ""
+
+#: tools/essentials/src/unit_converter_ui.rs:263
+msgid "Value"
+msgstr ""
+
+#: tools/essentials/src/unit_converter_ui.rs:260
+msgid "Value, e.g. 5"
+msgstr ""
+
+#: tools/core/src/about_ui.rs:66
 msgid "Version"
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:305
-msgid "Welcome to ittai"
+#: tools/quick/src/color_ui.rs:180
+msgid "WCAG contrast checker"
 msgstr ""
 
-#: crates/ittai-ui/examples/gallery.rs:185
-msgid "Widget gallery"
+#: tools/quick/src/qr_ui.rs:204
+msgid "Webcam scanning is not bundled"
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:777
-msgid "Workspace"
+#: tools/quick/src/qr_ui.rs:132
+msgid "Website"
 msgstr ""
 
-#: crates/ittai-ui/examples/gallery.rs:231
-msgid "card_list: glass card with 8 px padding for rows."
+#: tools/quick/src/qr_ui.rs:79
+msgid "Wi-Fi"
 msgstr ""
 
-#: crates/ittai-ui/examples/gallery.rs:224
-msgid "card_tight: glass card with 16 px padding."
+#: tools/quick/src/qr_ui.rs:608
+msgid "Wi-Fi passwords are removed from saved history entries"
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:772 crates/ittai-ui/examples/gallery.rs:180
-msgid "ittai app icon"
+#: tools/quick/src/qr_ui.rs:604
+msgid ""
+"Wi-Fi passwords will be kept in saved history entries until you turn this off"
 msgstr ""
 
-#: crates/ittai-ui/examples/gallery.rs:319
-msgid "ittai widget gallery"
+#: tools/essentials/src/text_toolbox_ui.rs:128
+msgid "Words"
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:151
-msgid "no data directory available"
+#: tools/essentials/src/world_clock_ui.rs:384
+#: tools/essentials/src/world_clock_ui.rs:388
+msgid "Work ends"
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:325 apps/ittai-dashboard/src/lib.rs:441
-msgid "tool"
+#: tools/essentials/src/world_clock_ui.rs:378
+#: tools/essentials/src/world_clock_ui.rs:382
+msgid "Work starts"
 msgstr ""
 
-#: apps/ittai-dashboard/src/lib.rs:327 apps/ittai-dashboard/src/lib.rs:441
+#: tools/essentials/src/text_toolbox_ui.rs:217
+msgid "Worker stopped unexpectedly"
+msgstr ""
+
+#: tools/files/src/duplicates_ui.rs:92 tools/files/src/folder_size_ui.rs:188
+msgid "Worker threads"
+msgstr ""
+
+#: tools/essentials/src/world_clock_ui.rs:428
+msgid ""
+"Working-hour ranges can wrap past midnight, for example 22 to 6. Zone data "
+"comes from the system time zone database."
+msgstr ""
+
+#: tools/essentials/src/world_clock_ui.rs:508
+msgid "World Clock"
+msgstr ""
+
+#: tools/essentials/src/world_clock_ui.rs:435
+msgid "World Clock preferences"
+msgstr ""
+
+#: tools/essentials/src/text_toolbox_ui.rs:395
+msgid "camelCase"
+msgstr ""
+
+#: tools/quick/src/emoji_ui.rs:270
+msgid "characters; bundled dataset"
+msgstr ""
+
+#: tools/quick/src/emoji_ui.rs:330
+msgid "copied and pasted"
+msgstr ""
+
+#: tools/quick/src/emoji_ui.rs:336
+msgid "copied to the clipboard"
+msgstr ""
+
+#: tools/files/src/duplicates_ui.rs:358
+msgid "copies"
+msgstr ""
+
+#: tools/monitor/src/ui.rs:380
+msgid "down"
+msgstr ""
+
+#: tools/essentials/src/unit_converter_ui.rs:137
+msgid "equals"
+msgstr ""
+
+#: tools/quick/src/color_ui.rs:224
+msgid "fail"
+msgstr ""
+
+#: apps/ittai/src/dashboard.rs:587
+msgid "find a tool"
+msgstr ""
+
+#: tools/monitor/src/ui.rs:362
+msgid "free:"
+msgstr ""
+
+#: tools/essentials/src/world_clock_ui.rs:208
+msgid "hours"
+msgstr ""
+
+#: tools/essentials/src/text_toolbox_ui.rs:394
+msgid "kebab-case"
+msgstr ""
+
+#: tools/essentials/src/text_toolbox_ui.rs:390
+#: tools/files/src/renamer_ui.rs:115
+msgid "lower case"
+msgstr ""
+
+#: tools/essentials/src/pomodoro_ui.rs:207
+msgid "minutes in"
+msgstr ""
+
+#: tools/essentials/src/notes_ui.rs:390
+msgid "note(s)"
+msgstr ""
+
+#: tools/files/src/common.rs:193
+msgid "operations"
+msgstr ""
+
+#: tools/quick/src/color_ui.rs:224
+msgid "pass"
+msgstr ""
+
+#: tools/files/src/duplicates_ui.rs:360
+msgid "reclaimable"
+msgstr ""
+
+#: tools/quick/src/emoji_ui.rs:268
+msgid "results from"
+msgstr ""
+
+#: tools/essentials/src/pomodoro_ui.rs:209
+msgid "sessions. Today:"
+msgstr ""
+
+#: crates/ittai-ui/src/plan_preview.rs:342
+msgid "showing first"
+msgstr ""
+
+#: tools/essentials/src/text_toolbox_ui.rs:393
+msgid "snake_case"
+msgstr ""
+
+#: crates/ittai-ui/src/plan_preview.rs:197 tools/essentials/src/notes_ui.rs:394
+msgid "to"
+msgstr ""
+
+#: apps/ittai/src/dashboard.rs:575
 msgid "tools"
+msgstr ""
+
+#: tools/monitor/src/ui.rs:384
+msgid "total rx"
+msgstr ""
+
+#: tools/monitor/src/ui.rs:386
+msgid "total tx"
+msgstr ""
+
+#: tools/monitor/src/ui.rs:399
+msgid "unknown"
+msgstr ""
+
+#: tools/essentials/src/calculator_ui.rs:173
+msgid "unknown compositor"
+msgstr ""
+
+#: tools/monitor/src/ui.rs:382
+msgid "up"
 msgstr ""

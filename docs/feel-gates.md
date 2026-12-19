@@ -24,7 +24,55 @@ The gate fails when the window is visible after more than 250 ms, when any
 stall of 50 ms or more is logged, when the script did not finish, or when the
 process does not exit within 15 s.
 
-## Final run
+## Run before F2 (baseline)
+
+Environment: Ubuntu 26.04, debug build, `GSK_RENDERER=cairo`, isolated Xvfb
+display.
+
+| Tool id | Window visible ms | Stalls | Result |
+|---|---|---|---|
+| about | 123 | 0 | pass |
+| bulk-renamer | 129 | 0 | pass |
+| calculator | 131 | 0 | pass |
+| color-picker | 140 | 0 | pass |
+| duplicate-finder | 133 | 0 | pass |
+| emoji-picker | 133 | 0 | pass |
+| folder-size | 135 | 0 | pass |
+| pomodoro | 136 | 0 | pass |
+| qr-studio | 156 | 0 | pass |
+| quick-notes | 142 | 0 | pass |
+| smart-organizer | 137 | 0 | pass |
+| system-monitor | 142 | 0 | pass |
+| text-toolbox | 135 | 0 | pass |
+| unit-converter | 139 | 0 | pass |
+| world-clock | 137 | 0 | pass |
+
+## Run after F2 Memphis rollout
+
+Environment: Ubuntu 26.04, debug build, `GSK_RENDERER=cairo`, isolated Xvfb
+display, `XDG_*` under `/tmp/feel-xdg`. All 15 tools pass, zero stalls.
+Window-visible range 133-185 ms (budget 250 ms); the rollout adds the lazy
+Bricolage font attach and the new CSS pass, about 10-40 ms per tool.
+
+| Tool id | Window visible ms | Stalls | Result |
+|---|---|---|---|
+| about | 133 | 0 | pass |
+| bulk-renamer | 152 | 0 | pass |
+| calculator | 145 | 0 | pass |
+| color-picker | 156 | 0 | pass |
+| duplicate-finder | 135 | 0 | pass |
+| emoji-picker | 157 | 0 | pass |
+| folder-size | 150 | 0 | pass |
+| pomodoro | 152 | 0 | pass |
+| qr-studio | 156 | 0 | pass |
+| quick-notes | 178 | 0 | pass |
+| smart-organizer | 149 | 0 | pass |
+| system-monitor | 143 | 0 | pass |
+| text-toolbox | 185 | 0 | pass |
+| unit-converter | 145 | 0 | pass |
+| world-clock | 150 | 0 | pass |
+
+## Earlier F1 run
 
 Environment: Ubuntu 26.04, GNOME on Wayland (`wayland-0`), debug build,
 `GSK_RENDERER=cairo`.
@@ -68,6 +116,8 @@ a host pause, not tool work.
 
 ## Dashboard and launcher
 
-The dashboard is checked visually with `dashboard_screenshot` (light and dark)
-and the launcher with `ittai toggle`. They do not have a separate feel gate in
-this step.
+The dashboard is checked visually with `dashboard_screenshot` (Home, All
+Tools, Plugin Store, Settings in light and dark) and the launcher with
+`launcher_screenshot` (light and dark from the real `Launcher` and embedded
+index). They do not have a separate feel gate. F2 screenshots are
+`docs/screenshots/{home,all-tools,plugin-store,settings,launcher}-{light,dark}.png`.

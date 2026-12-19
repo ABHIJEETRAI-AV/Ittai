@@ -19,6 +19,10 @@ Verification:
   `Copy details` button; stderr and the log recorded the failure. Reverted.
 - Feel gate (`cargo xtask feel all`, 2026-12-19, cairo renderer; full table in
   `docs/feel-gates.md`).
+- F2 Memphis rollout (2026-12-19): all 15 tools pass `cargo xtask feel all`
+  (133-185 ms visible, zero stalls) and `cargo xtask smoke` in light and dark
+  (30/30). Tool windows use the shared Memphis CSS, Phosphor riso action icons
+  and Bricolage numerals; representative windows reviewed on cairo under Xvfb.
 
 | Tool id | Pack | Status | Smoke (light/dark) | Use check | Tests | Notes |
 |---|---|---|---|---|---|---|

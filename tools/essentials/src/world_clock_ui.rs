@@ -9,7 +9,7 @@ use std::time::Duration;
 use gtk4 as gtk;
 use ittai_essentials_logic::world_clock::{self as logic, MeetingSlot, Timestamp, ZoneTime};
 use ittai_plugin_sdk::{
-    RunRequest, Toast, ToolSettings, ToolWindow, accept_text_drop, copy_to_clipboard,
+    RunRequest, Toast, ToolSettings, ToolWindow, accept_text_drop, copy_to_clipboard, glyph_button,
     install_standard_shortcuts, open_preferences_window, remember_window_size, tr,
 };
 use libadwaita as adw;
@@ -132,7 +132,7 @@ impl Ui {
             dst.set_visible(false);
             row.append(&dst);
 
-            let remove = gtk::Button::from_icon_name("user-trash-symbolic");
+            let remove = glyph_button("trash", 18);
             remove.add_css_class("ittai-button");
             remove.set_tooltip_text(Some(&tr("Remove clock")));
             remove.update_property(&[gtk::accessible::Property::Label(&tr("Remove clock"))]);

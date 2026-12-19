@@ -1,8 +1,7 @@
-/* ittai design tokens: pure grayscale neutrals, white, black and a yellow scale.
- * Yellow is a fill, never body text on white. Black text on yellow 500 is the
- * primary button. Fonts are the system UI font and the system monospace.
- * Flat surfaces only: 1 px solid borders, radius 8 / 12, 8 px grid, motion
- * under 150 ms. No blur, no gradients, no glow.
+/* ittai design tokens: Memphis direction. White, black and the yellow scale
+ * with grayscale text neutrals. 2 px outlines, zero-blur hard offset shadows,
+ * mixed square / pill / circle corners, Bricolage Grotesque for display only.
+ * No blur, no glow, no gradient. Motion is short and off with reduced motion.
  */
 
 :root {
@@ -17,8 +16,9 @@
   /* Ink and paper. */
   --ink: #0a0a0a;
   --white: #ffffff;
+  --on-yellow: #0a0a0a;
 
-  /* Pure grayscale neutrals (R = G = B). */
+  /* Pure grayscale text neutrals (R = G = B). */
   --gray-50: #fafafa;
   --gray-100: #f5f5f5;
   --gray-200: #ededed;
@@ -39,57 +39,66 @@
   --space-5: 40px;
   --space-6: 48px;
 
-  /* Radius scale: 8 and 12 only, plus a pill for chips. */
-  --radius-sm: 8px;
-  --radius-md: 12px;
+  /* Mixed shape scale: small control, corner cut, card, panel, pill. */
+  --radius-xs: 4px;
+  --radius-sm: 10px;
+  --radius-corner: 18px;
+  --radius-md: 24px;
+  --radius-lg: 30px;
   --radius-pill: 999px;
 
-  /* Motion under 150 ms; off with reduced motion. */
-  --duration-fast: 90ms;
-  --duration-base: 140ms;
+  /* Motion: press and hover, 120 ms; off with reduced motion. */
+  --duration-fast: 120ms;
+  --duration-base: 120ms;
+  --border-width: 2px;
 
-  /* Type. System UI font for text, system monospace for results. */
+  /* Type. Display font for the wordmark, headings and big numbers only. */
   --font-ui: system-ui, "Cantarell", "Segoe UI", "Noto Sans", sans-serif;
+  --font-display: "Bricolage Grotesque", system-ui, "Cantarell", "Segoe UI", sans-serif;
   --font-mono: "DejaVu Sans Mono", "Liberation Mono", monospace;
 
-  --font-page-title: 28px;
-  --font-search: 28px;
-  --font-section: 17px;
+  --font-page-title: 44px;
+  --font-search: 22px;
+  --font-section: 24px;
   --font-body: 14px;
   --font-small: 13px;
-  --font-badge: 11px;
+  --font-badge: 10px;
 
   /* Layout. */
-  --sidebar-width: 208px;
+  --sidebar-width: 224px;
   --content-max-width: 1120px;
 
   /* Default semantic values match the light theme; dark.css overrides them. */
   --surface-0: var(--white);
-  --surface-1: var(--gray-100);
-  --surface-2: var(--gray-200);
-  --surface-hover: #f0f0f0;
-  --surface-active: #e6e6e6;
-  --border: var(--gray-300);
-  --border-strong: #bdbdbd;
+  --surface-1: var(--white);
+  --surface-2: var(--yellow-100);
+  --surface-hover: var(--yellow-100);
+  --surface-active: var(--yellow-300);
+  --input-bg: var(--white);
+  --border: var(--ink);
+  --border-strong: var(--ink);
   --text: var(--ink);
-  --text-muted: var(--gray-600);
-  --text-subtle: var(--gray-500);
+  --text-muted: #525252;
+  --text-subtle: #525252;
   --primary: var(--yellow-500);
-  --primary-hover: var(--yellow-600);
-  --primary-active: var(--yellow-700);
-  --primary-fg: var(--ink);
+  --primary-hover: var(--yellow-300);
+  --primary-active: var(--yellow-600);
+  --primary-fg: var(--on-yellow);
   --accent-text: var(--ink);
-  --tile-bg: var(--yellow-100);
+  --tile-bg: transparent;
   --tile-fg: var(--ink);
-  --tile-border: var(--yellow-300);
-  --chip-bg: var(--surface-1);
-  --chip-border: var(--border);
-  --chip-active-bg: var(--ink);
-  --chip-active-fg: var(--white);
+  --tile-border: transparent;
+  --chip-bg: var(--white);
+  --chip-border: var(--ink);
+  --chip-active-bg: var(--yellow-500);
+  --chip-active-fg: var(--on-yellow);
   --focus-ring: var(--ink);
+  --focus-inner: var(--yellow-500);
   --overlay-bg: var(--ink);
   --overlay-fg: var(--white);
-  --notice-bg: var(--yellow-50);
-  --notice-border: var(--yellow-300);
-  --shadow-float: 0 2px 8px rgba(0, 0, 0, 0.16);
+  --notice-bg: var(--yellow-100);
+  --notice-border: var(--ink);
+  --shadow-hard: var(--ink);
+  --shadow-soft: var(--yellow-300);
+  --shadow-float: 6px 6px 0 var(--shadow-hard);
 }

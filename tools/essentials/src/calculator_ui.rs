@@ -8,7 +8,8 @@ use gtk4 as gtk;
 use ittai_essentials_logic::calculator::{self as logic, AngleMode, CalcHistory, EvalContext};
 use ittai_plugin_sdk::{
     RunRequest, Toast, ToolSettings, ToolWindow, capability_notice, copy_to_clipboard,
-    install_standard_shortcuts, open_preferences_window, remember_window_size, section_header, tr,
+    glyph_button, install_standard_shortcuts, open_preferences_window, remember_window_size,
+    section_header, tr,
 };
 use libadwaita as adw;
 
@@ -226,7 +227,7 @@ fn build_window(app: &adw::Application, clear_history: bool) -> adw::Application
     result.set_hexpand(true);
     result.set_selectable(true);
     result_row.append(&result);
-    let copy_button = gtk::Button::from_icon_name("edit-copy-symbolic");
+    let copy_button = glyph_button("copy", 18);
     copy_button.add_css_class("ittai-button");
     copy_button.set_tooltip_text(Some(&tr("Copy result")));
     copy_button.update_property(&[gtk::accessible::Property::Label(&tr("Copy result"))]);

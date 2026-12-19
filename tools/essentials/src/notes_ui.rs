@@ -12,8 +12,8 @@ use ittai_essentials_logic::notes::{
     self as logic, AUTOSAVE_INTERVAL_MS, MAX_IMPORT_BYTES, NotesStore, unix_now,
 };
 use ittai_plugin_sdk::{
-    RunRequest, Toast, ToolSettings, ToolWindow, accept_file_drop, accept_text_drop,
-    install_standard_shortcuts, open_preferences_window, remember_window_size, tr,
+    RunRequest, Toast, ToolSettings, ToolWindow, accept_file_drop, accept_text_drop, glyph_button,
+    install_standard_shortcuts, open_preferences_window, remember_window_size, set_glyph_icon, tr,
 };
 use libadwaita as adw;
 
@@ -434,25 +434,25 @@ fn build_window(
     search.update_property(&[gtk::accessible::Property::Label(&tr("Search notes"))]);
     left.append(&search);
     let left_actions = gtk::Box::new(gtk::Orientation::Horizontal, 6);
-    let new_button = gtk::Button::from_icon_name("document-new-symbolic");
+    let new_button = glyph_button("file-plus", 18);
     new_button.add_css_class("ittai-button");
     new_button.set_tooltip_text(Some(&tr("New note")));
     new_button.update_property(&[gtk::accessible::Property::Label(&tr("New note"))]);
     left_actions.append(&new_button);
     let view_trash_button = gtk::ToggleButton::new();
-    view_trash_button.set_icon_name("user-trash-symbolic");
+    set_glyph_icon(&view_trash_button, "trash", 18);
     view_trash_button.add_css_class("ittai-button");
     view_trash_button.set_tooltip_text(Some(&tr("Trash")));
     view_trash_button.update_property(&[gtk::accessible::Property::Label(&tr("Trash"))]);
     left_actions.append(&view_trash_button);
-    let export_button = gtk::Button::from_icon_name("document-save-symbolic");
+    let export_button = glyph_button("floppy-disk", 18);
     export_button.add_css_class("ittai-button");
     export_button.set_tooltip_text(Some(&tr("Export notes to folder")));
     export_button.update_property(&[gtk::accessible::Property::Label(&tr(
         "Export notes to folder",
     ))]);
     left_actions.append(&export_button);
-    let import_button = gtk::Button::from_icon_name("document-open-symbolic");
+    let import_button = glyph_button("folder-open", 18);
     import_button.add_css_class("ittai-button");
     import_button.set_tooltip_text(Some(&tr("Import notes from folder")));
     import_button.update_property(&[gtk::accessible::Property::Label(&tr(

@@ -134,6 +134,9 @@ impl ThemeManager {
     /// Register a window so it gets the theme classes and feel-gate hooks.
     pub fn attach_window(&self, window: &gtk::Window) {
         telemetry::install_watchdog();
+        if let Err(error) = crate::display_font::ensure_display_font(window) {
+            eprintln!("ittai: display font unavailable: {error}");
+        }
         if self.inner.display.borrow().is_none() {
             let display = gtk::prelude::RootExt::display(window);
             self.attach_display(&display);
@@ -298,14 +301,108 @@ pub fn watch_theme_file<F: Fn() + 'static>(
     Some(ThemeWatch { _monitor: monitor })
 }
 
-/// Add an icon name for a Lucide glyph bundled in GResource.
-pub fn icon_name(glyph: &str) -> String {
-    format!("ittai-{glyph}-symbolic")
+/// Map an app or system glyph name to a Phosphor glyph bundled in GResource.
+/// Tool spec icons already use Phosphor names; standard GTK icon names used
+/// by tool actions are mapped to the matching bold glyph.
+pub fn glyph_key(glyph: &str) -> &str {
+    let name = glyph
+        .strip_prefix("ittai-ph-")
+        .and_then(|rest| rest.strip_suffix("-symbolic"))
+        .unwrap_or(glyph);
+    match name {
+        "edit-copy-symbolic" | "edit-copy" | "copy" => "copy",
+        "emblem-system-symbolic" | "emblem-system" | "preferences" => "settings",
+        "edit-undo-symbolic" | "edit-undo" | "undo" => "arrow-u-up-left",
+        "user-trash-symbolic" | "user-trash" | "trash" => "trash",
+        "document-new-symbolic" | "document-new" => "file-plus",
+        "document-save-symbolic" | "document-save" => "floppy-disk",
+        "document-open-symbolic" | "document-open" => "folder-open",
+        "media-playlist-repeat-symbolic" | "media-playlist-repeat" | "swap" => "arrows-clockwise",
+        "dialog-warning-symbolic" | "warning" => "warning-circle",
+        "dialog-error-symbolic" | "error" => "x-circle",
+        other => other,
+    }
 }
 
-/// Build a themed image from the bundled Lucide icon set.
+fn has_duotone(key: &str) -> bool {
+    matches!(
+        key,
+        "calculator"
+            | "check"
+            | "clock"
+            | "close"
+            | "color-picker"
+            | "converter"
+            | "duplicates"
+            | "emoji-picker"
+            | "folder-size"
+            | "hash"
+            | "history"
+            | "info"
+            | "merge"
+            | "notes"
+            | "organize"
+            | "qr-studio"
+            | "rename"
+            | "search"
+            | "settings"
+            | "star"
+            | "store"
+            | "system-monitor"
+            | "text-tools"
+            | "timer"
+            | "tools"
+    )
+}
+
+/// Resource icon name for a bundled Phosphor glyph.
+pub fn icon_name(glyph: &str) -> String {
+    format!("ittai-ph-{}-symbolic", glyph_key(glyph))
+}
+
+/// Build a Phosphor glyph image from a resource name.
 pub fn glyph_image(glyph: &str, pixel_size: i32) -> gtk::Image {
     let image = gtk::Image::from_icon_name(&icon_name(glyph));
     image.set_pixel_size(pixel_size);
     image
+}
+
+/// Layered riso glyph: a yellow copy sits 2 px down and right behind the ink
+/// glyph. `resource_name` is the full icon theme name.
+pub fn riso_glyph_from_name(resource_name: &str, pixel_size: i32) -> gtk::Overlay {
+    let overlay = gtk::Overlay::new();
+    overlay.set_size_request(pixel_size + 2, pixel_size + 2);
+    overlay.set_halign(gtk::Align::Start);
+    overlay.set_valign(gtk::Align::Start);
+    overlay.set_hexpand(false);
+    overlay.set_vexpand(false);
+
+    let shadow = gtk::Image::from_icon_name(resource_name);
+    shadow.set_pixel_size(pixel_size);
+    shadow.add_css_class("ittai-riso-shadow");
+    shadow.set_halign(gtk::Align::Start);
+    shadow.set_valign(gtk::Align::Start);
+    shadow.set_margin_start(2);
+    shadow.set_margin_top(2);
+    overlay.set_child(Some(&shadow));
+
+    let main = gtk::Image::from_icon_name(resource_name);
+    main.set_pixel_size(pixel_size);
+    main.add_css_class("ittai-riso-main");
+    main.set_halign(gtk::Align::Start);
+    main.set_valign(gtk::Align::Start);
+    overlay.add_overlay(&main);
+    overlay
+}
+
+/// Layered riso glyph for a glyph key. `duotone` uses the Phosphor Duotone
+/// resource when available and falls back to Bold otherwise.
+pub fn riso_glyph(glyph: &str, pixel_size: i32, duotone: bool) -> gtk::Overlay {
+    let key = glyph_key(glyph);
+    let prefix = if duotone && has_duotone(key) {
+        "duo"
+    } else {
+        "ph"
+    };
+    riso_glyph_from_name(&format!("ittai-{prefix}-{key}-symbolic"), pixel_size)
 }

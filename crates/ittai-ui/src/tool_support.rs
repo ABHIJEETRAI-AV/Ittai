@@ -193,7 +193,11 @@ pub fn remember_window_size(
 
 /// A standard quick action button for a tool header bar.
 pub fn header_button<F: Fn() + 'static>(icon_name: &str, label: &str, on_click: F) -> gtk::Button {
-    let button = gtk::Button::from_icon_name(icon_name);
+    let button = gtk::Button::new();
+    let icon = crate::theme::riso_glyph(icon_name, 16, false);
+    icon.set_halign(gtk::Align::Center);
+    icon.set_valign(gtk::Align::Center);
+    button.set_child(Some(&icon));
     button.add_css_class("ittai-button");
     button.add_css_class("ittai-header-action");
     button.set_tooltip_text(Some(label));

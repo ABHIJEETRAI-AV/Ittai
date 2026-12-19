@@ -8,7 +8,7 @@ use std::rc::Rc;
 use gtk4 as gtk;
 use ittai_essentials_logic::unit_converter::{self as logic, Category, UnitDef};
 use ittai_plugin_sdk::{
-    RunRequest, Toast, ToolSettings, ToolWindow, accept_text_drop, copy_to_clipboard,
+    RunRequest, Toast, ToolSettings, ToolWindow, accept_text_drop, copy_to_clipboard, glyph_button,
     install_standard_shortcuts, open_preferences_window, remember_window_size, tr,
 };
 use libadwaita as adw;
@@ -269,7 +269,7 @@ fn build_window(app: &adw::Application) -> adw::ApplicationWindow {
     from_dropdown.update_property(&[gtk::accessible::Property::Label(&tr("From unit"))]);
     conversion_row.append(&from_dropdown);
 
-    let swap_button = gtk::Button::from_icon_name("media-playlist-repeat-symbolic");
+    let swap_button = glyph_button("arrows-clockwise", 18);
     swap_button.set_tooltip_text(Some(&tr("Swap units")));
     swap_button.add_css_class("ittai-button");
     swap_button.update_property(&[gtk::accessible::Property::Label(&tr("Swap units"))]);

@@ -15,7 +15,7 @@ use ittai_ipc::{
 };
 use ittai_storage::{Database, Paths};
 
-pub const PAGES: [&str; 3] = ["tools", "plugin-store", "settings"];
+pub const PAGES: [&str; 4] = ["home", "tools", "plugin-store", "settings"];
 
 pub fn usage() -> String {
     "Usage:
@@ -26,7 +26,7 @@ pub fn usage() -> String {
   ittai search <query> [--json]                   Search tools without GTK or the daemon
   ittai doctor [--json]                           Report desktop capabilities
   ittai ps [--json]                               List running tool processes
-  ittai dashboard [tools|plugin-store|settings]   Open the dashboard
+  ittai dashboard [home|tools|plugin-store|settings]  Open the dashboard
   ittai list [--json]                             List tools from the index
   ittai quit                                      Quit the daemon without closing tools
   ittai --version                                 Show the version
@@ -137,14 +137,14 @@ pub fn run_toggle(args: &[String], show_only: bool) -> ExitCode {
 }
 
 pub fn run_dashboard_command(args: &[String]) -> Result<Option<String>, ExitCode> {
-    let mut page = "tools".to_string();
+    let mut page = "home".to_string();
     for arg in args {
         if arg.starts_with('-') {
             eprintln!("ittai dashboard: unknown option `{arg}`");
             return Err(ExitCode::from(2));
         }
         let normalized = match arg.as_str() {
-            "home" | "all-tools" => "tools",
+            "all-tools" => "tools",
             "install-plugins" | "plugins" | "store" => "plugin-store",
             other => other,
         };

@@ -1,0 +1,487 @@
+/* Board 02: Bauhaus. Sharp grids, circles, arches, quarter circles and black
+ * bars. Square panels with hard shadows; full circles for motif chips and icon
+ * badges; no soft corners on panels or cards. */
+
+window.board-bauhaus {
+  --bd-panel: #ffffff;
+  --bd-panel-2: #f5f5f5;
+  --bd-ink: #0a0a0a;
+  --bd-border: #0a0a0a;
+  --bd-shadow: #0a0a0a;
+}
+
+window.theme-dark.board-bauhaus {
+  --bd-panel: #151515;
+  --bd-panel-2: #1f1f1f;
+  --bd-ink: #f5f5f5;
+  --bd-border: #f5f5f5;
+  --bd-shadow: #ffd000;
+}
+
+.board-bauhaus .board-title {
+  font-size: 76px;
+  letter-spacing: -2px;
+}
+
+.board-bauhaus .board-panel {
+  border-radius: 0;
+  box-shadow: 8px 8px 0 var(--bd-shadow);
+  padding: 14px;
+}
+
+.board-bauhaus .home-panel {
+  background-color: #ffd000;
+  color: #0a0a0a;
+  border-color: #0a0a0a;
+}
+
+.theme-dark.board-bauhaus .home-panel {
+  background-color: #ffd000;
+  border-color: #f5f5f5;
+  box-shadow: 8px 8px 0 #ffd000;
+}
+
+.board-bauhaus .home-sidebar {
+  background-color: #0a0a0a;
+  border: 2px solid #0a0a0a;
+  border-radius: 0;
+}
+
+.board-bauhaus .home-wordmark {
+  color: #ffd000;
+  font-size: 72px;
+  letter-spacing: -2px;
+}
+
+.board-bauhaus .home-nav-item {
+  color: #ffffff;
+  border-radius: 0;
+  border: 2px solid transparent;
+}
+
+.board-bauhaus .home-nav-item:hover {
+  background-color: #1f1f1f;
+}
+
+.board-bauhaus .home-nav-item-active {
+  background-color: #ffd000;
+  color: #0a0a0a;
+  border-color: #ffd000;
+  box-shadow: 4px 4px 0 #ffffff;
+}
+
+.board-bauhaus .home-sidebar-note {
+  color: #ffd000;
+}
+
+.board-bauhaus .home-main {
+  background-color: #ffffff;
+  border: 2px solid #0a0a0a;
+  border-radius: 0;
+  padding: 14px;
+  color: #0a0a0a;
+}
+
+.theme-dark.board-bauhaus .home-main {
+  background-color: #151515;
+  border-color: #f5f5f5;
+  color: #f5f5f5;
+}
+
+.board-bauhaus .home-topline {
+  color: #525252;
+}
+
+.theme-dark.board-bauhaus .home-topline {
+  color: #bdbdbd;
+}
+
+.board-bauhaus .home-search-box {
+  border-radius: 0;
+  border: 3px solid #0a0a0a;
+  box-shadow: 6px 6px 0 #0a0a0a;
+  background-color: #ffffff;
+}
+
+.theme-dark.board-bauhaus .home-search-box {
+  border-color: #f5f5f5;
+  box-shadow: 6px 6px 0 #ffd000;
+  background-color: #0b0b0b;
+}
+
+.board-bauhaus .home-search-box entry {
+  color: #0a0a0a;
+}
+
+.theme-dark.board-bauhaus .home-search-box entry {
+  color: #f5f5f5;
+}
+
+.board-bauhaus .home-search-box:focus-within {
+  outline-color: #0a0a0a;
+}
+
+.board-bauhaus button.home-chip {
+  border-radius: 0;
+  box-shadow: 3px 3px 0 #0a0a0a;
+}
+
+.theme-dark.board-bauhaus button.home-chip {
+  box-shadow: 3px 3px 0 #ffd000;
+}
+
+.board-bauhaus button.home-chip-active {
+  background-color: #0a0a0a;
+  color: #ffd000;
+  border-color: #0a0a0a;
+}
+
+.theme-dark.board-bauhaus button.home-chip-active {
+  background-color: #ffd000;
+  color: #0a0a0a;
+  border-color: #f5f5f5;
+}
+
+.board-bauhaus .card-featured {
+  background-color: #0a0a0a;
+  border-radius: 0;
+  border-color: #0a0a0a;
+  color: #ffffff;
+  box-shadow: 5px 5px 0 #ffe066;
+}
+
+.theme-dark.board-bauhaus .card-featured {
+  background-color: #ffd000;
+  color: #0a0a0a;
+  border-color: #f5f5f5;
+  box-shadow: 5px 5px 0 #f5f5f5;
+}
+
+.board-bauhaus .card-featured .card-title,
+.board-bauhaus .card-featured .card-big {
+  color: #ffffff;
+}
+
+.theme-dark.board-bauhaus .card-featured .card-title,
+.theme-dark.board-bauhaus .card-featured .card-big {
+  color: #0a0a0a;
+}
+
+.board-bauhaus .card-featured .card-desc {
+  color: #ffe066;
+}
+
+.theme-dark.board-bauhaus .card-featured .card-desc {
+  color: #0a0a0a;
+}
+
+.board-bauhaus .card-featured .ittai-riso-main {
+  color: #ffffff;
+}
+
+.theme-dark.board-bauhaus .card-featured .ittai-riso-main {
+  color: #0a0a0a;
+}
+
+.board-bauhaus .card-featured .card-tag {
+  border-color: #ffd000;
+  color: #ffd000;
+  border-radius: 0;
+}
+
+.theme-dark.board-bauhaus .card-featured .card-tag {
+  border-color: #0a0a0a;
+  color: #0a0a0a;
+}
+
+.board-bauhaus .card-mini-a,
+.board-bauhaus .card-mini-b,
+.board-bauhaus .card-wide,
+.board-bauhaus .card-square,
+.board-bauhaus .card-set-1,
+.board-bauhaus .card-set-2,
+.board-bauhaus .card-set-3,
+.board-bauhaus .card-set-4 {
+  border-radius: 0;
+  color: #0a0a0a;
+}
+
+.board-bauhaus .card-mini-a {
+  background-color: #ffffff;
+  border-color: #0a0a0a;
+}
+
+.board-bauhaus .card-mini-b {
+  background-color: #ffe066;
+  border-color: #0a0a0a;
+}
+
+.board-bauhaus .card-wide {
+  background-color: #ffffff;
+  border-color: #0a0a0a;
+}
+
+.theme-dark.board-bauhaus .card-mini-a,
+.theme-dark.board-bauhaus .card-wide {
+  background-color: #1f1f1f;
+  border-color: #f5f5f5;
+  color: #f5f5f5;
+}
+
+.theme-dark.board-bauhaus .card-mini-a .card-desc,
+.theme-dark.board-bauhaus .card-wide .card-desc {
+  color: #bdbdbd;
+}
+
+.theme-dark.board-bauhaus .card-mini-a .card-title,
+.theme-dark.board-bauhaus .card-wide .card-title,
+.theme-dark.board-bauhaus .card-mini-a .ittai-riso-main,
+.theme-dark.board-bauhaus .card-wide .ittai-riso-main {
+  color: #f5f5f5;
+}
+
+.board-bauhaus .card-square {
+  background-color: #ffd000;
+  border-color: #0a0a0a;
+}
+
+.board-bauhaus .card-set-1 {
+  background-color: #ffffff;
+  border-color: #0a0a0a;
+  border-radius: 999px;
+}
+
+.theme-dark.board-bauhaus .card-set-1 {
+  background-color: #1f1f1f;
+  border-color: #f5f5f5;
+  color: #f5f5f5;
+}
+
+.theme-dark.board-bauhaus .card-set-1 .card-title,
+.theme-dark.board-bauhaus .card-set-1 .ittai-riso-main {
+  color: #f5f5f5;
+}
+
+.theme-dark.board-bauhaus .card-set-1 .card-desc {
+  color: #bdbdbd;
+}
+
+.board-bauhaus .card-set-2 {
+  background-color: #ffd000;
+  border-color: #0a0a0a;
+}
+
+.board-bauhaus .card-set-3 {
+  background-color: #0a0a0a;
+  border-color: #0a0a0a;
+  color: #ffffff;
+  border-radius: 0 0 0 999px;
+}
+
+.board-bauhaus .card-set-3 .card-title,
+.board-bauhaus .card-set-3 .ittai-riso-main {
+  color: #ffffff;
+}
+
+.board-bauhaus .card-set-3 .card-desc {
+  color: #ffe066;
+}
+
+.board-bauhaus .card-set-3 .card-tag {
+  border-color: #ffd000;
+  color: #ffd000;
+  border-radius: 0;
+}
+
+.board-bauhaus .card-set-4 {
+  background-color: #ffe066;
+  border-color: #0a0a0a;
+  border-radius: 0 72px 0 0;
+}
+
+.board-bauhaus .board-motif-tile {
+  border-radius: 999px;
+  background-color: #ffd000;
+  border-color: #0a0a0a;
+}
+
+.theme-dark.board-bauhaus .board-motif-tile {
+  border-color: #f5f5f5;
+}
+
+.board-bauhaus .launcher-frame {
+  border-radius: 0;
+  box-shadow: 6px 6px 0 var(--bd-shadow);
+}
+
+.board-bauhaus .launcher-search-entry {
+  border-radius: 0;
+  border-width: 2px;
+}
+
+.board-bauhaus .launcher-row {
+  border-radius: 0;
+}
+
+.board-bauhaus .launcher-row-selected {
+  background-color: #0a0a0a;
+  color: #ffd000;
+}
+
+.theme-dark.board-bauhaus .launcher-row-selected {
+  background-color: #ffd000;
+  color: #0a0a0a;
+}
+
+.board-bauhaus .launcher-row-selected .launcher-title {
+  color: #ffd000;
+}
+
+.theme-dark.board-bauhaus .launcher-row-selected .launcher-title {
+  color: #0a0a0a;
+}
+
+.board-bauhaus .launcher-row-selected .launcher-sub {
+  color: #ffe066;
+}
+
+.theme-dark.board-bauhaus .launcher-row-selected .launcher-sub {
+  color: #0a0a0a;
+}
+
+.board-bauhaus .launcher-badge {
+  border-radius: 0;
+}
+
+.board-bauhaus .tool-frame {
+  border-radius: 0;
+  box-shadow: 6px 6px 0 var(--bd-shadow);
+}
+
+.board-bauhaus .tool-bar {
+  background-color: #ffd000;
+  border-color: #0a0a0a;
+}
+
+.board-bauhaus .tool-bar-title {
+  color: #0a0a0a;
+}
+
+.board-bauhaus .timer-panel .tool-frame {
+  background-color: #ffffff;
+}
+
+.theme-dark.board-bauhaus .timer-panel .tool-frame {
+  background-color: #151515;
+}
+
+.board-bauhaus .timer-big {
+  color: #0a0a0a;
+}
+
+.theme-dark.board-bauhaus .timer-big {
+  color: #ffd000;
+}
+
+.board-bauhaus .calc-panel .tool-frame {
+  background-color: #ffd000;
+  color: #0a0a0a;
+}
+
+.theme-dark.board-bauhaus .calc-panel .tool-frame {
+  background-color: #151515;
+  color: #f5f5f5;
+}
+
+.board-bauhaus .calc-panel .tool-bar {
+  background-color: #0a0a0a;
+  border-color: #0a0a0a;
+}
+
+.board-bauhaus .calc-panel .tool-bar-title {
+  color: #ffd000;
+}
+
+.board-bauhaus .calc-result {
+  color: #0a0a0a;
+}
+
+.theme-dark.board-bauhaus .calc-result {
+  color: #ffd000;
+}
+
+.board-bauhaus .calc-panel entry.calc-entry {
+  border-radius: 0;
+  border-color: #0a0a0a;
+  background-color: #ffffff;
+  color: #0a0a0a;
+}
+
+.board-bauhaus .empty-shell {
+  border-radius: 0;
+  background-color: #ffffff;
+  border: 2px solid #0a0a0a;
+  box-shadow: 5px 5px 0 #0a0a0a;
+  padding: 14px;
+}
+
+.theme-dark.board-bauhaus .empty-shell {
+  background-color: #151515;
+  border-color: #f5f5f5;
+  box-shadow: 5px 5px 0 #ffd000;
+}
+
+.board-bauhaus .empty-btn {
+  border-radius: 0;
+}
+
+.board-bauhaus .empty-title {
+  font-size: 40px;
+}
+
+/* Dark mode: the yellow outer Home frame keeps black labels; cards filled
+ * with yellow switch all text, tags and glyphs to black ink. */
+.theme-dark.board-bauhaus .home-panel {
+  color: #0a0a0a;
+}
+
+.theme-dark.board-bauhaus .home-panel .panel-label,
+.theme-dark.board-bauhaus .home-panel .panel-note {
+  color: #0a0a0a;
+}
+
+.theme-dark.board-bauhaus .card-mini-b,
+.theme-dark.board-bauhaus .card-square,
+.theme-dark.board-bauhaus .card-set-2,
+.theme-dark.board-bauhaus .card-set-4 {
+  color: #0a0a0a;
+}
+
+.theme-dark.board-bauhaus .card-mini-b .card-title,
+.theme-dark.board-bauhaus .card-mini-b .card-desc,
+.theme-dark.board-bauhaus .card-square .card-title,
+.theme-dark.board-bauhaus .card-square .card-desc,
+.theme-dark.board-bauhaus .card-set-2 .card-title,
+.theme-dark.board-bauhaus .card-set-2 .card-desc,
+.theme-dark.board-bauhaus .card-set-4 .card-title,
+.theme-dark.board-bauhaus .card-set-4 .card-desc,
+.theme-dark.board-bauhaus .card-mini-b .ittai-riso-main,
+.theme-dark.board-bauhaus .card-square .ittai-riso-main,
+.theme-dark.board-bauhaus .card-set-2 .ittai-riso-main,
+.theme-dark.board-bauhaus .card-set-4 .ittai-riso-main {
+  color: #0a0a0a;
+}
+
+.theme-dark.board-bauhaus .card-mini-b .card-tag,
+.theme-dark.board-bauhaus .card-square .card-tag,
+.theme-dark.board-bauhaus .card-set-2 .card-tag,
+.theme-dark.board-bauhaus .card-set-4 .card-tag {
+  border-color: #0a0a0a;
+  color: #0a0a0a;
+}
+
+.theme-dark.board-bauhaus .launcher-row-selected .ittai-riso-main,
+.theme-dark.board-bauhaus .launcher-row-selected .launcher-badge {
+  color: #0a0a0a;
+  border-color: #0a0a0a;
+}

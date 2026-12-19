@@ -19,13 +19,15 @@ use ittai_core::tool::{ToolCategory, ToolSpec};
 use ittai_ipc::APP_ID_HOST;
 use ittai_storage::{Database, Paths, Settings, SettingsStore};
 use ittai_ui::{
-    ThemeManager, Toast, ToggleRow, brand_mark, empty_state, glyph_image, icon_name, icon_tile,
+    Motif, MotifKind, PatternBackground, PatternKind, ThemeManager, Toast, ToggleRow, brand_mark,
+    empty_state, icon_name, riso_glyph,
 };
 use libadwaita as adw;
 use libadwaita::prelude::*;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Page {
+    Home,
     Tools,
     PluginStore,
     Settings,
@@ -34,6 +36,7 @@ pub enum Page {
 impl Page {
     pub fn stack_name(self) -> &'static str {
         match self {
+            Self::Home => "home",
             Self::Tools => "tools",
             Self::PluginStore => "plugin-store",
             Self::Settings => "settings",
@@ -42,7 +45,8 @@ impl Page {
 
     fn label(self) -> String {
         match self {
-            Self::Tools => tr("Tools"),
+            Self::Home => tr("Home"),
+            Self::Tools => tr("All Tools"),
             Self::PluginStore => tr("Plugin Store"),
             Self::Settings => tr("Settings"),
         }
@@ -50,6 +54,7 @@ impl Page {
 
     fn glyph(self) -> &'static str {
         match self {
+            Self::Home => "star",
             Self::Tools => "tools",
             Self::PluginStore => "store",
             Self::Settings => "settings",
@@ -58,7 +63,8 @@ impl Page {
 
     pub fn from_name(name: &str) -> Option<Self> {
         match name {
-            "tools" | "home" | "all-tools" => Some(Self::Tools),
+            "" | "home" => Some(Self::Home),
+            "tools" | "all-tools" => Some(Self::Tools),
             "plugin-store" | "plugins" | "store" => Some(Self::PluginStore),
             "settings" => Some(Self::Settings),
             _ => None,
@@ -80,6 +86,9 @@ struct DashState {
     recent: RefCell<Vec<String>>,
     usage: RefCell<HashMap<String, ToolUsage>>,
     grid: RefCell<gtk::FlowBox>,
+    home_grid: RefCell<Option<gtk::FlowBox>>,
+    home_bento: RefCell<Option<gtk::Box>>,
+    home_results_section: RefCell<Option<gtk::Box>>,
     favorites_box: RefCell<gtk::FlowBox>,
     favorites_section: RefCell<gtk::Box>,
     recent_box: RefCell<gtk::FlowBox>,
@@ -166,18 +175,97 @@ fn toggle_favorite(state: &Rc<RefCell<DashState>>, id: &str) {
     refresh_views(state);
 }
 
-fn build_card(state: &Rc<RefCell<DashState>>, spec: &ToolSpec, favorite: bool) -> gtk::Overlay {
+#[derive(Clone, Copy)]
+enum CardFill {
+    None,
+    Yellow,
+    Pale,
+    Ink,
+    Featured,
+}
+
+impl CardFill {
+    fn class(self) -> Option<&'static str> {
+        match self {
+            Self::None | Self::Featured => None,
+            Self::Yellow => Some("ittai-fill-yellow"),
+            Self::Pale => Some("ittai-fill-pale"),
+            Self::Ink => Some("ittai-fill-ink"),
+        }
+    }
+
+    fn star_class(self) -> Option<&'static str> {
+        match self {
+            Self::Yellow | Self::Pale => Some("ittai-star-on-yellow"),
+            Self::Ink | Self::Featured => Some("ittai-star-on-dark"),
+            Self::None => None,
+        }
+    }
+}
+
+fn grow_spacer() -> gtk::Box {
+    let grow = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+    grow.set_hexpand(true);
+    grow
+}
+
+#[allow(clippy::too_many_arguments)]
+fn sticker_card(
+    state: &Rc<RefCell<DashState>>,
+    spec: &ToolSpec,
+    base_classes: &[&str],
+    fill: CardFill,
+    icon_size: i32,
+    icon_duotone: bool,
+    big: Option<&str>,
+    motif_size: i32,
+    min_height: i32,
+    desc_lines: i32,
+    favorite: Option<bool>,
+) -> gtk::Overlay {
     let overlay = gtk::Overlay::new();
     let button = gtk::Button::new();
-    button.add_css_class("ittai-card-tile");
+    for class in base_classes {
+        button.add_css_class(class);
+    }
+    if let Some(class) = fill.class() {
+        button.add_css_class(class);
+    }
+    button.set_size_request(-1, min_height);
     button.set_hexpand(true);
+    button.set_valign(gtk::Align::Fill);
 
-    let content = gtk::Box::new(gtk::Orientation::Vertical, 8);
-    content.append(&icon_tile(&spec.icon, false));
+    let content = gtk::Box::new(gtk::Orientation::Vertical, 6);
+    content.set_hexpand(true);
+    content.set_vexpand(true);
+
+    let top = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+    let glyph_name = if spec.icon.is_empty() {
+        "star"
+    } else {
+        spec.icon.as_str()
+    };
+    top.append(&riso_glyph(glyph_name, icon_size, icon_duotone));
+    top.append(&grow_spacer());
+    let tag_text = tr(spec.category.label());
+    let tag = gtk::Label::new(Some(&tag_text));
+    tag.add_css_class("ittai-card-tag");
+    tag.set_valign(gtk::Align::Center);
+    top.append(&tag);
+    content.append(&top);
+
+    if let Some(big) = big {
+        let big_label = gtk::Label::new(Some(big));
+        big_label.add_css_class("ittai-bento-big");
+        big_label.set_xalign(0.0);
+        content.append(&big_label);
+    }
 
     let name = gtk::Label::new(Some(&spec.name));
     name.add_css_class("ittai-card-name");
     name.set_xalign(0.0);
+    name.set_wrap(true);
+    name.set_lines(2);
     name.set_ellipsize(gtk::pango::EllipsizeMode::End);
     content.append(&name);
 
@@ -185,11 +273,20 @@ fn build_card(state: &Rc<RefCell<DashState>>, spec: &ToolSpec, favorite: bool) -
     description.add_css_class("ittai-card-desc");
     description.set_xalign(0.0);
     description.set_wrap(true);
-    description.set_lines(2);
+    description.set_lines(desc_lines);
     description.set_ellipsize(gtk::pango::EllipsizeMode::End);
     content.append(&description);
-    button.set_child(Some(&content));
 
+    let grow = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    grow.set_vexpand(true);
+    content.append(&grow);
+
+    let motif = Motif::new(MotifKind::for_category(spec.category), motif_size);
+    motif.widget().set_halign(gtk::Align::End);
+    motif.widget().set_valign(gtk::Align::End);
+    content.append(motif.widget());
+
+    button.set_child(Some(&content));
     let accessible = format!("{}: {}", spec.name, spec.short_description);
     button.update_property(&[gtk::accessible::Property::Label(&accessible)]);
     let spec_id = spec.id.clone();
@@ -197,31 +294,78 @@ fn build_card(state: &Rc<RefCell<DashState>>, spec: &ToolSpec, favorite: bool) -
     button.connect_clicked(move |_| launch_tool(&state_click, &spec_id));
     overlay.set_child(Some(&button));
 
-    let star = gtk::Button::new();
-    star.add_css_class("ittai-card-star");
-    if favorite {
-        star.add_css_class("ittai-card-star-active");
+    if let Some(favorite) = favorite {
+        let star = gtk::Button::new();
+        star.add_css_class("ittai-card-star");
+        if favorite {
+            star.add_css_class("ittai-card-star-active");
+        }
+        if let Some(class) = fill.star_class() {
+            star.add_css_class(class);
+        }
+        let star_glyph = riso_glyph("star", 16, false);
+        star.set_child(Some(&star_glyph));
+        star.set_halign(gtk::Align::End);
+        star.set_valign(gtk::Align::Start);
+        star.set_margin_top(6);
+        star.set_margin_end(6);
+        star.set_tooltip_text(Some(&tr("Toggle favorite")));
+        star.update_property(&[gtk::accessible::Property::Label(&tr("Toggle favorite"))]);
+        let spec_id = spec.id.clone();
+        let state_star = state.clone();
+        star.connect_clicked(move |_| toggle_favorite(&state_star, &spec_id));
+        overlay.add_overlay(&star);
     }
-    let star_icon = glyph_image("star", 16);
-    star.set_child(Some(&star_icon));
-    star.set_halign(gtk::Align::End);
-    star.set_valign(gtk::Align::Start);
-    star.set_margin_top(6);
-    star.set_margin_end(6);
-    star.set_tooltip_text(Some(&tr("Toggle favorite")));
-    star.update_property(&[gtk::accessible::Property::Label(&tr("Toggle favorite"))]);
-    let spec_id = spec.id.clone();
-    let state_star = state.clone();
-    star.connect_clicked(move |_| toggle_favorite(&state_star, &spec_id));
-    overlay.add_overlay(&star);
     overlay
 }
 
+fn card_shape(variant: usize) -> &'static str {
+    match variant % 4 {
+        0 => "ittai-shape-a",
+        1 => "ittai-shape-b",
+        2 => "ittai-shape-c",
+        _ => "ittai-shape-d",
+    }
+}
+
+fn card_fill(variant: usize) -> CardFill {
+    match variant % 5 {
+        1 => CardFill::Yellow,
+        2 => CardFill::Pale,
+        3 => CardFill::Ink,
+        _ => CardFill::None,
+    }
+}
+
+fn build_card(
+    state: &Rc<RefCell<DashState>>,
+    spec: &ToolSpec,
+    favorite: bool,
+    variant: usize,
+) -> gtk::Overlay {
+    sticker_card(
+        state,
+        spec,
+        &["ittai-card-tile", card_shape(variant)],
+        card_fill(variant),
+        30,
+        true,
+        None,
+        46,
+        216,
+        2,
+        Some(favorite),
+    )
+}
+
 fn refresh_grid(state: &Rc<RefCell<DashState>>) {
-    let (grid, query, category, favorites, specs, usage) = {
+    let (grid, home_grid, home_bento, home_results, query, category, favorites, specs, usage) = {
         let s = state.borrow();
         (
             s.grid.borrow().clone(),
+            s.home_grid.borrow().clone(),
+            s.home_bento.borrow().clone(),
+            s.home_results_section.borrow().clone(),
             s.query.borrow().clone(),
             *s.category.borrow(),
             s.favorites.borrow().clone(),
@@ -230,6 +374,16 @@ fn refresh_grid(state: &Rc<RefCell<DashState>>) {
         )
     };
     clear_flow(&grid);
+    if let Some(home) = &home_grid {
+        clear_flow(home);
+    }
+    let has_query = !query.trim().is_empty();
+    if let Some(bento) = &home_bento {
+        bento.set_visible(!has_query);
+    }
+    if let Some(section) = &home_results {
+        section.set_visible(has_query);
+    }
     let ordered: Vec<ToolSpec> = if query.trim().is_empty() {
         let mut tools = specs;
         if let Some(category) = category {
@@ -247,16 +401,27 @@ fn refresh_grid(state: &Rc<RefCell<DashState>>) {
         tools
     };
     if ordered.is_empty() {
-        let empty = gtk::Label::new(Some(&tr("No tools match your search.")));
+        let text = tr("No tools match your search.");
+        let empty = gtk::Label::new(Some(&text));
         empty.add_css_class("ittai-page-description");
         empty.set_margin_top(24);
         empty.set_margin_bottom(24);
         grid.append(&empty);
+        if has_query && let Some(home) = &home_grid {
+            let home_empty = gtk::Label::new(Some(&text));
+            home_empty.add_css_class("ittai-empty-title");
+            home_empty.set_margin_top(24);
+            home_empty.set_margin_bottom(24);
+            home.append(&home_empty);
+        }
         return;
     }
-    for spec in &ordered {
-        let card = build_card(state, spec, favorites.contains(&spec.id));
-        grid.append(&card);
+    for (index, spec) in ordered.iter().enumerate() {
+        let favorite = favorites.contains(&spec.id);
+        grid.append(&build_card(state, spec, favorite, index));
+        if has_query && let Some(home) = &home_grid {
+            home.append(&build_card(state, spec, favorite, index));
+        }
     }
 }
 
@@ -274,7 +439,7 @@ fn refresh_subset(
     let mut shown = 0;
     for id in ids {
         if let Some(spec) = specs.iter().find(|spec| &spec.id == id) {
-            let card = build_card(state, spec, favorites.contains(&spec.id));
+            let card = build_card(state, spec, favorites.contains(&spec.id), shown);
             flow.append(&card);
             shown += 1;
         }
@@ -392,31 +557,253 @@ fn page_scroller(content: &impl IsA<gtk::Widget>) -> gtk::ScrolledWindow {
     scroller
 }
 
-fn build_tools_page(state: &Rc<RefCell<DashState>>) -> gtk::ScrolledWindow {
-    let content = gtk::Box::new(gtk::Orientation::Vertical, 16);
-    content.set_margin_top(32);
-    content.set_margin_bottom(32);
-    content.set_margin_start(32);
-    content.set_margin_end(32);
+fn build_home_page(state: &Rc<RefCell<DashState>>) -> gtk::ScrolledWindow {
+    let content = gtk::Box::new(gtk::Orientation::Vertical, 12);
+    content.set_margin_top(24);
+    content.set_margin_bottom(24);
+    content.set_margin_start(28);
+    content.set_margin_end(28);
 
-    let title = gtk::Label::new(Some(&tr("Tools")));
-    title.add_css_class("ittai-page-title");
-    title.set_xalign(0.0);
-    content.append(&title);
+    let top_line = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+    let kicker_text = tr("OFFLINE FIRST / NO ACCOUNT");
+    let kicker = gtk::Label::new(Some(&kicker_text));
+    kicker.add_css_class("ittai-home-kicker");
+    kicker.set_xalign(0.0);
+    top_line.append(&kicker);
+    top_line.append(&grow_spacer());
+    let count = state.borrow().index.tools.len();
+    let count_text = format!("{} {}", count, tr("tools"));
+    let count_label = gtk::Label::new(Some(&count_text));
+    count_label.add_css_class("ittai-home-kicker");
+    top_line.append(&count_label);
+    content.append(&top_line);
 
-    let search_entry = gtk::SearchEntry::new();
-    search_entry.add_css_class("ittai-home-search");
-    search_entry.set_placeholder_text(Some(&tr("Search tools, for example rename or QR")));
-    search_entry.set_hexpand(true);
-    search_entry.update_property(&[gtk::accessible::Property::Label(&tr("Search tools"))]);
+    let search_box = gtk::Box::new(gtk::Orientation::Horizontal, 10);
+    search_box.add_css_class("ittai-home-search-box");
+    search_box.set_size_request(-1, 64);
+    search_box.append(&riso_glyph("search", 24, false));
+    let search = gtk::Entry::new();
+    search.add_css_class("ittai-home-search");
+    let placeholder = tr("find a tool");
+    search.set_placeholder_text(Some(&placeholder));
+    search.set_hexpand(true);
+    search.set_valign(gtk::Align::Center);
+    search.update_property(&[gtk::accessible::Property::Label(&tr("Search tools"))]);
+    let hint = gtk::Label::new(Some(&tr("Ctrl K")));
+    hint.add_css_class("ittai-home-search-hint");
+    hint.set_valign(gtk::Align::Center);
+    search_box.append(&search);
+    search_box.append(&hint);
     {
         let state = state.clone();
-        search_entry.connect_search_changed(move |entry| {
+        search.connect_changed(move |entry| {
             *state.borrow().query.borrow_mut() = entry.text().to_string();
             refresh_grid(&state);
         });
     }
-    content.append(&search_entry);
+    content.append(&search_box);
+
+    let bento = gtk::Box::new(gtk::Orientation::Vertical, 12);
+    let top_row = gtk::Box::new(gtk::Orientation::Horizontal, 12);
+    let specs: Vec<ToolSpec> = state.borrow().index.tools.clone();
+    let find = |id: &str| specs.iter().find(|spec| spec.id == id).cloned();
+
+    if let Some(spec) = find("pomodoro") {
+        top_row.append(&sticker_card(
+            state,
+            &spec,
+            &["ittai-bento-card", "ittai-bento-featured"],
+            CardFill::Featured,
+            52,
+            true,
+            Some("25:00"),
+            84,
+            328,
+            2,
+            None,
+        ));
+    } else if let Some(spec) = specs.first() {
+        top_row.append(&sticker_card(
+            state,
+            spec,
+            &["ittai-bento-card", "ittai-bento-featured"],
+            CardFill::Featured,
+            52,
+            true,
+            None,
+            84,
+            328,
+            2,
+            None,
+        ));
+    }
+
+    let side = gtk::Box::new(gtk::Orientation::Vertical, 12);
+    side.set_size_request(220, -1);
+    if let Some(spec) = find("calculator") {
+        side.append(&sticker_card(
+            state,
+            &spec,
+            &["ittai-bento-card", "ittai-bento-small"],
+            CardFill::Yellow,
+            28,
+            false,
+            None,
+            32,
+            158,
+            1,
+            None,
+        ));
+    }
+    if let Some(spec) = find("quick-notes") {
+        side.append(&sticker_card(
+            state,
+            &spec,
+            &["ittai-bento-card", "ittai-bento-small"],
+            CardFill::None,
+            28,
+            false,
+            None,
+            32,
+            158,
+            1,
+            None,
+        ));
+    }
+    top_row.append(&side);
+    bento.append(&top_row);
+
+    let bottom_row = gtk::Box::new(gtk::Orientation::Horizontal, 12);
+    if let Some(spec) = find("bulk-renamer") {
+        let wide = sticker_card(
+            state,
+            &spec,
+            &["ittai-bento-card"],
+            CardFill::Yellow,
+            34,
+            false,
+            None,
+            64,
+            208,
+            2,
+            None,
+        );
+        wide.set_hexpand(true);
+        bottom_row.append(&wide);
+    } else if let Some(spec) = specs.get(1) {
+        bottom_row.append(&sticker_card(
+            state,
+            spec,
+            &["ittai-bento-card"],
+            CardFill::Yellow,
+            34,
+            false,
+            None,
+            64,
+            208,
+            2,
+            None,
+        ));
+    }
+    if let Some(spec) = find("qr-studio") {
+        let square = sticker_card(
+            state,
+            &spec,
+            &[
+                "ittai-bento-card",
+                "ittai-bento-square",
+                "ittai-bento-small",
+            ],
+            CardFill::None,
+            34,
+            false,
+            None,
+            48,
+            208,
+            2,
+            None,
+        );
+        square.set_hexpand(false);
+        square.set_size_request(220, -1);
+        bottom_row.append(&square);
+    } else if let Some(spec) = specs.get(2) {
+        let square = sticker_card(
+            state,
+            spec,
+            &[
+                "ittai-bento-card",
+                "ittai-bento-square",
+                "ittai-bento-small",
+            ],
+            CardFill::None,
+            34,
+            false,
+            None,
+            48,
+            208,
+            2,
+            None,
+        );
+        square.set_hexpand(false);
+        square.set_size_request(220, -1);
+        bottom_row.append(&square);
+    }
+    bento.append(&bottom_row);
+    content.append(&bento);
+
+    let results_section = gtk::Box::new(gtk::Orientation::Vertical, 10);
+    let results_title = gtk::Label::new(Some(&tr("Results")));
+    results_title.add_css_class("ittai-section-title");
+    results_title.set_xalign(0.0);
+    results_section.append(&results_title);
+    let home_results = gtk::FlowBox::new();
+    configure_flow(&home_results, 4);
+    home_results.set_min_children_per_line(4);
+    results_section.append(&home_results);
+    results_section.set_visible(false);
+    content.append(&results_section);
+
+    {
+        let s = state.borrow();
+        *s.home_bento.borrow_mut() = Some(bento);
+        *s.home_grid.borrow_mut() = Some(home_results);
+        *s.home_results_section.borrow_mut() = Some(results_section);
+    }
+    refresh_grid(state);
+    page_scroller(&content)
+}
+
+fn build_tools_page(state: &Rc<RefCell<DashState>>) -> gtk::ScrolledWindow {
+    let content = gtk::Box::new(gtk::Orientation::Vertical, 14);
+    content.set_margin_top(28);
+    content.set_margin_bottom(28);
+    content.set_margin_start(28);
+    content.set_margin_end(28);
+
+    let title = gtk::Label::new(Some(&tr("All Tools")));
+    title.add_css_class("ittai-page-title");
+    title.set_xalign(0.0);
+    content.append(&title);
+
+    let search_box = gtk::Box::new(gtk::Orientation::Horizontal, 10);
+    search_box.add_css_class("ittai-home-search-box");
+    search_box.set_size_request(-1, 58);
+    search_box.append(&riso_glyph("search", 22, false));
+    let search_entry = gtk::Entry::new();
+    search_entry.add_css_class("ittai-home-search");
+    search_entry.set_placeholder_text(Some(&tr("Search tools, for example rename or QR")));
+    search_entry.set_hexpand(true);
+    search_entry.set_valign(gtk::Align::Center);
+    search_entry.update_property(&[gtk::accessible::Property::Label(&tr("Search tools"))]);
+    {
+        let state = state.clone();
+        search_entry.connect_changed(move |entry| {
+            *state.borrow().query.borrow_mut() = entry.text().to_string();
+            refresh_grid(&state);
+        });
+    }
+    search_box.append(&search_entry);
+    content.append(&search_box);
 
     let chips = gtk::Box::new(gtk::Orientation::Horizontal, 8);
     chips.set_halign(gtk::Align::Start);
@@ -476,6 +863,7 @@ fn build_tools_page(state: &Rc<RefCell<DashState>>) -> gtk::ScrolledWindow {
 
     let grid = gtk::FlowBox::new();
     configure_flow(&grid, 4);
+    grid.set_min_children_per_line(4);
     content.append(&grid);
 
     {
@@ -502,10 +890,8 @@ fn build_plugin_store_page() -> gtk::ScrolledWindow {
     container.append(&title);
     let state = empty_state(
         &icon_name("store"),
-        &tr("Plugins install inside ittai"),
-        &tr(
-            "The plugin store comes in a later step. Built-in tools work offline now, and the launcher and dashboard will list installed plugins in the same grid.",
-        ),
+        &tr("Nothing here yet."),
+        &tr("Plugins will show up here when they are ready."),
         None,
     );
     state.set_vexpand(true);
@@ -665,18 +1051,37 @@ fn save_settings(state: &DashState) {
 fn build_ui(window: &adw::ApplicationWindow, state: &Rc<RefCell<DashState>>) -> Rc<dyn Fn(Page)> {
     let outer = gtk::Box::new(gtk::Orientation::Horizontal, 0);
 
+    let nav_shell = gtk::Overlay::new();
+    nav_shell.add_css_class("ittai-nav-rail");
+    nav_shell.set_size_request(232, -1);
+    nav_shell.set_margin_top(16);
+    nav_shell.set_margin_bottom(16);
+    nav_shell.set_margin_start(16);
+    nav_shell.set_margin_end(16);
+    nav_shell.set_valign(gtk::Align::Fill);
+    nav_shell.set_hexpand(false);
+    let pattern = PatternBackground::new(PatternKind::Dots, false);
+    pattern.widget().set_halign(gtk::Align::Fill);
+    pattern.widget().set_valign(gtk::Align::Fill);
+    nav_shell.set_child(Some(pattern.widget()));
+
     let nav = gtk::Box::new(gtk::Orientation::Vertical, 8);
-    nav.add_css_class("ittai-nav-rail");
-    nav.set_size_request(216, -1);
-    nav.set_margin_top(16);
-    nav.set_margin_bottom(16);
-    nav.set_margin_start(16);
-    nav.set_margin_end(16);
+    nav.add_css_class("ittai-nav-content");
+    nav.set_hexpand(true);
+    nav.set_vexpand(true);
     nav.append(&brand_mark());
+    let nav_caption = gtk::Label::new(Some(&tr("PRIVATE TOOLBOX")));
+    nav_caption.add_css_class("ittai-nav-caption");
+    nav_caption.set_xalign(0.0);
+    nav.append(&nav_caption);
+    let gap = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    gap.set_size_request(-1, 14);
+    nav.append(&gap);
 
     let stack = gtk::Stack::new();
     stack.set_hexpand(true);
     stack.set_vexpand(true);
+    stack.add_named(&build_home_page(state), Some(Page::Home.stack_name()));
     stack.add_named(&build_tools_page(state), Some(Page::Tools.stack_name()));
     stack.add_named(
         &build_plugin_store_page(),
@@ -687,14 +1092,14 @@ fn build_ui(window: &adw::ApplicationWindow, state: &Rc<RefCell<DashState>>) -> 
         Some(Page::Settings.stack_name()),
     );
 
-    let pages = [Page::Tools, Page::PluginStore, Page::Settings];
+    let pages = [Page::Home, Page::Tools, Page::PluginStore, Page::Settings];
     let mut nav_buttons: Vec<(Page, gtk::Button)> = Vec::new();
     for page in pages {
         let button = gtk::Button::new();
         button.add_css_class("ittai-nav-item");
         button.set_hexpand(true);
         let row = gtk::Box::new(gtk::Orientation::Horizontal, 10);
-        row.append(&glyph_image(page.glyph(), 18));
+        row.append(&riso_glyph(page.glyph(), 18, false));
         let label = gtk::Label::new(Some(&page.label()));
         label.set_xalign(0.0);
         label.set_hexpand(true);
@@ -704,7 +1109,15 @@ fn build_ui(window: &adw::ApplicationWindow, state: &Rc<RefCell<DashState>>) -> 
         nav.append(&button);
         nav_buttons.push((page, button));
     }
-    outer.append(&nav);
+    let nav_grow = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    nav_grow.set_vexpand(true);
+    nav.append(&nav_grow);
+    let nav_note = gtk::Label::new(Some(&tr("NO ACCOUNT. NO CLOUD.")));
+    nav_note.add_css_class("ittai-nav-caption");
+    nav_note.set_xalign(0.0);
+    nav.append(&nav_note);
+    nav_shell.add_overlay(&nav);
+    outer.append(&nav_shell);
     outer.append(&stack);
 
     let overlay = gtk::Overlay::new();
@@ -731,7 +1144,7 @@ fn build_ui(window: &adw::ApplicationWindow, state: &Rc<RefCell<DashState>>) -> 
         let page = *page;
         button.connect_clicked(move |_| show_page(page));
     }
-    show_page(Page::Tools);
+    show_page(Page::Home);
     show_page
 }
 
@@ -765,6 +1178,9 @@ fn make_state(
         recent: RefCell::new(Vec::new()),
         usage: RefCell::new(HashMap::new()),
         grid: RefCell::new(gtk::FlowBox::new()),
+        home_grid: RefCell::new(None),
+        home_bento: RefCell::new(None),
+        home_results_section: RefCell::new(None),
         favorites_box: RefCell::new(gtk::FlowBox::new()),
         favorites_section: RefCell::new(gtk::Box::new(gtk::Orientation::Vertical, 0)),
         recent_box: RefCell::new(gtk::FlowBox::new()),
@@ -904,7 +1320,7 @@ fn run_dashboard_app(initial_page: Page) -> ExitCode {
             let slot = window_slot.clone();
             open_page.connect_activate(move |_, parameter| {
                 let name = parameter.and_then(|value| value.str()).unwrap_or("tools");
-                let page = Page::from_name(name).unwrap_or(Page::Tools);
+                let page = Page::from_name(name).unwrap_or(Page::Home);
                 if let Some(window) = slot.borrow().as_ref() {
                     window.present();
                 }
@@ -944,7 +1360,7 @@ fn run_dashboard_app(initial_page: Page) -> ExitCode {
                         .ok()
                         .and_then(|name| Page::from_name(&name))
                 })
-                .unwrap_or(Page::Tools);
+                .unwrap_or(Page::Home);
             show_page(page);
 
             let state_close = state.clone();
@@ -975,7 +1391,7 @@ pub fn run_command(args: &[String]) -> ExitCode {
         Ok(None) => "tools".to_string(),
         Err(code) => return code,
     };
-    let initial = Page::from_name(&page).unwrap_or(Page::Tools);
+    let initial = Page::from_name(&page).unwrap_or(Page::Home);
     if ittai_ipc::name_has_owner(ittai_ipc::APP_ID_DASHBOARD).unwrap_or(false) {
         let _ = ittai_ipc::send_action(
             ittai_ipc::APP_ID_DASHBOARD,

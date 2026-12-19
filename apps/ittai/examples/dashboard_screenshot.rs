@@ -1,7 +1,7 @@
 //! Render the dashboard Home page to a PNG for design review.
 //!
 //! Usage: cargo run -p ittai --example dashboard_screenshot -- \
-//!   --theme light|dark [--page tools|plugin-store|settings] --out <file.png>
+//!   --theme light|dark [--page home|tools|settings] [--seed] --out <file.png>
 
 use std::cell::RefCell;
 use std::process::ExitCode;
@@ -28,13 +28,15 @@ fn main() -> ExitCode {
         _ => ThemeMode::System,
     };
     let Some(out) = parse_arg(&args, "--out") else {
-        eprintln!("usage: dashboard_screenshot --theme light|dark [--page tools] --out <file.png>");
+        eprintln!(
+            "usage: dashboard_screenshot --theme light|dark [--page home|tools|settings] [--seed] --out <file.png>"
+        );
         return ExitCode::from(2);
     };
     let page = parse_arg(&args, "--page")
         .as_deref()
         .and_then(Page::from_name)
-        .unwrap_or(Page::Tools);
+        .unwrap_or(Page::Home);
     let seed = if args.iter().any(|arg| arg == "--seed") {
         Some((
             vec!["calculator".to_string(), "quick-notes".to_string()],

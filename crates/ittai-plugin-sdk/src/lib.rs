@@ -15,9 +15,10 @@ pub use ittai_ui::{
     BadgeTone, MIN_VISIBLE_WIDGETS, PlanPreview, SearchEntry, ThemeManager, ThemeWatch, Toast,
     ToggleRow, ToolCard, ToolSettings, ToolWindow, WidgetDump, accept_file_drop, accept_text_drop,
     badge, brand_mark, button, capability_notice, card, card_list, card_tight, copy_to_clipboard,
-    dump_visible_widgets, empty_state, error_state, hairline, header_button, icon_tile,
-    install_standard_shortcuts, open_preferences_window, primary_button, remember_window_size,
-    run_tool_application, section_header, show_help_dialog,
+    dump_visible_widgets, empty_state, error_state, glyph_button, hairline, header_button,
+    icon_tile, install_standard_shortcuts, open_preferences_window, primary_button,
+    remember_window_size, riso_glyph, run_tool_application, section_header, set_glyph_icon,
+    show_help_dialog,
 };
 
 use std::path::PathBuf;

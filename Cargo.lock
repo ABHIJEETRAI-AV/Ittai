@@ -911,6 +911,7 @@ dependencies = [
  "ittai-fileops",
  "ittai-storage",
  "libadwaita",
+ "pango",
  "serde_json",
 ]
 

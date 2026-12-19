@@ -80,20 +80,21 @@ pub fn hairline() -> gtk::Box {
     line
 }
 
-/// Brand word: lowercase `ittai` with a short gradient hairline below it.
+/// Oversized lowercase `ittai` wordmark in the display typeface.
 pub fn brand_mark() -> gtk::Box {
-    let mark = gtk::Box::new(Orientation::Vertical, 4);
+    let mark = gtk::Box::new(Orientation::Vertical, 0);
+    mark.add_css_class("ittai-brand-mark");
     let word = gtk::Label::new(Some("ittai"));
     word.add_css_class("ittai-brand-word");
     word.set_xalign(0.0);
     mark.append(&word);
-    mark.append(&hairline());
     mark
 }
 
-/// Tool tile: a pale-yellow square with a black Lucide glyph, no decoration.
+/// Bold Phosphor glyph with a 2 px yellow offset copy behind it.
 pub fn icon_tile(icon: &str, large: bool) -> gtk::Box {
     let size = if large { 56 } else { 40 };
+    let glyph_size = if large { 40 } else { 25 };
     let tile = gtk::Box::new(Orientation::Vertical, 0);
     tile.add_css_class("ittai-icon-tile");
     if large {
@@ -104,11 +105,31 @@ pub fn icon_tile(icon: &str, large: bool) -> gtk::Box {
     tile.set_valign(Align::Center);
 
     let glyph_name = if icon.is_empty() { "star" } else { icon };
-    let image = crate::theme::glyph_image(glyph_name, if large { 28 } else { 20 });
-    image.set_halign(Align::Center);
-    image.set_valign(Align::Center);
-    tile.append(&image);
+    let glyph = crate::theme::riso_glyph(glyph_name, glyph_size, large);
+    glyph.set_halign(Align::Center);
+    glyph.set_valign(Align::Center);
+    tile.append(&glyph);
     tile
+}
+
+/// Round icon button with a riso glyph instead of a thin outline icon.
+pub fn glyph_button(glyph: &str, pixel_size: i32) -> gtk::Button {
+    let button = gtk::Button::new();
+    button.add_css_class("ittai-icon-button");
+    button.set_valign(Align::Center);
+    let glyph = crate::theme::riso_glyph(glyph, pixel_size, false);
+    glyph.set_halign(Align::Center);
+    glyph.set_valign(Align::Center);
+    button.set_child(Some(&glyph));
+    button
+}
+
+/// Replace a button's child with a layered riso glyph.
+pub fn set_glyph_icon<B: IsA<gtk::Button>>(button: &B, glyph: &str, pixel_size: i32) {
+    let icon = crate::theme::riso_glyph(glyph, pixel_size, false);
+    icon.set_halign(Align::Center);
+    icon.set_valign(Align::Center);
+    button.set_child(Some(&icon));
 }
 
 /// Badge tone.
@@ -141,34 +162,53 @@ pub struct ToolCard {
 }
 
 impl ToolCard {
-    /// Build a tool card.
+    /// Build a tool card: bold glyph, category tag, display title and a
+    /// category motif in the corner. No tinted icon square.
     pub fn new<F: Fn() + 'static>(spec: &ToolSpec, on_activate: F) -> Self {
         let button = gtk::Button::new();
         button.add_css_class("ittai-tool-card");
+        match spec.category {
+            ittai_core::tool::ToolCategory::Documents => button.add_css_class("ittai-shape-b"),
+            ittai_core::tool::ToolCategory::Images => button.add_css_class("ittai-shape-c"),
+            ittai_core::tool::ToolCategory::Media => button.add_css_class("ittai-shape-d"),
+            ittai_core::tool::ToolCategory::Text => button.add_css_class("ittai-shape-b"),
+            ittai_core::tool::ToolCategory::Files => button.add_css_class("ittai-shape-a"),
+            ittai_core::tool::ToolCategory::System => button.add_css_class("ittai-shape-c"),
+        }
         button.set_halign(Align::Fill);
 
-        let row = gtk::Box::new(Orientation::Horizontal, 16);
-        row.append(&icon_tile(&spec.icon, false));
-
-        let text = gtk::Box::new(Orientation::Vertical, 4);
-        text.set_hexpand(true);
-        text.set_valign(Align::Center);
+        let content = gtk::Box::new(Orientation::Vertical, 6);
+        let top = gtk::Box::new(Orientation::Horizontal, 8);
+        top.append(&icon_tile(&spec.icon, false));
+        let grow = gtk::Box::new(Orientation::Horizontal, 0);
+        grow.set_hexpand(true);
+        top.append(&grow);
+        let tag = gtk::Label::new(Some(&tr(spec.category.label())));
+        tag.add_css_class("ittai-card-tag");
+        tag.set_valign(Align::Center);
+        top.append(&tag);
+        content.append(&top);
 
         let name = gtk::Label::new(Some(&spec.name));
-        name.add_css_class("ittai-tool-name");
+        name.add_css_class("ittai-card-name");
         name.set_xalign(0.0);
-        text.append(&name);
+        content.append(&name);
 
         let description = gtk::Label::new(Some(&spec.short_description));
-        description.add_css_class("ittai-tool-description");
+        description.add_css_class("ittai-card-desc");
         description.set_xalign(0.0);
         description.set_wrap(true);
         description.set_lines(2);
         description.set_ellipsize(gtk::pango::EllipsizeMode::End);
-        text.append(&description);
-        row.append(&text);
+        content.append(&description);
 
-        button.set_child(Some(&row));
+        let motif =
+            crate::motifs::Motif::new(crate::motifs::MotifKind::for_category(spec.category), 48);
+        motif.widget().set_halign(Align::End);
+        motif.widget().set_valign(Align::End);
+        content.append(motif.widget());
+
+        button.set_child(Some(&content));
 
         let accessible = format!("{}: {}", spec.name, spec.short_description);
         button.update_property(&[gtk::accessible::Property::Label(&accessible)]);
@@ -224,49 +264,65 @@ impl SearchEntry {
     }
 }
 
-/// Centered glass empty state with icon, title, description and optional action.
+/// Empty state with a yellow pill icon, short copy and a motif sticker on the
+/// right. The layout is left-aligned so it does not read as a centered hero.
 pub fn empty_state(
     icon_name: &str,
     title: &str,
     description: &str,
     action: Option<&gtk::Button>,
 ) -> gtk::Box {
-    let container = gtk::Box::new(Orientation::Vertical, 16);
+    let container = gtk::Box::new(Orientation::Horizontal, 18);
     container.add_css_class("ittai-empty-state");
-    container.set_halign(Align::Center);
+    container.set_halign(Align::Fill);
     container.set_valign(Align::Center);
     container.set_vexpand(true);
     container.set_margin_start(24);
     container.set_margin_end(24);
 
+    let text = gtk::Box::new(Orientation::Vertical, 6);
+    text.set_hexpand(true);
+    text.set_valign(Align::Center);
+
+    let top = gtk::Box::new(Orientation::Horizontal, 10);
     let icon_box = gtk::Box::new(Orientation::Vertical, 0);
     icon_box.add_css_class("ittai-empty-icon");
-    icon_box.set_size_request(64, 64);
-    icon_box.set_halign(Align::Center);
-    let image = gtk::Image::from_icon_name(icon_name);
-    image.set_pixel_size(32);
-    image.set_halign(Align::Center);
-    image.set_valign(Align::Center);
-    icon_box.append(&image);
-    container.append(&icon_box);
+    icon_box.set_size_request(48, 48);
+    icon_box.set_halign(Align::Start);
+    icon_box.set_valign(Align::Center);
+    let glyph = crate::theme::riso_glyph_from_name(icon_name, 26);
+    glyph.set_halign(Align::Center);
+    glyph.set_valign(Align::Center);
+    icon_box.append(&glyph);
+    top.append(&icon_box);
+    text.append(&top);
 
     let title_label = gtk::Label::new(Some(title));
     title_label.add_css_class("ittai-empty-title");
-    title_label.set_justify(gtk::Justification::Center);
+    title_label.set_xalign(0.0);
     title_label.set_wrap(true);
-    container.append(&title_label);
+    text.append(&title_label);
 
     let description_label = gtk::Label::new(Some(description));
     description_label.add_css_class("ittai-empty-description");
-    description_label.set_justify(gtk::Justification::Center);
+    description_label.set_xalign(0.0);
     description_label.set_wrap(true);
-    description_label.set_max_width_chars(56);
-    container.append(&description_label);
+    description_label.set_max_width_chars(44);
+    text.append(&description_label);
 
     if let Some(action) = action {
-        action.set_halign(Align::Center);
-        container.append(action);
+        action.set_halign(Align::Start);
+        text.append(action);
     }
+    container.append(&text);
+
+    let art = gtk::Box::new(Orientation::Vertical, 4);
+    art.add_css_class("ittai-empty-art");
+    art.set_valign(Align::Center);
+    art.set_halign(Align::Center);
+    let motif = crate::motifs::Motif::new(crate::motifs::MotifKind::HalfCircle, 104);
+    art.append(motif.widget());
+    container.append(&art);
 
     container.update_property(&[gtk::accessible::Property::Label(&format!(
         "{title}: {description}"
@@ -283,9 +339,8 @@ pub fn capability_notice<F: Fn() + 'static>(
     let container = gtk::Box::new(Orientation::Horizontal, 16);
     container.add_css_class("ittai-capability-notice");
 
-    let image = gtk::Image::from_icon_name("dialog-warning-symbolic");
+    let image = crate::theme::riso_glyph("warning-circle", 22, false);
     image.add_css_class("ittai-capability-icon");
-    image.set_pixel_size(24);
     image.set_valign(Align::Start);
     container.append(&image);
 
@@ -336,8 +391,7 @@ pub fn error_state(title: &str, details: &str) -> gtk::Overlay {
     icon_box.add_css_class("ittai-empty-icon");
     icon_box.set_size_request(64, 64);
     icon_box.set_halign(Align::Center);
-    let image = gtk::Image::from_icon_name("dialog-error-symbolic");
-    image.set_pixel_size(32);
+    let image = crate::theme::riso_glyph("x-circle", 28, false);
     image.set_halign(Align::Center);
     image.set_valign(Align::Center);
     icon_box.append(&image);

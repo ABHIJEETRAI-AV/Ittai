@@ -1,0 +1,566 @@
+/* Style board foundations: palette tokens, hard offset shadows, display type,
+ * focus ring and motion. Palette stays white, black, yellow scale and grayscale
+ * text neutrals. No gradients, glow or blur. */
+
+window.board-window {
+  background-color: #ffffff;
+  color: #0a0a0a;
+}
+
+window.theme-dark.board-window {
+  background-color: #0b0b0b;
+  color: #f5f5f5;
+}
+
+window.board-window {
+  --bd-ink: #0a0a0a;
+  --bd-paper: #ffffff;
+  --bd-panel: #ffffff;
+  --bd-panel-2: #f5f5f5;
+  --bd-yellow: #ffd000;
+  --bd-yellow-soft: #ffe066;
+  --bd-yellow-pale: #fff3b8;
+  --bd-border: #0a0a0a;
+  --bd-shadow: #0a0a0a;
+  --bd-muted: #525252;
+  --bd-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --bd-duration: 120ms;
+}
+
+window.theme-dark.board-window {
+  --bd-ink: #f5f5f5;
+  --bd-paper: #0b0b0b;
+  --bd-panel: #151515;
+  --bd-panel-2: #1f1f1f;
+  --bd-border: #f5f5f5;
+  --bd-shadow: #ffd000;
+  --bd-muted: #bdbdbd;
+}
+
+.board-root {
+  color: var(--bd-ink);
+  font-family: var(--font-ui);
+  font-size: 14px;
+}
+
+.board-top {
+  min-height: 118px;
+}
+
+.board-kicker,
+.panel-label {
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.8px;
+  color: var(--bd-muted);
+}
+
+.panel-label {
+  color: var(--bd-ink);
+}
+
+.board-title,
+.home-wordmark,
+.card-title,
+.card-big,
+.timer-big,
+.calc-result,
+.empty-title {
+  font-family: var(--bd-display);
+  font-weight: 800;
+  color: var(--bd-ink);
+}
+
+.board-title {
+  font-size: 64px;
+  letter-spacing: -1.5px;
+}
+
+.board-sub {
+  font-size: 14px;
+  color: var(--bd-muted);
+}
+
+.panel-note {
+  font-size: 12px;
+  color: var(--bd-muted);
+}
+
+.board-panel {
+  background-color: var(--bd-panel);
+  border: 2px solid var(--bd-border);
+  padding: 16px;
+  color: var(--bd-ink);
+}
+
+/* --------------------------------------------------------------- Home -- */
+
+.home-shell {
+  border-radius: 22px;
+}
+
+.home-sidebar {
+  border-radius: 18px;
+}
+
+.home-sidebar-content {
+  padding: 16px 12px;
+}
+
+.home-wordmark {
+  font-size: 68px;
+  letter-spacing: -2px;
+  line-height: 1;
+}
+
+.home-sidebar-note {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.home-nav-item {
+  font-size: 14px;
+  font-weight: 700;
+  padding: 9px 12px;
+  border: 2px solid transparent;
+  background-color: transparent;
+  box-shadow: none;
+  color: var(--bd-ink);
+}
+
+.home-nav-item:hover {
+  background-color: rgba(10, 10, 10, 0.08);
+}
+
+.home-topline {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.6px;
+  color: var(--bd-muted);
+}
+
+.home-search-box {
+  background-color: var(--bd-paper);
+  border: 3px solid var(--bd-border);
+  padding: 0 16px;
+}
+
+entry.home-search-entry {
+  background-color: transparent;
+  background-image: none;
+  border: none;
+  box-shadow: none;
+  outline: none;
+  color: var(--bd-ink);
+  font-family: var(--font-ui);
+  font-size: 21px;
+  padding: 0;
+  min-height: 0;
+}
+
+entry.home-search-entry:focus-within {
+  border: none;
+  outline: none;
+  box-shadow: none;
+}
+
+.home-search-box:focus-within {
+  outline: 3px solid var(--bd-border);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--bd-yellow);
+}
+
+entry.home-search-entry placeholder,
+entry.launcher-search-entry placeholder,
+entry.calc-entry placeholder {
+  color: var(--bd-muted);
+  opacity: 1;
+}
+
+.home-search-hint {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: var(--bd-muted);
+}
+
+button.home-chip {
+  background-color: var(--bd-paper);
+  background-image: none;
+  border: 2px solid var(--bd-border);
+  border-radius: 999px;
+  box-shadow: 2px 2px 0 var(--bd-shadow);
+  color: var(--bd-ink);
+  font-size: 12px;
+  font-weight: 800;
+  padding: 6px 14px;
+  min-height: 0;
+}
+
+button.home-chip-active {
+  background-color: var(--bd-yellow);
+  color: #0a0a0a;
+}
+
+/* --------------------------------------------------------------- Cards -- */
+
+button.card {
+  background-image: none;
+  border: 2px solid var(--bd-border);
+  box-shadow: 4px 4px 0 var(--bd-shadow);
+  color: var(--bd-ink);
+  padding: 14px;
+  min-height: 0;
+  transition:
+    margin var(--bd-duration) ease-out,
+    box-shadow var(--bd-duration) ease-out,
+    background-color var(--bd-duration) ease-out,
+    transform var(--bd-duration) ease-out;
+}
+
+button.card:hover {
+  background-color: var(--bd-panel-2);
+}
+
+button.card:active {
+  margin-top: 2px;
+  margin-left: 2px;
+  box-shadow: 2px 2px 0 var(--bd-shadow);
+}
+
+.card-title {
+  font-size: 22px;
+  letter-spacing: -0.4px;
+}
+
+.card-big {
+  font-size: 56px;
+  letter-spacing: -2px;
+  line-height: 1;
+}
+
+.card-desc {
+  font-size: 12px;
+  color: var(--bd-muted);
+}
+
+.card-tag {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  padding: 3px 8px;
+  border: 2px solid var(--bd-border);
+  border-radius: 999px;
+  color: var(--bd-ink);
+}
+
+.card-star {
+  background-color: transparent;
+  background-image: none;
+  border: none;
+  box-shadow: none;
+  padding: 2px;
+  min-height: 0;
+  color: var(--bd-ink);
+}
+
+/* Icon composite: yellow misregistered copy behind the bold glyph. */
+.ittai-riso-shadow {
+  color: var(--bd-yellow);
+}
+
+.ittai-riso-main {
+  color: var(--bd-ink);
+}
+
+.ittai-riso-duo.ittai-riso-main {
+  color: var(--bd-ink);
+}
+
+.ittai-icon-tile {
+  background-color: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+}
+
+/* ------------------------------------------------------------ Launcher -- */
+
+.launcher-frame {
+  background-color: var(--bd-paper);
+  border: 2px solid var(--bd-border);
+  box-shadow: 4px 4px 0 var(--bd-shadow);
+  padding: 10px;
+}
+
+entry.launcher-search-entry {
+  background-color: var(--bd-panel);
+  background-image: none;
+  border: 2px solid var(--bd-border);
+  border-radius: 8px;
+  box-shadow: none;
+  color: var(--bd-ink);
+  font-family: var(--font-ui);
+  font-size: 17px;
+  padding: 6px 10px;
+}
+
+.launcher-row {
+  padding: 6px 8px;
+  border-radius: 8px;
+}
+
+.launcher-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--bd-ink);
+}
+
+.launcher-sub {
+  font-size: 12px;
+  color: var(--bd-muted);
+}
+
+.launcher-badge {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border: 2px solid var(--bd-border);
+  border-radius: 999px;
+  color: var(--bd-ink);
+}
+
+.launcher-hint {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--bd-muted);
+}
+
+/* ------------------------------------------------------- Tool frames -- */
+
+.tool-frame {
+  background-color: var(--bd-paper);
+  border: 2px solid var(--bd-border);
+  box-shadow: 5px 5px 0 var(--bd-shadow);
+}
+
+.tool-bar {
+  border-bottom: 2px solid var(--bd-border);
+  padding: 5px 10px;
+}
+
+.tool-bar-title {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--bd-ink);
+}
+
+.tool-bar-dot {
+  min-width: 12px;
+  min-height: 12px;
+  border: 2px solid var(--bd-border);
+  border-radius: 999px;
+  background-color: var(--bd-yellow);
+}
+
+.tool-bar-dot-ink {
+  background-color: var(--bd-ink);
+}
+
+.timer-phase,
+.tool-status,
+.tool-meta,
+.empty-desc {
+  font-size: 12px;
+  color: var(--bd-muted);
+}
+
+.timer-big {
+  font-size: 112px;
+  letter-spacing: -5px;
+  line-height: 1;
+}
+
+.calc-result {
+  font-size: 76px;
+  letter-spacing: -3px;
+  line-height: 1;
+}
+
+entry.calc-entry {
+  background-color: var(--bd-panel);
+  background-image: none;
+  border: 2px solid var(--bd-border);
+  border-radius: 8px;
+  box-shadow: none;
+  color: var(--bd-ink);
+  font-family: var(--font-mono);
+  font-size: 17px;
+  padding: 7px 10px;
+}
+
+button.tool-btn {
+  background-color: var(--bd-paper);
+  background-image: none;
+  border: 2px solid var(--bd-border);
+  border-radius: 8px;
+  box-shadow: 3px 3px 0 var(--bd-shadow);
+  color: var(--bd-ink);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 800;
+  padding: 7px 14px;
+  min-height: 0;
+  transition:
+    margin var(--bd-duration) ease-out,
+    box-shadow var(--bd-duration) ease-out,
+    background-color var(--bd-duration) ease-out;
+}
+
+button.tool-btn:active {
+  margin-top: 2px;
+  margin-left: 2px;
+  box-shadow: 1px 1px 0 var(--bd-shadow);
+}
+
+button.tool-primary {
+  background-color: var(--bd-yellow);
+  color: #0a0a0a;
+}
+
+button.calc-key {
+  background-color: var(--bd-panel);
+  background-image: none;
+  border: 2px solid var(--bd-border);
+  border-radius: 8px;
+  box-shadow: 2px 2px 0 var(--bd-shadow);
+  color: var(--bd-ink);
+  font-size: 15px;
+  font-weight: 800;
+  padding: 5px 0;
+  min-height: 0;
+}
+
+.calc-history {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--bd-muted);
+}
+
+/* --------------------------------------------------------- Empty state -- */
+
+.ittai-empty-state {
+  background-color: transparent;
+  border: none;
+  border-radius: 0;
+}
+
+.empty-title {
+  font-size: 40px;
+  letter-spacing: -1.5px;
+}
+
+.empty-btn {
+  background-color: var(--bd-yellow);
+  background-image: none;
+  border: 2px solid var(--bd-border);
+  border-radius: 999px;
+  box-shadow: 3px 3px 0 var(--bd-shadow);
+  color: #0a0a0a;
+  font-size: 13px;
+  font-weight: 800;
+  padding: 7px 16px;
+  min-height: 0;
+}
+
+/* ------------------------------------------------------ Motif specimen -- */
+
+.board-motif-tile {
+  background-color: var(--bd-paper);
+  border: 2px solid var(--bd-border);
+  padding: 5px;
+}
+
+.board-motif-label {
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--bd-muted);
+}
+
+.board-swatch {
+  min-width: 20px;
+  min-height: 20px;
+  border: 2px solid var(--bd-border);
+}
+
+.board-swatch-ink {
+  background-color: var(--bd-ink);
+}
+
+.board-swatch-paper {
+  background-color: var(--bd-paper);
+}
+
+.board-swatch-yellow {
+  background-color: #ffd000;
+}
+
+.board-swatch-soft {
+  background-color: #ffe066;
+}
+
+.board-swatch-pale {
+  background-color: #fff3b8;
+}
+
+/* -------------------------------------------------- Focus and motion -- */
+
+.board-root button:focus-visible,
+.board-root entry:focus-visible {
+  outline: 3px solid var(--bd-border);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--bd-yellow);
+}
+
+.board-root button,
+.board-root entry {
+  transition:
+    margin var(--bd-duration) ease-out,
+    box-shadow var(--bd-duration) ease-out,
+    background-color var(--bd-duration) ease-out,
+    transform var(--bd-duration) ease-out;
+}
+
+/* GTK 4.22 CSS transforms work (tested on 4.22.4): hover tilts each card by
+ * a small per-board angle and lifts it; reduced motion turns the tilt off. */
+.board-memphis button.card:hover {
+  transform: rotate(-1deg) translateY(-2px);
+}
+
+.board-bauhaus button.card:hover {
+  transform: rotate(0.8deg) translateY(-2px);
+}
+
+.board-riso button.card:hover {
+  transform: rotate(-0.6deg) translateY(-2px);
+}
+
+.board-root button.card:active {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .board-root button,
+  .board-root entry {
+    transition: none;
+  }
+
+  .board-memphis button.card:hover,
+  .board-bauhaus button.card:hover,
+  .board-riso button.card:hover,
+  .board-root button.card:active {
+    transform: none;
+  }
+}

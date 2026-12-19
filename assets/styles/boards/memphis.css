@@ -1,0 +1,374 @@
+/* Board 01: Memphis. Playful circles, pills, zigzags, sticker corners and
+ * mixed radii. Yellow is a fill on light. Hard black shadows in light, yellow
+ * hard shadows in dark (from common tokens). */
+
+window.board-memphis {
+  --bd-panel: #ffffff;
+  --bd-panel-2: #fff3b8;
+  --bd-ink: #0a0a0a;
+  --bd-border: #0a0a0a;
+  --bd-shadow: #0a0a0a;
+}
+
+window.theme-dark.board-memphis {
+  --bd-panel: #151515;
+  --bd-panel-2: #1f1f1f;
+  --bd-ink: #f5f5f5;
+  --bd-border: #f5f5f5;
+  --bd-shadow: #ffd000;
+}
+
+.board-memphis .board-title {
+  font-size: 72px;
+  letter-spacing: -3px;
+}
+
+.board-memphis .board-panel {
+  border-radius: 28px;
+  box-shadow: 6px 6px 0 var(--bd-shadow);
+}
+
+.board-memphis .home-panel {
+  background-color: #fff3b8;
+}
+
+.theme-dark.board-memphis .home-panel {
+  background-color: #151515;
+}
+
+.board-memphis .home-sidebar {
+  background-color: #ffd000;
+  border: 2px solid #0a0a0a;
+}
+
+.board-memphis .home-wordmark {
+  color: #0a0a0a;
+}
+
+.board-memphis .home-nav-item {
+  border-radius: 999px;
+}
+
+.board-memphis .home-nav-item-active {
+  background-color: #ffffff;
+  border: 2px solid #0a0a0a;
+  box-shadow: 2px 2px 0 #0a0a0a;
+  color: #0a0a0a;
+}
+
+.board-memphis .home-sidebar-note {
+  color: #0a0a0a;
+}
+
+.board-memphis .home-search-box {
+  border-radius: 999px;
+  border: 3px solid #0a0a0a;
+  box-shadow: 6px 6px 0 #0a0a0a;
+}
+
+.theme-dark.board-memphis .home-search-box {
+  border-color: #f5f5f5;
+  box-shadow: 6px 6px 0 #ffd000;
+  background-color: #0b0b0b;
+}
+
+.board-memphis .home-search-box entry {
+  color: #0a0a0a;
+}
+
+.theme-dark.board-memphis .home-search-box entry {
+  color: #f5f5f5;
+}
+
+.board-memphis .card-featured {
+  background-color: #0a0a0a;
+  border-radius: 36px;
+  color: #ffffff;
+}
+
+.theme-dark.board-memphis .card-featured {
+  background-color: #ffd000;
+  color: #0a0a0a;
+}
+
+.board-memphis .card-featured .card-title,
+.board-memphis .card-featured .card-big {
+  color: #ffffff;
+}
+
+.theme-dark.board-memphis .card-featured .card-title,
+.theme-dark.board-memphis .card-featured .card-big {
+  color: #0a0a0a;
+}
+
+.board-memphis .card-featured .card-desc {
+  color: #ffe066;
+}
+
+.theme-dark.board-memphis .card-featured .card-desc {
+  color: #0a0a0a;
+}
+
+.board-memphis .card-featured .ittai-riso-main {
+  color: #ffffff;
+}
+
+.theme-dark.board-memphis .card-featured .ittai-riso-main {
+  color: #0a0a0a;
+}
+
+.board-memphis .card-featured .card-tag {
+  border-color: #ffe066;
+  color: #ffe066;
+}
+
+.theme-dark.board-memphis .card-featured .card-tag {
+  border-color: #0a0a0a;
+  color: #0a0a0a;
+}
+
+.board-memphis .card-mini-a {
+  background-color: #ffd000;
+  border-radius: 24px 24px 24px 4px;
+  color: #0a0a0a;
+}
+
+.theme-dark.board-memphis .card-mini-a {
+  background-color: #ffd000;
+}
+
+.board-memphis .card-mini-b {
+  background-color: #ffffff;
+  border-radius: 4px 24px 24px 24px;
+}
+
+.theme-dark.board-memphis .card-mini-b {
+  background-color: #1f1f1f;
+}
+
+.board-memphis .card-wide {
+  background-color: #ffd000;
+  border-radius: 28px 28px 6px 28px;
+  color: #0a0a0a;
+}
+
+.board-memphis .card-square {
+  background-color: #ffffff;
+  border-radius: 28px 8px 28px 28px;
+}
+
+.theme-dark.board-memphis .card-square {
+  background-color: #1f1f1f;
+}
+
+.board-memphis .card-set-1 {
+  background-color: #ffffff;
+  border-radius: 999px;
+}
+
+.theme-dark.board-memphis .card-set-1 {
+  background-color: #1f1f1f;
+}
+
+.board-memphis .card-set-2 {
+  background-color: #ffd000;
+  border-radius: 0;
+  color: #0a0a0a;
+}
+
+.board-memphis .card-set-3 {
+  background-color: #fff3b8;
+  border-radius: 36px 6px 36px 6px;
+  color: #0a0a0a;
+}
+
+.board-memphis .card-set-4 {
+  background-color: #0a0a0a;
+  border-radius: 8px 8px 8px 999px;
+  color: #ffffff;
+}
+
+.theme-dark.board-memphis .card-set-4 {
+  background-color: #ffd000;
+  color: #0a0a0a;
+  border-color: #0a0a0a;
+}
+
+.board-memphis .card-set-4 .card-title,
+.board-memphis .card-set-4 .card-desc {
+  color: #ffffff;
+}
+
+.theme-dark.board-memphis .card-set-4 .card-title,
+.theme-dark.board-memphis .card-set-4 .card-desc {
+  color: #0a0a0a;
+}
+
+.board-memphis .card-set-4 .ittai-riso-main {
+  color: #ffffff;
+}
+
+.theme-dark.board-memphis .card-set-4 .ittai-riso-main {
+  color: #0a0a0a;
+}
+
+.board-memphis .card-set-4 .card-tag {
+  border-color: #ffe066;
+  color: #ffe066;
+}
+
+.theme-dark.board-memphis .card-set-4 .card-tag {
+  border-color: #0a0a0a;
+  color: #0a0a0a;
+}
+
+.board-memphis .board-motif-tile {
+  border-radius: 999px;
+  background-color: #ffffff;
+}
+
+.theme-dark.board-memphis .board-motif-tile {
+  background-color: #1f1f1f;
+}
+
+.board-memphis .launcher-frame {
+  border-radius: 24px;
+  box-shadow: 5px 5px 0 var(--bd-shadow);
+}
+
+.board-memphis .launcher-search-entry {
+  border-radius: 999px;
+}
+
+.board-memphis .launcher-row-selected {
+  background-color: #ffe066;
+  color: #0a0a0a;
+  border-radius: 14px;
+}
+
+.theme-dark.board-memphis .launcher-row-selected {
+  background-color: #ffd000;
+}
+
+.board-memphis .tool-frame {
+  border-radius: 26px;
+}
+
+.board-memphis .tool-bar {
+  background-color: #fff3b8;
+  border-radius: 24px 24px 0 0;
+}
+
+.theme-dark.board-memphis .tool-bar {
+  background-color: #1f1f1f;
+}
+
+.board-memphis .timer-panel .tool-frame {
+  background-color: #ffffff;
+}
+
+.theme-dark.board-memphis .timer-panel .tool-frame {
+  background-color: #0b0b0b;
+}
+
+.board-memphis .timer-big {
+  color: #0a0a0a;
+}
+
+.theme-dark.board-memphis .timer-big {
+  color: #ffd000;
+}
+
+.board-memphis .calc-panel .tool-frame {
+  background-color: #fff3b8;
+  color: #0a0a0a;
+}
+
+.theme-dark.board-memphis .calc-panel .tool-frame {
+  background-color: #151515;
+  color: #f5f5f5;
+}
+
+.board-memphis .calc-panel .tool-bar {
+  background-color: #ffd000;
+  border-color: #0a0a0a;
+  color: #0a0a0a;
+}
+
+.board-memphis .calc-panel .tool-bar-title {
+  color: #0a0a0a;
+}
+
+.board-memphis .calc-result {
+  color: #0a0a0a;
+}
+
+.theme-dark.board-memphis .calc-result {
+  color: #ffd000;
+}
+
+.board-memphis .calc-panel entry.calc-entry {
+  background-color: #ffffff;
+  border-color: #0a0a0a;
+  color: #0a0a0a;
+}
+
+.board-memphis .empty-shell {
+  background-color: #ffffff;
+  border: 2px solid #0a0a0a;
+  border-radius: 24px;
+  box-shadow: 4px 4px 0 #0a0a0a;
+  padding: 14px;
+}
+
+.theme-dark.board-memphis .empty-shell {
+  background-color: #0b0b0b;
+  border-color: #f5f5f5;
+  box-shadow: 4px 4px 0 #ffd000;
+}
+
+.board-memphis .empty-title {
+  font-size: 38px;
+}
+
+.board-memphis .empty-btn {
+  border-radius: 999px;
+}
+
+/* Dark mode: any card filled with yellow switches to black ink so text,
+ * tags and glyphs keep AA contrast on yellow. */
+.theme-dark.board-memphis .card-featured,
+.theme-dark.board-memphis .card-mini-a,
+.theme-dark.board-memphis .card-wide,
+.theme-dark.board-memphis .card-set-2,
+.theme-dark.board-memphis .card-set-3 {
+  color: #0a0a0a;
+}
+
+.theme-dark.board-memphis .card-featured .card-title,
+.theme-dark.board-memphis .card-featured .card-desc,
+.theme-dark.board-memphis .card-featured .card-big,
+.theme-dark.board-memphis .card-mini-a .card-title,
+.theme-dark.board-memphis .card-mini-a .card-desc,
+.theme-dark.board-memphis .card-wide .card-title,
+.theme-dark.board-memphis .card-wide .card-desc,
+.theme-dark.board-memphis .card-set-2 .card-title,
+.theme-dark.board-memphis .card-set-2 .card-desc,
+.theme-dark.board-memphis .card-set-3 .card-title,
+.theme-dark.board-memphis .card-set-3 .card-desc,
+.theme-dark.board-memphis .card-featured .ittai-riso-main,
+.theme-dark.board-memphis .card-mini-a .ittai-riso-main,
+.theme-dark.board-memphis .card-wide .ittai-riso-main,
+.theme-dark.board-memphis .card-set-2 .ittai-riso-main,
+.theme-dark.board-memphis .card-set-3 .ittai-riso-main {
+  color: #0a0a0a;
+}
+
+.theme-dark.board-memphis .card-featured .card-tag,
+.theme-dark.board-memphis .card-mini-a .card-tag,
+.theme-dark.board-memphis .card-wide .card-tag,
+.theme-dark.board-memphis .card-set-2 .card-tag,
+.theme-dark.board-memphis .card-set-3 .card-tag {
+  border-color: #0a0a0a;
+  color: #0a0a0a;
+}

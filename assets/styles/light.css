@@ -1,34 +1,39 @@
-/* ittai light theme. Designed for daylight surfaces, not an inversion of dark.
- * Pure grayscale paper, white cards, black text, yellow as a fill only.
+/* ittai light theme. White paper, black ink, yellow as a fill only.
+ * 2 px black outlines and hard black offset shadows. Yellow fills carry
+ * black text; yellow text never sits on white.
  */
 
 window.theme-light {
   --surface-0: #ffffff;
-  --surface-1: #f5f5f5;
-  --surface-2: #ededed;
-  --surface-hover: #f0f0f0;
-  --surface-active: #e6e6e6;
-  --border: #d4d4d4;
-  --border-strong: #bdbdbd;
+  --surface-1: #ffffff;
+  --surface-2: #fff3b8;
+  --surface-hover: #fff3b8;
+  --surface-active: #ffe066;
+  --input-bg: #ffffff;
+  --border: #0a0a0a;
+  --border-strong: #0a0a0a;
   --text: #0a0a0a;
   --text-muted: #525252;
-  --text-subtle: #6b6b6b;
+  --text-subtle: #525252;
   --primary: #ffd000;
-  --primary-hover: #e6b800;
-  --primary-active: #b38f00;
+  --primary-hover: #ffe066;
+  --primary-active: #e6b800;
   --primary-fg: #0a0a0a;
   --accent-text: #0a0a0a;
-  --tile-bg: #fff3b8;
+  --tile-bg: transparent;
   --tile-fg: #0a0a0a;
-  --tile-border: #ffe066;
-  --chip-bg: #f5f5f5;
-  --chip-border: #d4d4d4;
-  --chip-active-bg: #0a0a0a;
-  --chip-active-fg: #ffffff;
+  --tile-border: transparent;
+  --chip-bg: #ffffff;
+  --chip-border: #0a0a0a;
+  --chip-active-bg: #ffd000;
+  --chip-active-fg: #0a0a0a;
   --focus-ring: #0a0a0a;
+  --focus-inner: #ffd000;
   --overlay-bg: #0a0a0a;
   --overlay-fg: #ffffff;
-  --notice-bg: #fffbe6;
-  --notice-border: #ffe066;
-  --shadow-float: 0 2px 8px rgba(0, 0, 0, 0.16);
+  --notice-bg: #fff3b8;
+  --notice-border: #0a0a0a;
+  --shadow-hard: #0a0a0a;
+  --shadow-soft: #ffe066;
+  --shadow-float: 6px 6px 0 #0a0a0a;
 }
