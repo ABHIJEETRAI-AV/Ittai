@@ -107,6 +107,7 @@ pub fn apply_plan(plan: &Plan, options: &mut ApplyOptions<'_>) -> Result<ApplyRe
                 format!("Copy {} to {}", from.display(), to.display())
             }
             ScheduledStep::Trash { path } => format!("Move {} to Trash", path.display()),
+            ScheduledStep::CreateDir { path } => format!("Create folder {}", path.display()),
         };
         (options.progress)(ApplyProgress {
             done: index,
@@ -117,13 +118,22 @@ pub fn apply_plan(plan: &Plan, options: &mut ApplyOptions<'_>) -> Result<ApplyRe
             ScheduledStep::Rename { from, to } => rename_step(from, to).map(|()| None),
             ScheduledStep::Copy { from, to } => copy_step(from, to, options.cancel).map(|()| None),
             ScheduledStep::Trash { path } => trash::trash_path(path).map(Some),
+            ScheduledStep::CreateDir { path } => {
+                create_dir_step(path).map(|created| created.then(PathBuf::new))
+            }
         };
         match result {
             Ok(trashed) => {
-                seq += 1;
-                let record = AppliedStep::from_scheduled(seq, step, trashed.as_deref());
-                journal.record_step(plan_id, &record)?;
-                applied.push(record);
+                if let ScheduledStep::CreateDir { .. } = step
+                    && trashed.is_none()
+                {
+                    // Folder was already there; nothing new to journal.
+                } else {
+                    seq += 1;
+                    let record = AppliedStep::from_scheduled(seq, step, trashed.as_deref());
+                    journal.record_step(plan_id, &record)?;
+                    applied.push(record);
+                }
                 (options.progress)(ApplyProgress {
                     done: index + 1,
                     total,
@@ -157,6 +167,18 @@ pub fn apply_plan(plan: &Plan, options: &mut ApplyOptions<'_>) -> Result<ApplyRe
         error,
         partial_state,
     })
+}
+
+fn create_dir_step(path: &Path) -> Result<bool, String> {
+    if let Ok(meta) = std::fs::symlink_metadata(path) {
+        if meta.is_dir() {
+            return Ok(false);
+        }
+        return Err(format!("a file already exists at {}", path.display()));
+    }
+    std::fs::create_dir(path)
+        .map_err(|error| format!("cannot create folder {}: {error}", path.display()))?;
+    Ok(true)
 }
 
 fn rename_step(from: &Path, to: &Path) -> Result<(), String> {

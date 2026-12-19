@@ -21,6 +21,8 @@ pub enum AppliedKind {
     Copy,
     /// Move to Trash. Undo restores the trashed file.
     Trash,
+    /// Create a folder. Undo removes it when empty.
+    CreateDir,
 }
 
 impl AppliedKind {
@@ -29,6 +31,7 @@ impl AppliedKind {
             Self::Rename => "rename",
             Self::Copy => "copy",
             Self::Trash => "trash",
+            Self::CreateDir => "create-dir",
         }
     }
 
@@ -37,6 +40,7 @@ impl AppliedKind {
             "rename" => Some(Self::Rename),
             "copy" => Some(Self::Copy),
             "trash" => Some(Self::Trash),
+            "create-dir" => Some(Self::CreateDir),
             _ => None,
         }
     }
@@ -78,6 +82,12 @@ impl AppliedStep {
                 to: trashed
                     .map(|path| path.to_string_lossy().into_owned())
                     .unwrap_or_default(),
+            },
+            ScheduledStep::CreateDir { path } => Self {
+                seq,
+                kind: AppliedKind::CreateDir,
+                from: path.to_string_lossy().into_owned(),
+                to: String::new(),
             },
         }
     }
@@ -310,6 +320,22 @@ impl Journal {
                         Err(format!("no Trash location recorded for {}", from.display()))
                     } else {
                         trash::restore_from_trash(to, from)
+                    }
+                }
+                AppliedKind::CreateDir => {
+                    if std::fs::symlink_metadata(from).is_err() {
+                        Ok(())
+                    } else if std::fs::read_dir(from)
+                        .map(|mut entries| entries.next().is_none())
+                        .unwrap_or(false)
+                    {
+                        std::fs::remove_dir(from)
+                            .map_err(|error| format!("cannot remove {}: {error}", from.display()))
+                    } else {
+                        Err(format!(
+                            "created folder {} is no longer empty; left in place",
+                            from.display()
+                        ))
                     }
                 }
             };

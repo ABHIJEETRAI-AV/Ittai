@@ -8,7 +8,6 @@ use gtk::{gio, glib};
 use gtk4 as gtk;
 use ittai_core::i18n::tr;
 use ittai_fileops::{Issue, Plan};
-use libadwaita as adw;
 
 use gtk::prelude::*;
 use gtk::subclass::prelude::*;
@@ -51,11 +50,18 @@ pub fn preview_rows(plan: &Plan, issues: &[Issue]) -> (Vec<PreviewRow>, usize, u
         if index >= MAX_PREVIEW_ROWS {
             break;
         }
-        let before = operation.source().display().to_string();
-        let after = operation
-            .destination()
-            .map(|path| path.display().to_string())
-            .unwrap_or_else(|| tr("Trash"));
+        let (before, after) = match operation {
+            ittai_fileops::Operation::CreateDir { path } => {
+                (String::new(), path.display().to_string())
+            }
+            _ => (
+                operation.source().display().to_string(),
+                operation
+                    .destination()
+                    .map(|path| path.display().to_string())
+                    .unwrap_or_else(|| tr("Trash")),
+            ),
+        };
         if conflicts.is_empty() {
             conflicts.push(String::new());
         }
@@ -91,7 +97,6 @@ gtk::glib::wrapper! {
 mod imp {
     use super::*;
     use gtk::glib;
-    use gtk::subclass::prelude::*;
 
     #[derive(Default)]
     pub struct PreviewItem {

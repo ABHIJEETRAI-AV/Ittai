@@ -32,6 +32,11 @@ pub enum Operation {
         /// Path to send to the Trash.
         path: PathBuf,
     },
+    /// Create a new folder. Existing folders are left as they are.
+    CreateDir {
+        /// Folder path to create.
+        path: PathBuf,
+    },
 }
 
 impl Operation {
@@ -39,7 +44,7 @@ impl Operation {
     pub fn source(&self) -> &Path {
         match self {
             Self::Rename { from, .. } | Self::Move { from, .. } => from,
-            Self::Trash { path } => path,
+            Self::Trash { path, .. } | Self::CreateDir { path } => path,
         }
     }
 
@@ -47,6 +52,7 @@ impl Operation {
     pub fn destination(&self) -> Option<&Path> {
         match self {
             Self::Rename { to, .. } | Self::Move { to, .. } => Some(to),
+            Self::CreateDir { path } => Some(path),
             Self::Trash { .. } => None,
         }
     }
@@ -57,6 +63,7 @@ impl Operation {
             Self::Rename { .. } => "Rename",
             Self::Move { .. } => "Move",
             Self::Trash { .. } => "Move to Trash",
+            Self::CreateDir { .. } => "Create folder",
         }
     }
 }
@@ -226,12 +233,80 @@ pub fn validate_plan(plan: &Plan) -> Vec<Issue> {
     let sources: HashSet<PathBuf> = plan
         .operations
         .iter()
+        .filter(|operation| !matches!(operation, Operation::CreateDir { .. }))
         .map(|operation| absolute(operation.source()))
         .collect();
     let mut destinations: HashMap<PathBuf, usize> = HashMap::new();
+    let planned_dirs: HashSet<PathBuf> = plan
+        .operations
+        .iter()
+        .filter_map(|operation| match operation {
+            Operation::CreateDir { path } => Some(absolute(path)),
+            _ => None,
+        })
+        .collect();
 
     for (index, operation) in plan.operations.iter().enumerate() {
         match operation {
+            Operation::CreateDir { path } => {
+                if let Err(message) = name_is_valid(path) {
+                    issues.push(Issue::new(
+                        Some(index),
+                        true,
+                        IssueKind::InvalidName,
+                        message,
+                    ));
+                }
+                if let Ok(meta) = std::fs::symlink_metadata(path)
+                    && !meta.is_dir()
+                {
+                    issues.push(Issue::new(
+                        Some(index),
+                        true,
+                        IssueKind::DestinationExists,
+                        format!("a file already exists at {}", path.display()),
+                    ));
+                }
+                let parent = path
+                    .parent()
+                    .filter(|parent| !parent.as_os_str().is_empty())
+                    .unwrap_or_else(|| Path::new("."));
+                if !planned_dirs.contains(&absolute(parent)) {
+                    match std::fs::metadata(parent) {
+                        Ok(meta) if meta.is_dir() && directory_writable(&meta) => {}
+                        Ok(meta) if meta.is_dir() => issues.push(Issue::new(
+                            Some(index),
+                            true,
+                            IssueKind::PermissionDenied,
+                            format!("no write permission in folder {}", parent.display()),
+                        )),
+                        Ok(_) => issues.push(Issue::new(
+                            Some(index),
+                            true,
+                            IssueKind::InvalidParent,
+                            format!("parent is not a folder: {}", parent.display()),
+                        )),
+                        Err(_) => issues.push(Issue::new(
+                            Some(index),
+                            true,
+                            IssueKind::InvalidParent,
+                            format!("parent folder does not exist: {}", parent.display()),
+                        )),
+                    }
+                }
+                if let Some(previous) = destinations.insert(absolute(path), index) {
+                    issues.push(Issue::new(
+                        Some(index),
+                        true,
+                        IssueKind::Collision,
+                        format!(
+                            "{} is also the destination of operation {}",
+                            path.display(),
+                            previous + 1
+                        ),
+                    ));
+                }
+            }
             Operation::Rename { from, to } | Operation::Move { from, to } => {
                 let from_abs = absolute(from);
                 let to_abs = absolute(to);
@@ -289,25 +364,56 @@ pub fn validate_plan(plan: &Plan) -> Vec<Issue> {
                     ));
                     continue;
                 };
-                let parent_meta = match std::fs::metadata(parent) {
-                    Ok(meta) if meta.is_dir() => meta,
-                    Ok(_) => {
-                        issues.push(Issue::new(
-                            Some(index),
-                            true,
-                            IssueKind::InvalidParent,
-                            format!("destination parent is not a folder: {}", parent.display()),
-                        ));
-                        continue;
+                let parent_meta = if planned_dirs.contains(&absolute(parent)) {
+                    // The folder is created by this plan: use the nearest
+                    // existing ancestor for permission and device checks.
+                    let mut ancestor = parent;
+                    let mut found = None;
+                    loop {
+                        if let Ok(meta) = std::fs::metadata(ancestor)
+                            && meta.is_dir()
+                        {
+                            found = Some(meta);
+                            break;
+                        }
+                        match ancestor.parent() {
+                            Some(next) if !next.as_os_str().is_empty() => ancestor = next,
+                            _ => break,
+                        }
                     }
-                    Err(_) => {
-                        issues.push(Issue::new(
-                            Some(index),
-                            true,
-                            IssueKind::InvalidParent,
-                            format!("destination folder does not exist: {}", parent.display()),
-                        ));
-                        continue;
+                    match found {
+                        Some(meta) => meta,
+                        None => {
+                            issues.push(Issue::new(
+                                Some(index),
+                                true,
+                                IssueKind::InvalidParent,
+                                format!("destination folder does not exist: {}", parent.display()),
+                            ));
+                            continue;
+                        }
+                    }
+                } else {
+                    match std::fs::metadata(parent) {
+                        Ok(meta) if meta.is_dir() => meta,
+                        Ok(_) => {
+                            issues.push(Issue::new(
+                                Some(index),
+                                true,
+                                IssueKind::InvalidParent,
+                                format!("destination parent is not a folder: {}", parent.display()),
+                            ));
+                            continue;
+                        }
+                        Err(_) => {
+                            issues.push(Issue::new(
+                                Some(index),
+                                true,
+                                IssueKind::InvalidParent,
+                                format!("destination folder does not exist: {}", parent.display()),
+                            ));
+                            continue;
+                        }
                     }
                 };
                 if !directory_writable(&parent_meta) {
@@ -418,6 +524,8 @@ pub enum ScheduledStep {
     Copy { from: PathBuf, to: PathBuf },
     /// Move to Trash through gio.
     Trash { path: PathBuf },
+    /// Create a folder; skipped when it already exists.
+    CreateDir { path: PathBuf },
 }
 
 fn unique_temp_path(parent: &Path, reserved: &mut HashSet<PathBuf>, counter: &mut u64) -> PathBuf {
@@ -438,18 +546,30 @@ fn unique_temp_path(parent: &Path, reserved: &mut HashSet<PathBuf>, counter: &mu
 ///
 /// The order is computed without touching the disk.
 pub fn schedule_plan(plan: &Plan) -> Vec<ScheduledStep> {
-    let mut pending: Vec<usize> = (0..plan.operations.len()).collect();
-    let mut current: HashMap<usize, PathBuf> = plan
+    let mut steps = Vec::new();
+    for operation in &plan.operations {
+        if let Operation::CreateDir { path } = operation {
+            steps.push(ScheduledStep::CreateDir { path: path.clone() });
+        }
+    }
+    let mut pending: Vec<usize> = plan
         .operations
         .iter()
         .enumerate()
-        .map(|(index, operation)| (index, operation.source().to_path_buf()))
+        .filter(|(_, operation)| !matches!(operation, Operation::CreateDir { .. }))
+        .map(|(index, _)| index)
         .collect();
-    let mut steps = Vec::new();
+    let mut current: HashMap<usize, PathBuf> = pending
+        .iter()
+        .map(|&index| (index, plan.operations[index].source().to_path_buf()))
+        .collect();
     let mut reserved: HashSet<PathBuf> = plan
         .operations
         .iter()
         .flat_map(|operation| {
+            if matches!(operation, Operation::CreateDir { .. }) {
+                return vec![absolute(operation.source())];
+            }
             let mut paths = vec![absolute(operation.source())];
             if let Some(destination) = operation.destination() {
                 paths.push(absolute(destination));
@@ -538,6 +658,7 @@ pub fn schedule_plan(plan: &Plan) -> Vec<ScheduledStep> {
                     }
                 }
                 Operation::Trash { .. } => steps.push(ScheduledStep::Trash { path: from }),
+                Operation::CreateDir { .. } => {}
             }
             continue;
         }

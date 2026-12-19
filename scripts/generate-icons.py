@@ -134,6 +134,31 @@ GLYPHS = {
       <path d="M12 15V4"/>
       <path d="M8 8l4-4 4 4"/>
     """,
+    "rename": """
+      <path d="M4 7h10"/>
+      <path d="M11 4l3 3-3 3"/>
+      <path d="M20 17H10"/>
+      <path d="M13 14l-3 3 3 3"/>
+    """,
+    "organize": """
+      <path d="M3.5 6.5h6l1.5 2h9.5v10.5h-17z"/>
+      <path d="M3.5 8.5v-3h6l1.5 2h9.5v1"/>
+      <path d="M8 13h8"/>
+      <path d="M8 16h5"/>
+    """,
+    "duplicates": """
+      <rect x="3.5" y="3.5" width="11" height="11" rx="1.5"/>
+      <rect x="9.5" y="9.5" width="11" height="11" rx="1.5"/>
+      <path d="M6.5 7.5h5"/>
+      <path d="M12.5 13.5h5"/>
+      <path d="M12.5 16.5h3"/>
+    """,
+    "folder-size": """
+      <path d="M3.5 6.5h6l1.5 2h9.5v10.5h-17z"/>
+      <rect x="6" y="11" width="4" height="6"/>
+      <rect x="11" y="13" width="3" height="4"/>
+      <rect x="15" y="10.5" width="3" height="6.5"/>
+    """,
     "batch": """
       <rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/>
       <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/>
@@ -211,7 +236,7 @@ CATEGORIES = {
         "a": "#64748b",
         "b": "#3f4a63",
         "fg": "#ffffff",
-        "glyphs": ["archive", "extract", "hash", "batch"],
+        "glyphs": ["archive", "extract", "hash", "batch", "rename", "organize", "duplicates", "folder-size"],
     },
     "system": {
         "a": "#fbbf24",
