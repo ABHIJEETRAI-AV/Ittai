@@ -790,6 +790,7 @@ dependencies = [
 name = "ittai-tools-essentials"
 version = "0.1.0"
 dependencies = [
+ "gio",
  "gtk4",
  "gtk4-layer-shell",
  "ittai-essentials-logic",

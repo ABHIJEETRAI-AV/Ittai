@@ -265,3 +265,10 @@ One entry per decision. Context, choice, alternatives, date.
 - Justification for new crate: `jiff` is a pure-Rust time zone and date-time library with IANA zone parsing and system zoneinfo support; `deny.toml` license check passes (Unlicense/MIT).
 - Alternatives: `tzdb-bundle-always` (rejected: 225,448 bytes larger and needs a rebuild for tzdata updates), chrono-tz (embeds the full database as Rust code, larger), hand-parsing TZif files (more code and risk for the same result).
 - Date: 2026-12-19
+
+## D-036: Pomodoro timer process and direct gio dependency
+
+- Context: Prompt 4 requires a running Pomodoro timer to survive window close with a headless process that keeps only a timeout and notifications, reopening to attach, exiting when the session ends, and daily focus stats in SQLite.
+- Choice: The tool window saves `TimerState` to `$XDG_STATE_HOME/ittai/pomodoro/state.json` (atomic rename) and spawns `ittai-tools-essentials run pomodoro --timer-daemon --work=.. --short=.. --long=.. --every=..`. The timer process locks with `daemon.pid`, polls the state file every 250 ms, sleeps until the phase end, sends notifications through a `gio::Application` with `ittai_platform::send_notification`, records completed focus minutes in `$XDG_DATA_HOME/ittai/pomodoro/stats.db` (SQLite, WAL, synchronous FULL), advances to the break, and on break end writes the idle state and exits. Closing the window while running shows a Keep running / Stop timer / Cancel dialog. On reopen, the window reads the state file and restarts the timer process if it is missing. `tools/essentials` lists `gio 0.22.11` directly so the headless timer can register a `gio::Application` for notifications; `gio` is already a dependency of gtk4 in the workspace, so no new crate enters the lockfile. The native chart is a `gtk::DrawingArea` with Cairo bars and GTK labels below, using the cairo re-export from gtk4.
+- Alternatives: keeping the GTK window alive after close (violates close behavior and costs memory), a systemd user timer (extra service and install step), a D-Bus timer service in the host (host must stay minimal and tools are separate processes).
+- Date: 2026-12-19

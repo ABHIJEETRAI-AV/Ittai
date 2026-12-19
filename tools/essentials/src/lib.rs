@@ -9,6 +9,7 @@ use ittai_plugin_sdk::{RunRequest, ToolSpec};
 pub mod calculator_ui;
 pub mod common;
 pub mod notes_ui;
+pub mod pomodoro_ui;
 pub mod text_toolbox_ui;
 pub mod unit_converter_ui;
 pub mod world_clock_ui;
@@ -28,6 +29,7 @@ pub fn run_tool(request: &RunRequest) -> ExitCode {
         "text-toolbox" => text_toolbox_ui::run_request(request),
         "unit-converter" => unit_converter_ui::run_request(request),
         "world-clock" => world_clock_ui::run_request(request),
+        "pomodoro" => pomodoro_ui::run_request(request),
         // xtask: dispatch end
         other => {
             eprintln!("unknown tool `{other}`");

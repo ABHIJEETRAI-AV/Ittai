@@ -6,6 +6,7 @@ use ittai_core::tool::ToolSpec;
 pub mod calculator;
 pub mod markdown;
 pub mod notes;
+pub mod pomodoro;
 pub mod text_toolbox;
 pub mod unit_converter;
 pub mod world_clock;
@@ -20,6 +21,7 @@ pub fn specs() -> Vec<ToolSpec> {
         text_toolbox::spec(),
         unit_converter::spec(),
         world_clock::spec(),
+        pomodoro::spec(),
         // xtask: logic specs end
     ]
 }
