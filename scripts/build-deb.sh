@@ -105,7 +105,7 @@ Installed-Size: $INSTALLED_SIZE
 Maintainer: $MAINTAINER
 Homepage: $HOMEPAGE
 Description: Lightweight, private, offline-first productivity toolkit
- ittai is a native GTK4/libadwaita toolbox with 15 built-in tools,
+ ittai is a native GTK4/libadwaita toolbox with 17 built-in tools,
  a search launcher, a dashboard, and no accounts, telemetry or network
  requirement. It includes a calculator, quick notes, pomodoro, text tools,
  unit converter, world clock, file tools, color picker, emoji picker,

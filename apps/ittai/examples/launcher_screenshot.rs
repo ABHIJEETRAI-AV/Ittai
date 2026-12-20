@@ -62,6 +62,8 @@ fn main() -> ExitCode {
                     ToolIndexProvider::new(index_for_query.clone(), usage_for_query.clone(), 0);
                 query_within_budget(&provider, text, limit)
             }),
+            query_files: std::sync::Arc::new(|_, _| Vec::new()),
+            files_status: Rc::new(|_| None),
             on_launch: Rc::new(|_| {}),
             on_dismiss: Rc::new(|| {}),
             theme,

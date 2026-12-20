@@ -8,11 +8,16 @@ pub mod commands;
 pub mod daemon;
 #[cfg(feature = "dashboard")]
 pub mod dashboard;
+pub mod index_cmd;
+pub mod index_scheduler;
 #[cfg(feature = "launcher")]
 pub mod launcher;
 #[cfg(feature = "launcher")]
 pub mod launcher_ui;
 pub mod procs;
+#[cfg(feature = "launcher")]
+pub mod quick_look;
+pub mod search_usage;
 pub mod shortcut_state;
 #[cfg(feature = "dashboard")]
 pub mod shortcut_ui;

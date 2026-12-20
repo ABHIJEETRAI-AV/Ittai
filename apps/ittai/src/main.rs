@@ -58,6 +58,13 @@ fn main() -> ExitCode {
         }
         #[cfg(feature = "launcher")]
         "launcher-window" => ittai::launcher::run(),
+        #[cfg(feature = "launcher")]
+        "quick-look" => ittai::quick_look::run(rest),
+        #[cfg(not(feature = "launcher"))]
+        "quick-look" => {
+            eprintln!("ittai: this build has no quick look feature");
+            ExitCode::from(2)
+        }
         #[cfg(not(feature = "launcher"))]
         "launcher-window" => {
             eprintln!("ittai: this build has no launcher feature");
@@ -76,6 +83,8 @@ fn main() -> ExitCode {
             }
         }
         "search" => ittai::commands::run_search(rest),
+        "index" => ittai::index_cmd::run_index(rest),
+        "indexer" => ittai::index_cmd::run_indexer(rest),
         "doctor" => ittai::commands::run_doctor(rest),
         "ps" => ittai::commands::run_ps(rest),
         "list" => ittai::commands::run_list(rest),

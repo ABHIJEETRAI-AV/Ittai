@@ -24,6 +24,8 @@ pub fn usage() -> String {
   ittai daemon                                    Background daemon and global shortcut
   ittai toggle                                    Show or hide the search bar (starts the daemon)
   ittai search <query> [--json]                   Search tools without GTK or the daemon
+  ittai index [status|rebuild|delta|pause|resume|wipe|search]  File index control
+  ittai indexer [--mode build|delta]               Short-lived background indexer
   ittai doctor [--json]                           Report desktop capabilities
     ittai ps [--json]                               List running tool processes
   ittai dashboard [home|tools|plugin-store|settings]  Open the dashboard

@@ -7,6 +7,7 @@ use ittai_plugin_sdk::{RunRequest, ToolSpec};
 
 pub mod common;
 pub mod duplicates_ui;
+pub mod finders_ui;
 pub mod folder_size_ui;
 pub mod organizer_ui;
 pub mod renamer_ui;
@@ -76,6 +77,26 @@ pub fn run_tool(request: &RunRequest) -> ExitCode {
                 )
             } else {
                 folder_size_ui::run(&request.extra, request.dump_widgets)
+            }
+        }
+        "large-file-finder" => {
+            if request.json {
+                print_json(
+                    ittai_files_logic::finders::run_large_headless(&request.extra),
+                    "large-file-finder",
+                )
+            } else {
+                finders_ui::run("large-file-finder", &request.extra, request.dump_widgets)
+            }
+        }
+        "old-file-finder" => {
+            if request.json {
+                print_json(
+                    ittai_files_logic::finders::run_old_headless(&request.extra),
+                    "old-file-finder",
+                )
+            } else {
+                finders_ui::run("old-file-finder", &request.extra, request.dump_widgets)
             }
         }
         other => {

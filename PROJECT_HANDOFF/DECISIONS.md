@@ -389,3 +389,10 @@ One entry per decision. Context, choice, alternatives, date.
   Each writer edits only its own stored entry; config-file writers append a
   marked two-line block after a timestamped `.bak-YYYYMMDD-HHMMSS` backup and
   remove only that block.
+
+- **D-076 `ittai-index` crate and launcher providers.** New crate
+  `crates/ittai-index` owns the file index, scan policy, ranking and launcher
+  providers. It adds `nucleo-matcher 0.3.1` (MIT) for launcher matching; other
+  crates (`gio`, `rusqlite`, `jiff`, `serde`) are already used in the
+  workspace. An optional memory-mapped design was dropped from the crate
+  dependencies; no benchmark comparison has been recorded yet.

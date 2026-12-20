@@ -3,7 +3,9 @@
 //! `ittai-fileops` plans.
 
 pub mod duplicates;
+pub mod finders;
 pub mod folder_size;
+pub mod index_support;
 pub mod media;
 pub mod organizer;
 pub mod renamer;
@@ -20,6 +22,8 @@ pub fn specs() -> Vec<ToolSpec> {
         organizer::spec(),
         duplicates::spec(),
         folder_size::spec(),
+        finders::large_spec(),
+        finders::old_spec(),
     ]
 }
 

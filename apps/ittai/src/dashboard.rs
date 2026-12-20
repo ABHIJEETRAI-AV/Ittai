@@ -5,6 +5,7 @@
 
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
+use std::path::PathBuf;
 use std::process::ExitCode;
 use std::rc::Rc;
 use std::time::Duration;
@@ -17,7 +18,7 @@ use ittai_core::search::{ToolUsage, search};
 use ittai_core::theme::{ThemeMode, ThemeState};
 use ittai_core::tool::{ToolCategory, ToolSpec};
 use ittai_shortcuts::{Method, ShortcutContext, Target};
-use ittai_storage::{Database, Paths, Settings, SettingsStore, ShortcutBinding};
+use ittai_storage::{Database, Paths, SearchSettings, Settings, SettingsStore, ShortcutBinding};
 use ittai_ui::{
     Motif, MotifKind, PatternBackground, PatternKind, ThemeManager, Toast, ToggleRow, brand_mark,
     empty_state, icon_name, riso_glyph,
@@ -900,6 +901,293 @@ fn build_plugin_store_page() -> gtk::ScrolledWindow {
     page_scroller(&container)
 }
 
+fn parse_folders(text: &str) -> Vec<PathBuf> {
+    text.split(':')
+        .map(str::trim)
+        .filter(|part| !part.is_empty())
+        .map(PathBuf::from)
+        .filter(|path| path.is_absolute())
+        .collect()
+}
+
+fn spawn_index_command(args: &[&str]) {
+    let Ok(exe) = std::env::current_exe() else {
+        return;
+    };
+    let mut command = std::process::Command::new(exe);
+    command
+        .arg("index")
+        .args(args)
+        .stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null());
+    if let Ok(mut child) = command.spawn() {
+        std::thread::spawn(move || {
+            let _ = child.wait();
+        });
+    }
+}
+
+fn folder_entry(
+    state: &Rc<RefCell<DashState>>,
+    initial: &[PathBuf],
+    placeholder: &str,
+    apply: fn(&mut SearchSettings, Vec<PathBuf>),
+) -> gtk::Entry {
+    let text = initial
+        .iter()
+        .map(|path| path.display().to_string())
+        .collect::<Vec<_>>()
+        .join(":");
+    let entry = gtk::Entry::new();
+    entry.set_text(&text);
+    entry.set_placeholder_text(Some(placeholder));
+    entry.set_hexpand(true);
+    let state = state.clone();
+    entry.connect_changed(move |entry| {
+        let folders = parse_folders(&entry.text());
+        let s = state.borrow();
+        apply(&mut s.settings.borrow_mut().search, folders);
+        save_settings(&s);
+    });
+    entry
+}
+
+fn index_status_text(paths: Option<&Paths>) -> String {
+    let Some(paths) = paths else {
+        return tr("Index status is unavailable.");
+    };
+    let index_dir = paths.index_dir();
+    let stored = ittai_index::read_status(&index_dir);
+    let size = ittai_index::index_size_bytes(&index_dir);
+    let paused = ittai_index::is_paused(&index_dir);
+    let Some(status) = stored else {
+        return tr("No index yet. Rebuild to index your folders.");
+    };
+    let updated = if status.updated_unix == 0 {
+        tr("never")
+    } else {
+        ittai_index::model::format_date(status.updated_unix as i64)
+    };
+    format!(
+        "{} {} · {} {} · {} {} · {} {} · {} {}",
+        tr("Phase:"),
+        status.phase,
+        tr("Files indexed:"),
+        status.files,
+        tr("Last update:"),
+        updated,
+        tr("Index size:"),
+        ittai_index::model::format_size(size),
+        tr("Paused:"),
+        paused
+    )
+}
+
+fn build_search_section(state: &Rc<RefCell<DashState>>) -> gtk::Box {
+    let section = gtk::Box::new(gtk::Orientation::Vertical, 10);
+    let title = gtk::Label::new(Some(&tr("Search")));
+    title.add_css_class("ittai-section-title");
+    title.set_xalign(0.0);
+    section.append(&title);
+
+    let search = state.borrow().settings.borrow().search.clone();
+    type ToggleSpec = (
+        &'static str,
+        &'static str,
+        fn(&mut SearchSettings) -> &mut bool,
+        bool,
+    );
+    let toggles: [ToggleSpec; 5] = [
+        (
+            "Tools",
+            "Include built-in and plugin tools in launcher results.",
+            |search| &mut search.tools,
+            search.tools,
+        ),
+        (
+            "Apps",
+            "Include desktop apps and app actions in launcher results.",
+            |search| &mut search.apps,
+            search.apps,
+        ),
+        (
+            "Settings",
+            "Include desktop settings panels and ittai settings pages.",
+            |search| &mut search.settings,
+            search.settings,
+        ),
+        (
+            "Files",
+            "Include indexed file and folder names and paths.",
+            |search| &mut search.files,
+            search.files,
+        ),
+        (
+            "Answers",
+            "Include math, units, time zones, lock and sleep actions.",
+            |search| &mut search.answers,
+            search.answers,
+        ),
+    ];
+    for (label, description, field, initial) in toggles {
+        let state = state.clone();
+        let row = ToggleRow::new(&tr(label), &tr(description), initial, move |active| {
+            let s = state.borrow();
+            *field(&mut s.settings.borrow_mut().search) = active;
+            save_settings(&s);
+        });
+        section.append(row.widget());
+    }
+
+    let folders = gtk::Box::new(gtk::Orientation::Vertical, 8);
+    folders.add_css_class("ittai-card");
+    let include = folder_entry(
+        state,
+        &search.include_folders,
+        &tr("Folders to index, separated by : (empty uses Documents, Downloads, home)"),
+        |search, folders| search.include_folders = folders,
+    );
+    folders.append(&setting_row(
+        &tr("Include folders"),
+        &tr("Folders to index, separated by :. Empty uses your default folders."),
+        &include,
+    ));
+    let exclude = folder_entry(
+        state,
+        &search.exclude_folders,
+        &tr("Folders to skip, separated by :"),
+        |search, folders| search.exclude_folders = folders,
+    );
+    folders.append(&setting_row(
+        &tr("Exclude folders"),
+        &tr("Folders and their subfolders are skipped."),
+        &exclude,
+    ));
+    let content = folder_entry(
+        state,
+        &search.content_folders,
+        &tr("Opt in to content search for these folders, separated by :"),
+        |search, folders| search.content_folders = folders,
+    );
+    folders.append(&setting_row(
+        &tr("Content search folders"),
+        &tr("Off by default. Only text files up to the size cap are indexed."),
+        &content,
+    ));
+    section.append(&folders);
+
+    let status_card = gtk::Box::new(gtk::Orientation::Vertical, 8);
+    status_card.add_css_class("ittai-card");
+    let status_label = gtk::Label::new(Some(&tr("Loading index status…")));
+    status_label.add_css_class("ittai-setting-description");
+    status_label.set_xalign(0.0);
+    status_label.set_wrap(true);
+    status_card.append(&status_label);
+    let paths = Paths::from_env().ok();
+    let status_label_update = status_label.clone();
+    let paths_update = paths.clone();
+    status_label_update.set_text(&index_status_text(paths_update.as_ref()));
+    let status_weak = status_label.downgrade();
+    gtk::glib::timeout_add_local(Duration::from_secs(1), move || {
+        let Some(label) = status_weak.upgrade() else {
+            return gtk::glib::ControlFlow::Break;
+        };
+        label.set_text(&index_status_text(paths_update.as_ref()));
+        gtk::glib::ControlFlow::Continue
+    });
+    let buttons = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+    for (label, command) in [
+        (tr("Pause"), "pause"),
+        (tr("Resume"), "resume"),
+        (tr("Rebuild"), "rebuild"),
+        (tr("Wipe"), "wipe"),
+    ] {
+        let button = gtk::Button::with_label(&label);
+        button.add_css_class("ittai-launcher-action");
+        button.update_property(&[gtk::accessible::Property::Label(&label)]);
+        button.connect_clicked(move |_| spawn_index_command(&[command]));
+        buttons.append(&button);
+    }
+    status_card.append(&buttons);
+    section.append(&status_card);
+
+    let limits = gtk::Box::new(gtk::Orientation::Vertical, 8);
+    limits.add_css_class("ittai-card");
+    let state_battery = state.clone();
+    let battery_row = ToggleRow::new(
+        &tr("Pause indexing on battery"),
+        &tr("Skip background index runs while the machine runs on battery."),
+        search.pause_on_battery,
+        move |active| {
+            let s = state_battery.borrow();
+            s.settings.borrow_mut().search.pause_on_battery = active;
+            save_settings(&s);
+        },
+    );
+    limits.append(battery_row.widget());
+
+    let cpu_labels = ["25%", "50%", "75%", "100%"];
+    let cpu_drop = gtk::DropDown::from_strings(&cpu_labels);
+    cpu_drop.set_selected(match search.max_cpu_percent {
+        0..=37 => 0,
+        38..=62 => 1,
+        63..=87 => 2,
+        _ => 3,
+    });
+    cpu_drop.update_property(&[gtk::accessible::Property::Label(&tr("CPU limit"))]);
+    {
+        let state = state.clone();
+        let handle = cpu_drop.clone();
+        cpu_drop.connect_selected_notify(move |_| {
+            let percent = match handle.selected() {
+                0 => 25,
+                1 => 50,
+                2 => 75,
+                _ => 100,
+            };
+            let s = state.borrow();
+            s.settings.borrow_mut().search.max_cpu_percent = percent;
+            save_settings(&s);
+        });
+    }
+    limits.append(&setting_row(
+        &tr("CPU limit"),
+        &tr("Background indexing waits while CPU pressure is above this limit."),
+        &cpu_drop,
+    ));
+
+    let thread_labels = ["1", "2"];
+    let thread_drop = gtk::DropDown::from_strings(&thread_labels);
+    thread_drop.set_selected(if search.max_threads > 1 { 1 } else { 0 });
+    thread_drop.update_property(&[gtk::accessible::Property::Label(&tr("Worker threads"))]);
+    {
+        let state = state.clone();
+        let handle = thread_drop.clone();
+        thread_drop.connect_selected_notify(move |_| {
+            let threads = if handle.selected() > 0 { 2 } else { 1 };
+            let s = state.borrow();
+            s.settings.borrow_mut().search.max_threads = threads;
+            save_settings(&s);
+        });
+    }
+    limits.append(&setting_row(
+        &tr("Worker threads"),
+        &tr("One thread is the default. Two is available for fast local disks."),
+        &thread_drop,
+    ));
+    section.append(&limits);
+
+    let notice = gtk::Label::new(Some(&tr(
+        "In a Flatpak sandbox the index sees only folders the file chooser portal grants. ittai asks the desktop for access instead of reading outside the sandbox.",
+    )));
+    notice.add_css_class("ittai-setting-description");
+    notice.set_xalign(0.0);
+    notice.set_wrap(true);
+    section.append(&notice);
+    section
+}
+
 fn build_settings_page(state: &Rc<RefCell<DashState>>) -> gtk::ScrolledWindow {
     let content = gtk::Box::new(gtk::Orientation::Vertical, 16);
     content.set_margin_top(32);
@@ -986,6 +1274,8 @@ fn build_settings_page(state: &Rc<RefCell<DashState>>) -> gtk::ScrolledWindow {
         &tr("Open dashboard"),
         &tr("Opens the ittai dashboard window."),
     ));
+
+    content.append(&build_search_section(state));
 
     let about_title = gtk::Label::new(Some(&tr("About")));
     about_title.add_css_class("ittai-section-title");

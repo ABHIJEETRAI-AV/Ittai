@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ittai 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 16:26+0530\n"
+"POT-Creation-Date: 2026-12-20 18:38+0530\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -63,7 +63,7 @@ msgstr ""
 msgid "AAA normal text"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:990
+#: apps/ittai/src/dashboard.rs:1274
 msgid "About"
 msgstr ""
 
@@ -79,6 +79,10 @@ msgstr ""
 
 #: crates/ittai-ui/src/plan_preview.rs:162
 msgid "Action"
+msgstr ""
+
+#: apps/ittai/src/launcher_ui.rs:791
+msgid "Actions"
 msgstr ""
 
 #: apps/ittai/src/shortcut_ui.rs:767
@@ -123,11 +127,11 @@ msgstr ""
 msgid "After"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:813 tools/quick/src/emoji_ui.rs:94
+#: apps/ittai/src/dashboard.rs:814 tools/quick/src/emoji_ui.rs:94
 msgid "All"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:49 apps/ittai/src/dashboard.rs:784
+#: apps/ittai/src/dashboard.rs:50 apps/ittai/src/dashboard.rs:785
 #: crates/ittai-core/src/i18n.rs:35
 msgid "All Tools"
 msgstr ""
@@ -136,7 +140,7 @@ msgstr ""
 msgid "All categories"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:860
+#: apps/ittai/src/dashboard.rs:861
 msgid "All tools"
 msgstr ""
 
@@ -156,7 +160,11 @@ msgstr ""
 msgid "Angle unit"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:915
+#: apps/ittai/src/launcher_ui.rs:139
+msgid "Answers"
+msgstr ""
+
+#: apps/ittai/src/dashboard.rs:1197
 msgid "Appearance"
 msgstr ""
 
@@ -181,6 +189,10 @@ msgstr ""
 msgid "Applying..."
 msgstr ""
 
+#: apps/ittai/src/launcher_ui.rs:136
+msgid "Apps"
+msgstr ""
+
 #: tools/core/src/about_ui.rs:68
 msgid "Authors"
 msgstr ""
@@ -203,6 +215,10 @@ msgstr ""
 msgid "Available:"
 msgstr ""
 
+#: apps/ittai/src/dashboard.rs:1150
+msgid "Background indexing waits while CPU pressure is above this limit."
+msgstr ""
+
 #: crates/ittai-ui/src/plan_preview.rs:166
 msgid "Before"
 msgstr ""
@@ -215,7 +231,11 @@ msgstr ""
 msgid "Build information"
 msgstr ""
 
-#: crates/ittai-core/src/provider.rs:141
+#: apps/ittai/src/launcher.rs:323
+msgid "Building file index:"
+msgstr ""
+
+#: crates/ittai-core/src/provider.rs:186
 msgid "Built-in"
 msgstr ""
 
@@ -229,6 +249,10 @@ msgstr ""
 
 #: tools/monitor/src/ui.rs:148 tools/monitor/src/ui.rs:196
 msgid "CPU"
+msgstr ""
+
+#: apps/ittai/src/dashboard.rs:1132 apps/ittai/src/dashboard.rs:1149
+msgid "CPU limit"
 msgstr ""
 
 #: tools/monitor/src/ui.rs:413
@@ -255,8 +279,9 @@ msgid ""
 "file and clipboard scanning work now."
 msgstr ""
 
-#: apps/ittai/src/shortcut_ui.rs:993 crates/ittai-ui/src/plan_preview.rs:280
-#: tools/essentials/src/notes_ui.rs:753 tools/essentials/src/pomodoro_ui.rs:559
+#: apps/ittai/src/launcher_ui.rs:706 apps/ittai/src/shortcut_ui.rs:993
+#: crates/ittai-ui/src/plan_preview.rs:280 tools/essentials/src/notes_ui.rs:753
+#: tools/essentials/src/pomodoro_ui.rs:559
 #: tools/essentials/src/text_toolbox_ui.rs:496 tools/files/src/common.rs:142
 #: tools/monitor/src/ui.rs:510
 msgid "Cancel"
@@ -356,7 +381,7 @@ msgstr ""
 msgid "Category"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:1190 apps/ittai/src/dashboard.rs:1192
+#: apps/ittai/src/dashboard.rs:1474 apps/ittai/src/dashboard.rs:1476
 msgid "Change"
 msgstr ""
 
@@ -374,6 +399,10 @@ msgstr ""
 
 #: tools/files/src/common.rs:78
 msgid "Choose a folder"
+msgstr ""
+
+#: tools/files/src/finders_ui.rs:47
+msgid "Choose a folder and press Find"
 msgstr ""
 
 #: tools/files/src/duplicates_ui.rs:101 tools/files/src/folder_size_ui.rs:195
@@ -464,6 +493,10 @@ msgstr ""
 msgid "Contact card"
 msgstr ""
 
+#: apps/ittai/src/dashboard.rs:1068
+msgid "Content search folders"
+msgstr ""
+
 #: tools/quick/src/color_ui.rs:227
 msgid "Contrast ratio"
 msgstr ""
@@ -531,7 +564,7 @@ msgstr ""
 msgid "Create or choose a palette first"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:593
+#: apps/ittai/src/dashboard.rs:594
 msgid "Ctrl K"
 msgstr ""
 
@@ -554,7 +587,7 @@ msgstr ""
 msgid "Daily focus minutes chart"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:921 tools/quick/src/emoji_ui.rs:90
+#: apps/ittai/src/dashboard.rs:1203 tools/quick/src/emoji_ui.rs:90
 msgid "Dark"
 msgstr ""
 
@@ -682,12 +715,18 @@ msgstr ""
 msgid "Enter a number"
 msgstr ""
 
-#: apps/ittai/src/launcher_ui.rs:139
-msgid "Enter launch · Esc dismiss · Ctrl+1..9 pick · Tab quick actions"
+#: apps/ittai/src/launcher_ui.rs:324
+msgid ""
+"Enter launch · Esc dismiss · Ctrl+1..9 pick · Tab quick actions · f/a/s/t "
+"filter"
 msgstr ""
 
 #: tools/files/src/common.rs:194
 msgid "Every applied step is recorded in the undo journal."
+msgstr ""
+
+#: apps/ittai/src/dashboard.rs:1057
+msgid "Exclude folders"
 msgstr ""
 
 #: tools/quick/src/color_ui.rs:157
@@ -738,13 +777,13 @@ msgstr ""
 msgid "Extension"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:999
+#: apps/ittai/src/dashboard.rs:1283
 msgid ""
 "Fast, private, lightweight, native. Offline, no accounts, no telemetry, no "
 "root."
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:850 tools/quick/src/emoji_ui.rs:94
+#: apps/ittai/src/dashboard.rs:851 tools/quick/src/emoji_ui.rs:94
 msgid "Favorites"
 msgstr ""
 
@@ -752,20 +791,39 @@ msgstr ""
 msgid "File"
 msgstr ""
 
+#: apps/ittai/src/launcher.rs:336
+msgid ""
+"File index is not built yet. Open Settings > Search or run `ittai index "
+"rebuild`."
+msgstr ""
+
+#: apps/ittai/src/launcher.rs:330
+msgid "File indexing is paused. Resume it in Settings > Search."
+msgstr ""
+
 #: tools/essentials/src/text_toolbox_ui.rs:655
 msgid "File loaded"
 msgstr ""
 
-#: tools/files/src/duplicates_ui.rs:204 tools/files/src/folder_size_ui.rs:577
-#: tools/files/src/folder_size_ui.rs:599 tools/files/src/renamer_ui.rs:231
+#: apps/ittai/src/quick_look.rs:51
+msgid "File preview"
+msgstr ""
+
+#: apps/ittai/src/launcher_ui.rs:138 tools/files/src/duplicates_ui.rs:204
+#: tools/files/src/folder_size_ui.rs:577 tools/files/src/folder_size_ui.rs:599
+#: tools/files/src/renamer_ui.rs:231
 msgid "Files"
+msgstr ""
+
+#: apps/ittai/src/dashboard.rs:976
+msgid "Files indexed:"
 msgstr ""
 
 #: tools/monitor/src/ui.rs:193
 msgid "Filter by name, command or pid"
 msgstr ""
 
-#: tools/files/src/renamer_ui.rs:139
+#: tools/files/src/finders_ui.rs:41 tools/files/src/renamer_ui.rs:139
 msgid "Find"
 msgstr ""
 
@@ -815,12 +873,37 @@ msgstr ""
 msgid "Folder to scan for duplicates"
 msgstr ""
 
+#: tools/files/src/finders_ui.rs:36
+msgid "Folder to search"
+msgstr ""
+
+#: tools/files/src/finders_ui.rs:81
+msgid "Folder walk results (index missing or stale)"
+msgstr ""
+
 #: tools/files/src/duplicates_ui.rs:76
 msgid "Folder whose copies are kept"
 msgstr ""
 
 #: tools/files/src/folder_size_ui.rs:575 tools/files/src/folder_size_ui.rs:601
 msgid "Folders"
+msgstr ""
+
+#: apps/ittai/src/dashboard.rs:1058
+msgid "Folders and their subfolders are skipped."
+msgstr ""
+
+#: apps/ittai/src/dashboard.rs:1042
+msgid ""
+"Folders to index, separated by : (empty uses Documents, Downloads, home)"
+msgstr ""
+
+#: apps/ittai/src/dashboard.rs:1047
+msgid "Folders to index, separated by :. Empty uses your default folders."
+msgstr ""
+
+#: apps/ittai/src/dashboard.rs:1053
+msgid "Folders to skip, separated by :"
 msgstr ""
 
 #: tools/essentials/src/text_toolbox_ui.rs:465
@@ -869,7 +952,7 @@ msgstr ""
 msgid "History cleared"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:48
+#: apps/ittai/src/dashboard.rs:49
 msgid "Home"
 msgstr ""
 
@@ -905,12 +988,35 @@ msgstr ""
 msgid "Imported"
 msgstr ""
 
+#: apps/ittai/src/dashboard.rs:1176
+msgid ""
+"In a Flatpak sandbox the index sees only folders the file chooser portal "
+"grants. ittai asks the desktop for access instead of reading outside the "
+"sandbox."
+msgstr ""
+
 #: tools/essentials/src/notes_ui.rs:233
 msgid "In trash. Notes stay here for 30 days."
 msgstr ""
 
+#: apps/ittai/src/dashboard.rs:1046
+msgid "Include folders"
+msgstr ""
+
 #: tools/files/src/folder_size_ui.rs:177
 msgid "Include hidden files"
+msgstr ""
+
+#: apps/ittai/src/dashboard.rs:980
+msgid "Index size:"
+msgstr ""
+
+#: apps/ittai/src/dashboard.rs:958
+msgid "Index status is unavailable."
+msgstr ""
+
+#: tools/files/src/finders_ui.rs:79
+msgid "Indexed results, fresh stat checked"
 msgstr ""
 
 #: tools/essentials/src/text_toolbox_ui.rs:281
@@ -964,6 +1070,10 @@ msgstr ""
 msgid "KiB loaded on first use"
 msgstr ""
 
+#: tools/files/src/finders_ui.rs:25
+msgid "Large File Finder"
+msgstr ""
+
 #: tools/files/src/folder_size_ui.rs:246
 msgid "Largest files"
 msgstr ""
@@ -980,11 +1090,15 @@ msgstr ""
 msgid "Last name"
 msgstr ""
 
-#: apps/ittai/src/launcher_ui.rs:132
+#: apps/ittai/src/dashboard.rs:978
+msgid "Last update:"
+msgstr ""
+
+#: apps/ittai/src/launcher_ui.rs:317
 msgid "Launcher results"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:980
+#: apps/ittai/src/dashboard.rs:1262
 msgid "Launcher shortcut"
 msgstr ""
 
@@ -992,11 +1106,11 @@ msgstr ""
 msgid "License"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:998
+#: apps/ittai/src/dashboard.rs:1282
 msgid "License: MIT OR Apache-2.0"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:921 tools/quick/src/emoji_ui.rs:86
+#: apps/ittai/src/dashboard.rs:1203 tools/quick/src/emoji_ui.rs:86
 msgid "Light"
 msgstr ""
 
@@ -1014,6 +1128,10 @@ msgstr ""
 
 #: tools/essentials/src/world_clock_ui.rs:283
 msgid "Loading all IANA zones..."
+msgstr ""
+
+#: apps/ittai/src/dashboard.rs:1076
+msgid "Loading index status…"
 msgstr ""
 
 #: tools/monitor/src/ui.rs:415
@@ -1061,15 +1179,19 @@ msgstr ""
 msgid "Monospace editor"
 msgstr ""
 
-#: tools/files/src/folder_size_ui.rs:238
+#: apps/ittai/src/launcher_ui.rs:706 tools/files/src/folder_size_ui.rs:238
 msgid "Move to Trash"
+msgstr ""
+
+#: apps/ittai/src/launcher_ui.rs:700
+msgid "Move to Trash?"
 msgstr ""
 
 #: tools/essentials/src/notes_ui.rs:718
 msgid "Moved to trash"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:1082
+#: apps/ittai/src/dashboard.rs:1366
 msgid "NO ACCOUNT. NO CLOUD."
 msgstr ""
 
@@ -1127,6 +1249,14 @@ msgstr ""
 msgid "No image to copy yet"
 msgstr ""
 
+#: apps/ittai/src/dashboard.rs:965
+msgid "No index yet. Rebuild to index your folders."
+msgstr ""
+
+#: apps/ittai/src/quick_look.rs:97
+msgid "No inline preview for this file type."
+msgstr ""
+
 #: tools/essentials/src/world_clock_ui.rs:277
 msgid "No matching city or zone"
 msgstr ""
@@ -1160,7 +1290,7 @@ msgstr ""
 msgid "No shortcut is set."
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:1225
+#: apps/ittai/src/dashboard.rs:1509
 msgid "No shortcut was set."
 msgstr ""
 
@@ -1178,7 +1308,7 @@ msgid_plural "No tools"
 msgstr[0] ""
 msgstr[1] ""
 
-#: apps/ittai/src/dashboard.rs:405
+#: apps/ittai/src/dashboard.rs:406
 msgid "No tools match your search."
 msgstr ""
 
@@ -1186,7 +1316,7 @@ msgstr ""
 msgid "No valid QR content yet"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:1137
+#: apps/ittai/src/dashboard.rs:1421
 msgid "Not set"
 msgstr ""
 
@@ -1210,7 +1340,7 @@ msgstr ""
 msgid "Notes"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:894
+#: apps/ittai/src/dashboard.rs:895
 msgid "Nothing here yet."
 msgstr ""
 
@@ -1243,7 +1373,7 @@ msgstr ""
 msgid "Number is too large"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:569
+#: apps/ittai/src/dashboard.rs:570
 msgid "OFFLINE FIRST / NO ACCOUNT"
 msgstr ""
 
@@ -1253,6 +1383,18 @@ msgstr ""
 
 #: tools/monitor/src/ui.rs:405
 msgid "OS"
+msgstr ""
+
+#: apps/ittai/src/dashboard.rs:1069
+msgid "Off by default. Only text files up to the size cap are indexed."
+msgstr ""
+
+#: tools/files/src/finders_ui.rs:23
+msgid "Old File Finder"
+msgstr ""
+
+#: apps/ittai/src/dashboard.rs:1170
+msgid "One thread is the default. Two is available for fast local disks."
 msgstr ""
 
 #: crates/ittai-core/src/i18n.rs:37
@@ -1265,7 +1407,7 @@ msgstr[1] ""
 msgid "Only processes owned by your user can be ended. No root is used."
 msgstr ""
 
-#: crates/ittai-core/src/provider.rs:146
+#: crates/ittai-core/src/provider.rs:191
 msgid "Open"
 msgstr ""
 
@@ -1273,7 +1415,7 @@ msgstr ""
 msgid "Open Settings > Shortcuts to set one."
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:986
+#: apps/ittai/src/dashboard.rs:1268
 msgid "Open dashboard"
 msgstr ""
 
@@ -1281,12 +1423,16 @@ msgstr ""
 msgid "Open in file manager"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:987
+#: apps/ittai/src/dashboard.rs:1269
 msgid "Opens the ittai dashboard window."
 msgstr ""
 
 #: crates/ittai-ui/src/plan_preview.rs:332
 msgid "Operations"
+msgstr ""
+
+#: apps/ittai/src/dashboard.rs:1064
+msgid "Opt in to content search for these folders, separated by :"
 msgstr ""
 
 #: tools/quick/src/qr_ui.rs:129
@@ -1301,7 +1447,7 @@ msgstr ""
 msgid "PID"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:1040
+#: apps/ittai/src/dashboard.rs:1324
 msgid "PRIVATE TOOLBOX"
 msgstr ""
 
@@ -1317,8 +1463,24 @@ msgstr ""
 msgid "Password"
 msgstr ""
 
+#: apps/ittai/src/dashboard.rs:1095
+msgid "Pause"
+msgstr ""
+
+#: apps/ittai/src/dashboard.rs:1113
+msgid "Pause indexing on battery"
+msgstr ""
+
+#: apps/ittai/src/dashboard.rs:982
+msgid "Paused:"
+msgstr ""
+
 #: tools/monitor/src/ui.rs:620
 msgid "Paused: refresh runs only while the window is visible and focused"
+msgstr ""
+
+#: apps/ittai/src/dashboard.rs:974
+msgid "Phase:"
 msgstr ""
 
 #: tools/quick/src/qr_ui.rs:130
@@ -1365,15 +1527,15 @@ msgstr ""
 msgid "Planned renames"
 msgstr ""
 
-#: crates/ittai-core/src/provider.rs:142
+#: crates/ittai-core/src/provider.rs:187
 msgid "Plugin"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:50 apps/ittai/src/dashboard.rs:888
+#: apps/ittai/src/dashboard.rs:51 apps/ittai/src/dashboard.rs:889
 msgid "Plugin Store"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:895
+#: apps/ittai/src/dashboard.rs:896
 msgid "Plugins will show up here when they are ready."
 msgstr ""
 
@@ -1395,6 +1557,10 @@ msgstr ""
 
 #: tools/files/src/renamer_ui.rs:108 tools/files/src/renamer_ui.rs:142
 msgid "Prefix"
+msgstr ""
+
+#: apps/ittai/src/quick_look.rs:99
+msgid "Press Enter on the launcher row to open it in the default app."
 msgstr ""
 
 #: apps/ittai/src/shortcut_ui.rs:900
@@ -1489,7 +1655,11 @@ msgstr ""
 msgid "Ready to focus."
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:856
+#: apps/ittai/src/dashboard.rs:1097
+msgid "Rebuild"
+msgstr ""
+
+#: apps/ittai/src/dashboard.rs:857
 msgid "Recent"
 msgstr ""
 
@@ -1509,7 +1679,7 @@ msgstr ""
 msgid "Reclaimable"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:955
+#: apps/ittai/src/dashboard.rs:1237
 msgid "Reduce motion"
 msgstr ""
 
@@ -1535,7 +1705,7 @@ msgstr ""
 msgid "Regular expression"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:1206 apps/ittai/src/dashboard.rs:1209
+#: apps/ittai/src/dashboard.rs:1490 apps/ittai/src/dashboard.rs:1493
 msgid "Remove"
 msgstr ""
 
@@ -1572,12 +1742,16 @@ msgstr ""
 msgid "Restore defaults"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:756
+#: apps/ittai/src/dashboard.rs:757
 msgid "Results"
 msgstr ""
 
 #: tools/files/src/duplicates_ui.rs:384
 msgid "Results may be incomplete"
+msgstr ""
+
+#: apps/ittai/src/dashboard.rs:1096
+msgid "Resume"
 msgstr ""
 
 #: tools/files/src/folder_size_ui.rs:456
@@ -1677,6 +1851,14 @@ msgstr ""
 msgid "Screen color picking is not available"
 msgstr ""
 
+#: apps/ittai/src/dashboard.rs:989 apps/ittai/src/launcher_ui.rs:294
+msgid "Search"
+msgstr ""
+
+#: apps/ittai/src/launcher_ui.rs:294
+msgid "Search apps, settings and files"
+msgstr ""
+
 #: tools/essentials/src/world_clock_ui.rs:550
 msgid "Search city or zone"
 msgstr ""
@@ -1693,13 +1875,16 @@ msgstr ""
 msgid "Search notes"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:592 apps/ittai/src/dashboard.rs:798
-#: apps/ittai/src/launcher_ui.rs:109
+#: apps/ittai/src/dashboard.rs:593 apps/ittai/src/dashboard.rs:799
 msgid "Search tools"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:795
+#: apps/ittai/src/dashboard.rs:796
 msgid "Search tools, for example rename or QR"
+msgstr ""
+
+#: tools/files/src/finders_ui.rs:121
+msgid "Searching…"
 msgstr ""
 
 #: tools/quick/src/color_ui.rs:187
@@ -1735,7 +1920,8 @@ msgstr ""
 msgid "Set shortcut"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:51 apps/ittai/src/dashboard.rs:910
+#: apps/ittai/src/dashboard.rs:52 apps/ittai/src/dashboard.rs:1192
+#: apps/ittai/src/launcher_ui.rs:137
 msgid "Settings"
 msgstr ""
 
@@ -1747,7 +1933,7 @@ msgstr ""
 msgid "Shortcut key capture"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:1223
+#: apps/ittai/src/dashboard.rs:1507
 msgid "Shortcut removed."
 msgstr ""
 
@@ -1755,7 +1941,7 @@ msgstr ""
 msgid "Shortcut works."
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:973
+#: apps/ittai/src/dashboard.rs:1255
 msgid "Shortcuts"
 msgstr ""
 
@@ -1775,7 +1961,7 @@ msgstr ""
 msgid "Show the full equation under the result."
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:981
+#: apps/ittai/src/dashboard.rs:1263
 msgid "Shows or hides the search bar over any window."
 msgstr ""
 
@@ -1786,6 +1972,10 @@ msgstr ""
 #: apps/ittai/src/shortcut_ui.rs:611 apps/ittai/src/shortcut_ui.rs:780
 #: apps/ittai/src/shortcut_ui.rs:1007 apps/ittai/src/shortcut_ui.rs:1010
 msgid "Skip"
+msgstr ""
+
+#: apps/ittai/src/dashboard.rs:1114
+msgid "Skip background index runs while the machine runs on battery."
 msgstr ""
 
 #: tools/files/src/organizer_ui.rs:209
@@ -1862,7 +2052,7 @@ msgstr ""
 msgid "Swap used:"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:921
+#: apps/ittai/src/dashboard.rs:1203
 msgid "System"
 msgstr ""
 
@@ -1870,11 +2060,11 @@ msgstr ""
 msgid "System Monitor"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:950
+#: apps/ittai/src/dashboard.rs:1232
 msgid "System follows the desktop light or dark preference."
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:1198 apps/ittai/src/dashboard.rs:1200
+#: apps/ittai/src/dashboard.rs:1482 apps/ittai/src/dashboard.rs:1484
 msgid "Test"
 msgstr ""
 
@@ -1932,13 +2122,17 @@ msgstr ""
 msgid "The desktop sent a real toggle signal to the ittai daemon."
 msgstr ""
 
+#: apps/ittai/src/launcher_ui.rs:704
+msgid "The file goes to the desktop Trash. You can restore it from there."
+msgstr ""
+
 #: tools/essentials/src/pomodoro_ui.rs:556
 msgid ""
 "The timer process can keep the countdown and notify you at the end of each "
 "phase while this window is closed."
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:929 apps/ittai/src/dashboard.rs:949
+#: apps/ittai/src/dashboard.rs:1211 apps/ittai/src/dashboard.rs:1231
 msgid "Theme"
 msgstr ""
 
@@ -1979,7 +2173,7 @@ msgstr ""
 msgid "To unit"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:313 apps/ittai/src/dashboard.rs:314
+#: apps/ittai/src/dashboard.rs:314 apps/ittai/src/dashboard.rs:315
 #: tools/quick/src/emoji_ui.rs:162
 msgid "Toggle favorite"
 msgstr ""
@@ -1990,6 +2184,10 @@ msgstr ""
 
 #: tools/core/src/about_ui.rs:69
 msgid "Toolkit"
+msgstr ""
+
+#: apps/ittai/src/launcher_ui.rs:135
+msgid "Tools"
 msgstr ""
 
 #: tools/monitor/src/ui.rs:305
@@ -2035,7 +2233,7 @@ msgstr ""
 msgid "Trimming lines..."
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:956
+#: apps/ittai/src/dashboard.rs:1238
 msgid "Turn off transitions and other non-essential motion."
 msgstr ""
 
@@ -2165,6 +2363,10 @@ msgid ""
 "Wi-Fi passwords will be kept in saved history entries until you turn this off"
 msgstr ""
 
+#: apps/ittai/src/dashboard.rs:1098
+msgid "Wipe"
+msgstr ""
+
 #: tools/essentials/src/text_toolbox_ui.rs:128
 msgid "Words"
 msgstr ""
@@ -2183,6 +2385,7 @@ msgstr ""
 msgid "Worker stopped unexpectedly"
 msgstr ""
 
+#: apps/ittai/src/dashboard.rs:1157 apps/ittai/src/dashboard.rs:1169
 #: tools/files/src/duplicates_ui.rs:92 tools/files/src/folder_size_ui.rs:188
 msgid "Worker threads"
 msgstr ""
@@ -2233,7 +2436,15 @@ msgstr ""
 msgid "fail"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:588
+#: tools/files/src/finders_ui.rs:87
+msgid "files"
+msgstr ""
+
+#: apps/ittai/src/launcher.rs:325
+msgid "files so far"
+msgstr ""
+
+#: apps/ittai/src/dashboard.rs:589
 msgid "find a tool"
 msgstr ""
 
@@ -2258,7 +2469,11 @@ msgstr ""
 msgid "minutes in"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:1145
+#: apps/ittai/src/dashboard.rs:968
+msgid "never"
+msgstr ""
+
+#: apps/ittai/src/dashboard.rs:1429
 msgid "not verified"
 msgstr ""
 
@@ -2298,7 +2513,7 @@ msgstr ""
 msgid "to"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:576
+#: apps/ittai/src/dashboard.rs:577
 msgid "tools"
 msgstr ""
 
@@ -2322,6 +2537,6 @@ msgstr ""
 msgid "up"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:1143
+#: apps/ittai/src/dashboard.rs:1427
 msgid "verified"
 msgstr ""

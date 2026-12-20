@@ -111,6 +111,41 @@ fn modified_secs(meta: &std::fs::Metadata) -> i64 {
         .unwrap_or(0)
 }
 
+/// Size groups from the fresh file index, verified with a fresh stat. Returns
+/// None when no fresh index exists so the caller walks the folder.
+fn index_candidates(folder: &Path, min_size: u64) -> Option<Vec<FileEntry>> {
+    if !folder.is_dir() {
+        return None;
+    }
+    let index = crate::index_support::open_fresh_index()?;
+    let records = index.files_by_size(Some(folder), min_size, 500_000).ok()?;
+    if records.is_empty() {
+        return None;
+    }
+    let mut seen_inodes = HashSet::new();
+    let mut files = Vec::new();
+    for record in records {
+        if record.is_dir {
+            continue;
+        }
+        let Some(meta) =
+            crate::index_support::verify_record(&record.path, record.size, record.mtime)
+        else {
+            continue;
+        };
+        use std::os::unix::fs::MetadataExt;
+        if !seen_inodes.insert((meta.dev(), meta.ino())) {
+            continue;
+        }
+        files.push(FileEntry {
+            path: record.path,
+            size: record.size,
+            modified: record.mtime,
+        });
+    }
+    Some(files)
+}
+
 fn collect_candidates(
     folder: &Path,
     min_size: u64,
@@ -230,8 +265,22 @@ pub fn scan(
         total: 0,
         phase: "scanning",
     });
-    let files = collect_candidates(folder, options.min_size, &mut warnings)?;
+    let started = std::time::Instant::now();
+    let mut indexed = false;
+    let files = match index_candidates(folder, options.min_size) {
+        Some(files) => {
+            indexed = true;
+            files
+        }
+        None => collect_candidates(folder, options.min_size, &mut warnings)?,
+    };
     let files_scanned = files.len();
+    crate::index_support::record_run(
+        "duplicate-finder",
+        indexed,
+        started.elapsed().as_millis().max(1) as u64,
+        files_scanned,
+    );
     let mut by_size: BTreeMap<u64, Vec<FileEntry>> = BTreeMap::new();
     for file in files {
         by_size.entry(file.size).or_default().push(file);

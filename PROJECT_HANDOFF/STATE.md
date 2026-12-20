@@ -179,3 +179,28 @@ Home bento, All Tools grid, marked app icon reset-a, feel gates and smoke.
 - `launcher_toggle_latency_ms` and `install_size_bytes.total` are unmeasured.
 - `docs/performance.md` describes the pre-reset host/launcher measurements;
   current numbers are in `perf-budget.toml` and `docs/baseline.md`.
+
+## S2 universal search (in progress, 2026-12-20)
+
+- Added `crates/ittai-index`: SQLite file index with FTS5 trigram search,
+  atomic `index.build.db` -> `index.db` swap, pause/resume, delta scan,
+  exclusions, own-tool update path, ranking with prefix filters and frecency.
+- Providers: apps (GAppInfo plus desktop actions), settings panels from real
+  desktop entries, files from the index, answers (math, units, time zones,
+  lock/sleep). Launcher shows groups, streams file results from a worker
+  thread, and supports app/settings/file actions plus Quick Look.
+- Storage `[search]` settings, `Paths::index_dir()`, CLI `ittai index ...` and
+  short-lived `ittai indexer`; daemon schedules one build after a delay and
+  delta scans from gio directory monitors with nice/ionice and policy checks.
+- Settings > Search section and new Large File Finder / Old File Finder tools.
+- Duplicate Finder reads size groups from a fresh index when available;
+  Folder Size has an index summary helper; Large/Old File Finder read the
+  index or walk when missing/stale. Folder Size UI index-paint wiring and the
+  fileops direct-update hook are not finished yet.
+- Checked: `cargo xtask check` passed fmt, clippy, workspace tests, cargo-deny
+  and marker scan. Smoke still fails for smart-organizer and system-monitor
+  under Xwayland :0 with "empty render node" (environment; not changed here).
+- Not done yet: index benchmark/ADR measurements, `docs/performance.md` and
+  `perf-budget.toml` S2 rows, daemon PSS before/during/after, kill -9
+  integration test, Settings > Search visual review, feel-gate rows for the
+  two new tools.

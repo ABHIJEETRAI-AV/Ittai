@@ -76,6 +76,7 @@ struct DaemonState {
     x11: Option<X11Grab>,
     x11_desired: HashMap<String, Combo>,
     x11_timer: Option<glib::SourceId>,
+    index_monitors: Vec<gio::FileMonitor>,
 }
 
 fn now_unix() -> u64 {
@@ -831,6 +832,34 @@ fn apply_stored_shortcuts(state: &Rc<RefCell<DaemonState>>) {
     sync_x11(state);
 }
 
+/// Watch Downloads, Desktop and Documents with gio file monitors and start the
+/// index scheduler thread. The indexer itself is a short-lived child process.
+fn schedule_indexing(state: &Rc<RefCell<DaemonState>>) {
+    let Some(paths) = state.borrow().paths.clone() else {
+        return;
+    };
+    let (tx, rx) = std::sync::mpsc::channel::<&'static str>();
+    if let Some(home) = std::env::var_os("HOME") {
+        for name in ["Downloads", "Desktop", "Documents"] {
+            let dir = PathBuf::from(&home).join(name);
+            if !dir.is_dir() {
+                continue;
+            }
+            let Ok(monitor) = gio::File::for_path(&dir)
+                .monitor_directory(gio::FileMonitorFlags::NONE, None::<&gio::Cancellable>)
+            else {
+                continue;
+            };
+            let tx = tx.clone();
+            monitor.connect_changed(move |_, _, _, _| {
+                let _ = tx.send("delta");
+            });
+            state.borrow_mut().index_monitors.push(monitor);
+        }
+    }
+    std::thread::spawn(move || crate::index_scheduler::run_loop(paths, rx));
+}
+
 fn schedule_startup_check(state: &Rc<RefCell<DaemonState>>) {
     let state_tick = state.clone();
     let attempts = Rc::new(RefCell::new(0u32));
@@ -938,6 +967,7 @@ fn build_state(
         x11: None,
         x11_desired: HashMap::new(),
         x11_timer: None,
+        index_monitors: Vec::new(),
     }
 }
 
@@ -1138,6 +1168,7 @@ pub fn run() -> ExitCode {
         });
 
         apply_stored_shortcuts(&state);
+        schedule_indexing(&state);
         schedule_startup_check(&state);
     });
     app.connect_activate(|_| {});

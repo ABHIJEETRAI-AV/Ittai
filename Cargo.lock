@@ -699,6 +699,8 @@ dependencies = [
  "glib-unix",
  "gtk4",
  "ittai-core",
+ "ittai-fileops",
+ "ittai-index",
  "ittai-ipc",
  "ittai-monitor",
  "ittai-platform",
@@ -765,12 +767,27 @@ dependencies = [
  "blake3",
  "ittai-core",
  "ittai-fileops",
+ "ittai-index",
  "ittai-storage",
  "jiff",
  "regex",
  "serde",
  "serde_json",
  "toml",
+]
+
+[[package]]
+name = "ittai-index"
+version = "0.1.0"
+dependencies = [
+ "gio",
+ "ittai-core",
+ "ittai-storage",
+ "jiff",
+ "nucleo-matcher",
+ "rusqlite",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
