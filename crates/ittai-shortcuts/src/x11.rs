@@ -148,7 +148,7 @@ impl X11Grab {
             return Err("X11 keyboard mapping is empty".into());
         }
         for (index, keysyms) in mapping.keysyms.chunks(per).enumerate() {
-            if keysyms.iter().any(|candidate| *candidate == keysym) {
+            if keysyms.contains(&keysym) {
                 return Ok(min + index as u8);
             }
         }

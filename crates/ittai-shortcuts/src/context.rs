@@ -86,8 +86,8 @@ impl ShortcutContext {
     pub fn command(&self, target: Target) -> String {
         let executable = if self.binary.contains('/') {
             self.binary.clone()
-        } else if self.find_on_path(&self.binary).is_some() {
-            self.binary.clone()
+        } else if let Some(found) = self.find_on_path(&self.binary) {
+            found.to_string_lossy().into_owned()
         } else {
             self.binary.clone()
         };

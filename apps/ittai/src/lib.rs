@@ -13,4 +13,7 @@ pub mod launcher;
 #[cfg(feature = "launcher")]
 pub mod launcher_ui;
 pub mod procs;
+pub mod shortcut_state;
+#[cfg(feature = "dashboard")]
+pub mod shortcut_ui;
 pub mod tools;

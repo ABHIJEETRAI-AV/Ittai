@@ -47,6 +47,32 @@ pub struct DashboardSettings {
     pub close_behavior: DashboardCloseBehavior,
 }
 
+/// One stored shortcut binding: method, binding, created entry and whether
+/// verification succeeded.
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ShortcutBinding {
+    /// Stable method name: portal, gnome, cinnamon, mate, kde, xfce, x11, sway,
+    /// hyprland or i3. Empty means not set.
+    pub method: String,
+    /// Canonical binding, for example `Ctrl+Alt+Space`.
+    pub binding: String,
+    /// Created entry id or path. Removal touches only this entry.
+    pub entry_id: String,
+    /// True only after the daemon received the real toggle signal.
+    pub verified: bool,
+}
+
+/// Shortcut bindings stored under `[shortcut]`.
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ShortcutSettings {
+    /// Shortcut that shows or hides the launcher.
+    pub launcher: ShortcutBinding,
+    /// Optional second shortcut that opens the dashboard.
+    pub dashboard: ShortcutBinding,
+}
+
 /// User settings stored in `settings.toml`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
@@ -57,6 +83,8 @@ pub struct Settings {
     pub reduce_motion: bool,
     /// Dashboard window closing behavior.
     pub dashboard: DashboardSettings,
+    /// Global shortcut bindings.
+    pub shortcut: ShortcutSettings,
 }
 
 impl Default for Settings {
@@ -65,6 +93,7 @@ impl Default for Settings {
             theme: ThemeMode::System,
             reduce_motion: false,
             dashboard: DashboardSettings::default(),
+            shortcut: ShortcutSettings::default(),
         }
     }
 }
@@ -174,6 +203,7 @@ mod tests {
             dashboard: DashboardSettings {
                 close_behavior: DashboardCloseBehavior::Hide,
             },
+            shortcut: ShortcutSettings::default(),
         };
         store.save(&settings).unwrap();
         let text = fs::read_to_string(store.path()).unwrap();

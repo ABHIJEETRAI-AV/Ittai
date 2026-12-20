@@ -10,8 +10,8 @@ use ittai_core::index::ToolIndex;
 use ittai_core::provider::{ToolIndexProvider, query_within_budget};
 use ittai_core::search::ToolUsage;
 use ittai_ipc::{
-    ACTION_BIND_SHORTCUT, ACTION_QUIT, ACTION_SHOW_LAUNCHER, ACTION_TOGGLE_LAUNCHER,
-    APP_ID_DASHBOARD, APP_ID_HOST, INDEX_PATH_ENV, LauncherRequest, name_has_owner, send_action,
+    ACTION_QUIT, ACTION_SHOW_LAUNCHER, ACTION_TOGGLE_LAUNCHER, APP_ID_DASHBOARD, APP_ID_HOST,
+    INDEX_PATH_ENV, LauncherRequest, name_has_owner, send_action,
 };
 use ittai_storage::{Database, Paths};
 
@@ -25,8 +25,11 @@ pub fn usage() -> String {
   ittai toggle                                    Show or hide the search bar (starts the daemon)
   ittai search <query> [--json]                   Search tools without GTK or the daemon
   ittai doctor [--json]                           Report desktop capabilities
-  ittai ps [--json]                               List running tool processes
+    ittai ps [--json]                               List running tool processes
   ittai dashboard [home|tools|plugin-store|settings]  Open the dashboard
+  ittai toggle-dashboard                          Open the dashboard through the daemon
+  ittai shortcut remove [--target launcher|dashboard]  Remove a stored shortcut
+  ittai shortcut status                           Show the stored shortcuts
   ittai list [--json]                             List tools from the index
   ittai quit                                      Quit the daemon without closing tools
   ittai --version                                 Show the version
@@ -89,7 +92,7 @@ fn unexpected(args: &[String], command: &str) -> Option<ExitCode> {
 
 /// Start the daemon as a detached child when it is not running. D-Bus
 /// activation does the same once the service file is installed.
-fn ensure_daemon_running() -> Result<(), String> {
+pub(crate) fn ensure_daemon_running() -> Result<(), String> {
     if name_has_owner(APP_ID_HOST).unwrap_or(false) {
         return Ok(());
     }
@@ -128,6 +131,29 @@ pub fn run_toggle(args: &[String], show_only: bool) -> ExitCode {
         ACTION_TOGGLE_LAUNCHER
     };
     match send_action(APP_ID_HOST, action, Some(&request.to_variant()), 5_000) {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(error) => {
+            daemon_error(error);
+            ExitCode::FAILURE
+        }
+    }
+}
+
+pub fn run_toggle_dashboard(args: &[String]) -> ExitCode {
+    if let Some(code) = unexpected(args, "toggle-dashboard") {
+        return code;
+    }
+    if let Err(error) = ensure_daemon_running() {
+        eprintln!("ittai: {error}");
+        return ExitCode::FAILURE;
+    }
+    let page = "home";
+    match send_action(
+        APP_ID_HOST,
+        ittai_ipc::ACTION_OPEN_DASHBOARD,
+        Some(&page.to_variant()),
+        5_000,
+    ) {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
             daemon_error(error);
@@ -334,7 +360,159 @@ pub fn run_print_specs(args: &[String]) -> ExitCode {
     }
 }
 
-/// Send the Bind shortcut action to the daemon (used by dashboard Settings).
-pub fn bind_shortcut() -> Result<(), String> {
-    send_action(APP_ID_HOST, ACTION_BIND_SHORTCUT, None, 5_000).map_err(|error| error.to_string())
+/// Spawn the shortcut setup window as its own process. The window is single
+/// instance, so a second call only presents the existing window.
+pub(crate) fn spawn_shortcut_window(args: &[&str]) {
+    let Ok(exe) = std::env::current_exe() else {
+        return;
+    };
+    let mut command = std::process::Command::new(exe);
+    command.arg("shortcut-window");
+    for arg in args {
+        command.arg(arg);
+    }
+    command.stdin(std::process::Stdio::null());
+    command.stdout(std::process::Stdio::null());
+    command.stderr(std::process::Stdio::null());
+    if let Ok(mut child) = command.spawn() {
+        std::thread::spawn(move || {
+            let _ = child.wait();
+        });
+    }
+}
+
+fn target_arg(args: &[String]) -> Result<ittai_shortcuts::Target, ExitCode> {
+    let mut target = ittai_shortcuts::Target::Launcher;
+    let mut index = 0;
+    while index < args.len() {
+        let arg = &args[index];
+        if arg == "--target" {
+            let Some(value) = args.get(index + 1) else {
+                eprintln!("ittai shortcut: --target needs launcher or dashboard");
+                return Err(ExitCode::from(2));
+            };
+            match ittai_shortcuts::Target::from_str(value) {
+                Some(parsed) => target = parsed,
+                None => {
+                    eprintln!("ittai shortcut: unknown target `{value}`");
+                    return Err(ExitCode::from(2));
+                }
+            }
+            index += 2;
+            continue;
+        }
+        eprintln!("ittai shortcut: unexpected argument `{arg}`");
+        return Err(ExitCode::from(2));
+    }
+    Ok(target)
+}
+
+fn load_settings_store() -> Result<(ittai_storage::SettingsStore, ittai_storage::Settings), String>
+{
+    let paths = Paths::from_env().map_err(|error| error.to_string())?;
+    let store = ittai_storage::SettingsStore::new(paths.settings_file());
+    let settings = store.load().map_err(|error| error.to_string())?;
+    Ok((store, settings))
+}
+
+/// Remove the stored shortcut for a target and clear its settings entry.
+/// Touches only the entry id stored in settings.
+pub fn remove_shortcut(target: ittai_shortcuts::Target) -> Result<bool, String> {
+    let (store, mut settings) = load_settings_store()?;
+    let stored = match target {
+        ittai_shortcuts::Target::Launcher => settings.shortcut.launcher.clone(),
+        ittai_shortcuts::Target::Dashboard => settings.shortcut.dashboard.clone(),
+    };
+    let mut removed = false;
+    if let Some(method) = ittai_shortcuts::Method::from_str(&stored.method) {
+        match method {
+            ittai_shortcuts::Method::Portal | ittai_shortcuts::Method::X11 => {
+                if name_has_owner(APP_ID_HOST).unwrap_or(false) {
+                    let action = if method == ittai_shortcuts::Method::Portal {
+                        ittai_ipc::ACTION_SHORTCUT_RELEASE_PORTAL
+                    } else {
+                        ittai_ipc::ACTION_SHORTCUT_RELEASE_X11
+                    };
+                    let param = target.as_str().to_variant();
+                    if send_action(APP_ID_HOST, action, Some(&param), 5_000).is_ok() {
+                        removed = true;
+                    }
+                }
+            }
+            other => {
+                let ctx = ittai_shortcuts::ShortcutContext::from_env();
+                let did_remove =
+                    ittai_shortcuts::remove_binding(other, target, &stored.entry_id, &ctx)?;
+                removed = did_remove;
+            }
+        }
+    }
+    let binding = match target {
+        ittai_shortcuts::Target::Launcher => &mut settings.shortcut.launcher,
+        ittai_shortcuts::Target::Dashboard => &mut settings.shortcut.dashboard,
+    };
+    let had_binding = !binding.method.is_empty() || !binding.binding.is_empty();
+    *binding = ittai_storage::ShortcutBinding::default();
+    store.save(&settings).map_err(|error| error.to_string())?;
+    Ok(removed || had_binding)
+}
+
+/// `ittai shortcut status` and `ittai shortcut remove`.
+pub fn run_shortcut(args: &[String]) -> ExitCode {
+    match args.first().map(String::as_str) {
+        Some("status") => {
+            if args.len() > 1 {
+                eprintln!("ittai shortcut status: unexpected argument `{}`", args[1]);
+                return ExitCode::from(2);
+            }
+            let (_, settings) = match load_settings_store() {
+                Ok(value) => value,
+                Err(error) => {
+                    eprintln!("ittai shortcut: {error}");
+                    return ExitCode::FAILURE;
+                }
+            };
+            for (label, binding) in [
+                ("Launcher", &settings.shortcut.launcher),
+                ("Dashboard", &settings.shortcut.dashboard),
+            ] {
+                if binding.method.is_empty() || binding.binding.is_empty() {
+                    println!("{label}: not set");
+                } else {
+                    let method = ittai_shortcuts::Method::from_str(&binding.method)
+                        .map(|method| method.label().to_string())
+                        .unwrap_or_else(|| binding.method.clone());
+                    println!(
+                        "{label}: {} method={} entry={} verified={}",
+                        binding.binding, method, binding.entry_id, binding.verified
+                    );
+                }
+            }
+            ExitCode::SUCCESS
+        }
+        Some("remove") => {
+            let target = match target_arg(&args[1..]) {
+                Ok(target) => target,
+                Err(code) => return code,
+            };
+            match remove_shortcut(target) {
+                Ok(true) => {
+                    println!("Removed the ittai {} shortcut.", target.as_str());
+                    ExitCode::SUCCESS
+                }
+                Ok(false) => {
+                    println!("No ittai {} shortcut is stored.", target.as_str());
+                    ExitCode::SUCCESS
+                }
+                Err(error) => {
+                    eprintln!("ittai shortcut: {error}");
+                    ExitCode::FAILURE
+                }
+            }
+        }
+        _ => {
+            eprintln!("ittai shortcut: expected `status` or `remove`");
+            ExitCode::from(2)
+        }
+    }
 }

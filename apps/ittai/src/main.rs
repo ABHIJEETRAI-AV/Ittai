@@ -41,7 +41,21 @@ fn main() -> ExitCode {
             }
         }
         "toggle" => ittai::commands::run_toggle(rest, false),
+        "toggle-dashboard" => ittai::commands::run_toggle_dashboard(rest),
         "launcher" => ittai::commands::run_toggle(rest, true),
+        "shortcut" => ittai::commands::run_shortcut(rest),
+        "shortcut-window" => {
+            #[cfg(feature = "dashboard")]
+            {
+                ittai::shortcut_ui::run(rest)
+            }
+            #[cfg(not(feature = "dashboard"))]
+            {
+                let _ = rest;
+                eprintln!("ittai: this build has no shortcut window feature");
+                ExitCode::from(2)
+            }
+        }
         #[cfg(feature = "launcher")]
         "launcher-window" => ittai::launcher::run(),
         #[cfg(not(feature = "launcher"))]

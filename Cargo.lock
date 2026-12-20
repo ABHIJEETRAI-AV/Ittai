@@ -703,6 +703,7 @@ dependencies = [
  "ittai-monitor",
  "ittai-platform",
  "ittai-portals",
+ "ittai-shortcuts",
  "ittai-storage",
  "ittai-tools-core",
  "ittai-tools-essentials",

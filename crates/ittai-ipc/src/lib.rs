@@ -20,6 +20,8 @@ pub const APP_ID_DASHBOARD: &str = "io.github.abhijeet-rai.Ittai";
 pub const APP_ID_HOST: &str = "io.github.abhijeet-rai.Ittai.Host";
 /// Spawned launcher process application ID.
 pub const APP_ID_LAUNCHER: &str = "io.github.abhijeet-rai.Ittai.Launcher";
+/// Shortcut setup window application ID.
+pub const APP_ID_SHORTCUT: &str = "io.github.abhijeet-rai.Ittai.Shortcut";
 
 /// D-Bus object path of the host actions.
 pub const HOST_OBJECT_PATH: &str = "/io/github/abhijeet_rai/Ittai/Host";
@@ -52,6 +54,19 @@ pub const ACTION_BIND_SHORTCUT: &str = "bind-shortcut";
 pub const ACTION_REBIND_SHORTCUT: &str = "rebind-shortcut";
 /// Stateful action: shortcut status. State is JSON [`ShortcutStatus`].
 pub const ACTION_SHORTCUT_STATUS: &str = "shortcut-status";
+/// Stateful action: shortcut runtime state and toggle signals. State is JSON
+/// [`ShortcutRuntimeState`].
+pub const ACTION_SHORTCUT_STATE: &str = "shortcut-state";
+/// Action: bind one target through the GlobalShortcuts portal. Parameter
+/// `(sss)`: target (`launcher` or `dashboard`), XDG trigger, display label.
+pub const ACTION_SHORTCUT_APPLY_PORTAL: &str = "shortcut-apply-portal";
+/// Action: release one portal target. Parameter `s`: target.
+pub const ACTION_SHORTCUT_RELEASE_PORTAL: &str = "shortcut-release-portal";
+/// Action: grab one target with an X11 key grab. Parameter `(ss)`: target,
+/// canonical binding (`Ctrl+Alt+Space`).
+pub const ACTION_SHORTCUT_APPLY_X11: &str = "shortcut-apply-x11";
+/// Action: release one X11 key grab. Parameter `s`: target.
+pub const ACTION_SHORTCUT_RELEASE_X11: &str = "shortcut-release-x11";
 
 /// Dashboard action: show a page. Parameter `s`: page name.
 pub const ACTION_OPEN_PAGE: &str = "open-page";
@@ -133,6 +148,59 @@ pub struct ShortcutStatus {
     pub trigger: String,
     /// Human-readable detail or error.
     pub message: String,
+}
+
+/// Runtime shortcut state and real toggle signals published by the host.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct ShortcutRuntimeState {
+    /// Protocol version.
+    pub protocol: u32,
+    /// Targets currently bound through the portal session.
+    pub portal_bound: Vec<String>,
+    /// Targets currently grabbed in the X11 session.
+    pub x11_bound: Vec<String>,
+    /// Unix milliseconds of the last daemon toggle signal.
+    pub last_toggle_unix_ms: u64,
+    /// Number of daemon toggle signals since daemon start.
+    pub toggle_count: u64,
+    /// Unix milliseconds of the last dashboard-open signal.
+    pub last_dashboard_unix_ms: u64,
+    /// Number of dashboard-open signals since daemon start.
+    pub dashboard_count: u64,
+    /// Last portal state: idle, binding, bound, refused, error or unavailable.
+    pub portal_state: String,
+    /// Last portal message.
+    pub portal_message: String,
+    /// Trigger returned by the portal or requested.
+    pub portal_trigger: String,
+    /// Last X11 grab message or error.
+    #[serde(default)]
+    pub x11_message: String,
+    /// Autostart result recorded during portal setup.
+    #[serde(default)]
+    pub autostart: String,
+    /// Unix milliseconds when the daemon started.
+    pub started_unix_ms: u64,
+}
+
+impl Default for ShortcutRuntimeState {
+    fn default() -> Self {
+        Self {
+            protocol: IPC_PROTOCOL_VERSION,
+            portal_bound: Vec::new(),
+            x11_bound: Vec::new(),
+            last_toggle_unix_ms: 0,
+            toggle_count: 0,
+            last_dashboard_unix_ms: 0,
+            dashboard_count: 0,
+            portal_state: "idle".into(),
+            portal_message: String::new(),
+            portal_trigger: String::new(),
+            x11_message: String::new(),
+            autostart: String::new(),
+            started_unix_ms: 0,
+        }
+    }
 }
 
 impl ShortcutStatus {
@@ -285,6 +353,17 @@ pub fn shortcut_status(app_id: &str) -> Result<ShortcutStatus, IpcError> {
     Ok(serde_json::from_str(json)?)
 }
 
+/// Read the shortcut runtime state and toggle signals from the host.
+pub fn shortcut_runtime_state(app_id: &str) -> Result<ShortcutRuntimeState, IpcError> {
+    let state = describe_state(app_id, ACTION_SHORTCUT_STATE)?
+        .ok_or_else(|| IpcError::Protocol("shortcut-state action has no state".into()))?;
+    let state = unwrap_state(state);
+    let json = state
+        .str()
+        .ok_or_else(|| IpcError::Protocol("shortcut-state state is not a string".into()))?;
+    Ok(serde_json::from_str(json)?)
+}
+
 /// Ask the session bus whether a name currently has an owner. This does not
 /// trigger D-Bus activation.
 pub fn name_has_owner(name: &str) -> Result<bool, IpcError> {
@@ -333,6 +412,12 @@ pub fn launch_quick_action_param(
 /// Serialize the shortcut status state.
 pub fn shortcut_status_variant(status: &ShortcutStatus) -> glib::Variant {
     let text = serde_json::to_string(status).unwrap_or_else(|_| "{}".into());
+    text.to_variant()
+}
+
+/// Serialize the shortcut runtime state.
+pub fn shortcut_runtime_state_variant(state: &ShortcutRuntimeState) -> glib::Variant {
+    let text = serde_json::to_string(state).unwrap_or_else(|_| "{}".into());
     text.to_variant()
 }
 
@@ -454,5 +539,28 @@ mod tests {
         let text = variant.str().unwrap();
         let back: ShortcutStatus = serde_json::from_str(text).unwrap();
         assert_eq!(back, status);
+    }
+
+    #[test]
+    fn shortcut_runtime_state_roundtrips() {
+        let state = ShortcutRuntimeState {
+            protocol: IPC_PROTOCOL_VERSION,
+            portal_bound: vec!["launcher".into()],
+            x11_bound: Vec::new(),
+            last_toggle_unix_ms: 1234,
+            toggle_count: 2,
+            last_dashboard_unix_ms: 0,
+            dashboard_count: 0,
+            portal_state: "bound".into(),
+            portal_message: "Bound".into(),
+            portal_trigger: "CTRL+ALT+space".into(),
+            x11_message: String::new(),
+            autostart: String::new(),
+            started_unix_ms: 1000,
+        };
+        let variant = shortcut_runtime_state_variant(&state);
+        let text = variant.str().unwrap();
+        let back: ShortcutRuntimeState = serde_json::from_str(text).unwrap();
+        assert_eq!(back, state);
     }
 }

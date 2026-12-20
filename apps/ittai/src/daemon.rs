@@ -1,5 +1,5 @@
-//! Background daemon: owns the global shortcut (default Ctrl+K), spawns the
-//! launcher window and tool processes, and answers D-Bus actions for `toggle`.
+//! Background daemon: owns the global shortcut, records real toggle signals,
+//! spawns the launcher window and tool processes, and answers D-Bus actions.
 //! Uses a plain `gio::Application`; GTK is never initialized here.
 
 use std::cell::RefCell;
@@ -24,15 +24,17 @@ use ittai_core::tool::ToolCategory;
 use ittai_ipc::{
     ACTION_BIND_SHORTCUT, ACTION_HIDE_LAUNCHER, ACTION_LAUNCH_QUICK_ACTION, ACTION_LAUNCH_TOOL,
     ACTION_LIST_RUNNING, ACTION_OPEN_DASHBOARD, ACTION_QUIT, ACTION_REBIND_SHORTCUT,
-    ACTION_RELOAD_INDEX, ACTION_SHORTCUT_STATUS, ACTION_SHOW_LAUNCHER, ACTION_TOGGLE_LAUNCHER,
-    APP_ID_HOST, APP_ID_LAUNCHER, INDEX_PATH_ENV, IPC_PROTOCOL_VERSION, LauncherRequest,
-    RunningState, RunningTool, ShortcutStatus, running_state_variant, send_action,
-    shortcut_status_variant,
+    ACTION_RELOAD_INDEX, ACTION_SHORTCUT_APPLY_PORTAL, ACTION_SHORTCUT_APPLY_X11,
+    ACTION_SHORTCUT_RELEASE_PORTAL, ACTION_SHORTCUT_RELEASE_X11, ACTION_SHORTCUT_STATE,
+    ACTION_SHORTCUT_STATUS, ACTION_SHOW_LAUNCHER, ACTION_TOGGLE_LAUNCHER, APP_ID_HOST,
+    APP_ID_LAUNCHER, INDEX_PATH_ENV, IPC_PROTOCOL_VERSION, LauncherRequest, RunningState,
+    RunningTool, ShortcutRuntimeState, ShortcutStatus, running_state_variant, send_action,
+    shortcut_runtime_state_variant, shortcut_status_variant,
 };
-use ittai_portals::{
-    PREFERRED_TRIGGER, PREFERRED_TRIGGER_LABEL, SHORTCUT_DESCRIPTION, SHORTCUT_ID, ashpd,
-};
-use ittai_storage::{Database, Logger, Paths};
+use ittai_portals::ashpd;
+use ittai_shortcuts::x11::X11Grab;
+use ittai_shortcuts::{Combo, Method, ShortcutContext, Target};
+use ittai_storage::{Database, Logger, Paths, Settings, SettingsStore};
 
 struct QueryState {
     index: ToolIndex,
@@ -52,10 +54,9 @@ struct LauncherChild {
     _subprocess: gio::Subprocess,
 }
 
-struct ShortcutRuntime {
-    portal: GlobalShortcuts,
-    session: Session<GlobalShortcuts>,
-    trigger: String,
+struct PortalRuntime {
+    _portal: GlobalShortcuts,
+    _session: Session<GlobalShortcuts>,
 }
 
 struct DaemonState {
@@ -65,15 +66,29 @@ struct DaemonState {
     logger: Option<Logger>,
     list_running: gio::SimpleAction,
     shortcut_status: gio::SimpleAction,
+    shortcut_state: gio::SimpleAction,
     launcher: Option<LauncherChild>,
     tools: Vec<TrackedTool>,
-    shortcut: Option<Rc<ShortcutRuntime>>,
+    runtime: ShortcutRuntimeState,
+    portal: Option<Rc<PortalRuntime>>,
+    portal_desired: HashMap<String, (String, String)>,
+    portal_generation: u64,
+    x11: Option<X11Grab>,
+    x11_desired: HashMap<String, Combo>,
+    x11_timer: Option<glib::SourceId>,
 }
 
 fn now_unix() -> u64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map(|duration| duration.as_secs())
+        .unwrap_or(0)
+}
+
+fn now_unix_ms() -> u64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|duration| duration.as_millis() as u64)
         .unwrap_or(0)
 }
 
@@ -180,14 +195,55 @@ fn update_list_running(state: &DaemonState) {
     state.list_running.set_state(&variant);
 }
 
-fn set_shortcut_status(state: &DaemonState, status: &ShortcutStatus) {
-    let variant = shortcut_status_variant(status);
-    state.shortcut_status.set_state(&variant);
-    if let Some(logger) = &state.logger {
-        logger.info(&format!(
-            "shortcut state={} trigger={}",
-            status.state, status.trigger
-        ));
+fn update_shortcut_actions(state: &DaemonState) {
+    state
+        .shortcut_state
+        .set_state(&shortcut_runtime_state_variant(&state.runtime));
+    let status = if state.runtime.portal_state != "idle" && !state.runtime.portal_state.is_empty() {
+        ShortcutStatus {
+            state: state.runtime.portal_state.clone(),
+            trigger: state.runtime.portal_trigger.clone(),
+            message: state.runtime.portal_message.clone(),
+        }
+    } else {
+        ShortcutStatus::idle()
+    };
+    state
+        .shortcut_status
+        .set_state(&shortcut_status_variant(&status));
+}
+
+fn record_toggle_signal(state: &Rc<RefCell<DaemonState>>) {
+    let mut guard = state.borrow_mut();
+    guard.runtime.toggle_count = guard.runtime.toggle_count.saturating_add(1);
+    guard.runtime.last_toggle_unix_ms = now_unix_ms();
+    update_shortcut_actions(&guard);
+    log_info(&guard, "shortcut signal toggle");
+}
+
+fn record_dashboard_signal(state: &Rc<RefCell<DaemonState>>) {
+    let mut guard = state.borrow_mut();
+    guard.runtime.dashboard_count = guard.runtime.dashboard_count.saturating_add(1);
+    guard.runtime.last_dashboard_unix_ms = now_unix_ms();
+    update_shortcut_actions(&guard);
+    log_info(&guard, "shortcut signal dashboard");
+}
+
+fn activate_target(state: &Rc<RefCell<DaemonState>>, target: Target) {
+    match target {
+        Target::Launcher => {
+            record_toggle_signal(state);
+            let request = LauncherRequest {
+                timestamp_us: glib::monotonic_time(),
+                activation_token: String::new(),
+            };
+            show_launcher(state, &request, true);
+        }
+        Target::Dashboard => {
+            record_dashboard_signal(state);
+            let guard = state.borrow();
+            open_dashboard_for(&guard, "home");
+        }
     }
 }
 
@@ -322,7 +378,7 @@ fn launch_tool(
 }
 
 fn open_dashboard_for(state: &DaemonState, page: &str) {
-    let page = if page.is_empty() { "tools" } else { page };
+    let page = if page.is_empty() { "home" } else { page };
     match ittai_ipc::open_dashboard(page) {
         Ok(()) => log_info(state, "dashboard activation requested"),
         Err(error) => log_error(state, &format!("cannot open dashboard: {error}")),
@@ -423,89 +479,163 @@ fn reload_index(state: &Rc<RefCell<DaemonState>>) {
     }
 }
 
-fn bind_shortcut(app: &gio::Application, state: &Rc<RefCell<DaemonState>>) {
-    let caps = ittai_platform::detect();
-    if !caps.portals.global_shortcuts {
-        let help = ittai_portals::shortcut_help(&caps);
-        set_shortcut_status(
-            &state.borrow(),
-            &ShortcutStatus {
-                state: "unavailable".into(),
-                trigger: String::new(),
-                message: help.detail,
-            },
+fn load_settings(paths: Option<&Paths>) -> Option<(SettingsStore, Settings)> {
+    let paths = paths?;
+    let store = SettingsStore::new(paths.settings_file());
+    let settings = store.load().ok()?;
+    Some((store, settings))
+}
+
+fn portal_status(state: &Rc<RefCell<DaemonState>>, status: &str, message: &str, trigger: &str) {
+    let mut guard = state.borrow_mut();
+    guard.runtime.portal_state = status.to_string();
+    guard.runtime.portal_message = message.to_string();
+    if !trigger.is_empty() {
+        guard.runtime.portal_trigger = trigger.to_string();
+    }
+    if status != "bound" {
+        guard.runtime.portal_bound.clear();
+    }
+    update_shortcut_actions(&guard);
+    if let Some(logger) = &guard.logger {
+        logger.info(&format!("shortcut portal state={status} trigger={trigger}"));
+    }
+}
+
+fn ensure_autostart(state: &Rc<RefCell<DaemonState>>) {
+    let state = state.clone();
+    glib::spawn_future_local(async move {
+        let mut command = Vec::new();
+        if let Ok(exe) = std::env::current_exe() {
+            command.push(exe.display().to_string());
+            command.push("daemon".to_string());
+        } else {
+            command.push("ittai".to_string());
+            command.push("daemon".to_string());
+        }
+        let outcome = match ittai_portals::request_portal_autostart(command.clone()).await {
+            ittai_portals::AutostartPortalResult::Accepted { .. } => {
+                "Background portal accepted autostart.".to_string()
+            }
+            ittai_portals::AutostartPortalResult::Refused(reason)
+            | ittai_portals::AutostartPortalResult::Error(reason) => {
+                match ittai_portals::write_xdg_autostart(&command) {
+                    Ok(path) => format!(
+                        "Background portal failed ({reason}); wrote {}.",
+                        path.display()
+                    ),
+                    Err(error) => format!("Autostart failed: {error} ({reason})"),
+                }
+            }
+        };
+        let mut guard = state.borrow_mut();
+        guard.runtime.autostart = outcome.clone();
+        update_shortcut_actions(&guard);
+        if let Some(logger) = &guard.logger {
+            logger.info(&format!("shortcut autostart {outcome}"));
+        }
+    });
+}
+
+fn sync_portal(state: &Rc<RefCell<DaemonState>>) {
+    let desired: Vec<(String, String, String)> = {
+        let mut guard = state.borrow_mut();
+        guard.portal_generation = guard.portal_generation.wrapping_add(1);
+        guard.portal = None;
+        guard.runtime.portal_bound.clear();
+        guard
+            .portal_desired
+            .iter()
+            .map(|(target, (trigger, label))| (target.clone(), trigger.clone(), label.clone()))
+            .collect()
+    };
+    if desired.is_empty() {
+        portal_status(state, "idle", "", "");
+        return;
+    }
+    if !ittai_platform::detect().portals.global_shortcuts {
+        portal_status(
+            state,
+            "unavailable",
+            "The desktop does not offer the GlobalShortcuts portal.",
+            "",
         );
         return;
     }
-    set_shortcut_status(
-        &state.borrow(),
-        &ShortcutStatus {
-            state: "binding".into(),
-            trigger: PREFERRED_TRIGGER_LABEL.into(),
-            message: "Waiting for the desktop portal confirmation.".into(),
-        },
-    );
-    let app = app.clone();
-    let state = state.clone();
+    let label = desired
+        .first()
+        .map(|(_, _, label)| label.clone())
+        .unwrap_or_default();
+    portal_status(state, "binding", "Waiting for the desktop portal.", &label);
+    let state_async = state.clone();
     glib::spawn_future_local(async move {
+        let generation = state_async.borrow().portal_generation;
         let portal = match GlobalShortcuts::new().await {
             Ok(portal) => portal,
             Err(error) => {
-                set_shortcut_status(
-                    &state.borrow(),
-                    &ShortcutStatus {
-                        state: "unavailable".into(),
-                        trigger: String::new(),
-                        message: format!("GlobalShortcuts portal is unavailable: {error}"),
-                    },
-                );
+                if state_async.borrow().portal_generation == generation {
+                    portal_status(
+                        &state_async,
+                        "unavailable",
+                        &format!("GlobalShortcuts portal is unavailable: {error}"),
+                        &label,
+                    );
+                }
                 return;
             }
         };
         let session = match portal.create_session(Default::default()).await {
             Ok(session) => session,
             Err(error) => {
-                set_shortcut_status(
-                    &state.borrow(),
-                    &ShortcutStatus {
-                        state: "error".into(),
-                        trigger: String::new(),
-                        message: format!("Cannot create portal shortcut session: {error}"),
-                    },
-                );
+                if state_async.borrow().portal_generation == generation {
+                    portal_status(
+                        &state_async,
+                        "error",
+                        &format!("Cannot create portal shortcut session: {error}"),
+                        &label,
+                    );
+                }
                 return;
             }
         };
         let mut activated = match portal.receive_activated().await {
             Ok(stream) => stream,
             Err(error) => {
-                set_shortcut_status(
-                    &state.borrow(),
-                    &ShortcutStatus {
-                        state: "error".into(),
-                        trigger: String::new(),
-                        message: format!("Cannot listen for shortcut activation: {error}"),
-                    },
-                );
+                if state_async.borrow().portal_generation == generation {
+                    portal_status(
+                        &state_async,
+                        "error",
+                        &format!("Cannot listen for shortcut activation: {error}"),
+                        &label,
+                    );
+                }
                 return;
             }
         };
-        let shortcut = NewShortcut::new(SHORTCUT_ID, SHORTCUT_DESCRIPTION)
-            .preferred_trigger(Some(PREFERRED_TRIGGER));
+        let shortcuts: Vec<NewShortcut> = desired
+            .iter()
+            .filter_map(|(target, trigger, _)| {
+                let target = Target::from_str(target)?;
+                Some(
+                    NewShortcut::new(target.portal_id(), target.portal_description())
+                        .preferred_trigger(Some(trigger.as_str())),
+                )
+            })
+            .collect();
         let request = match portal
-            .bind_shortcuts(&session, &[shortcut], None, Default::default())
+            .bind_shortcuts(&session, &shortcuts, None, Default::default())
             .await
         {
             Ok(request) => request,
             Err(error) => {
-                set_shortcut_status(
-                    &state.borrow(),
-                    &ShortcutStatus {
-                        state: "error".into(),
-                        trigger: PREFERRED_TRIGGER_LABEL.into(),
-                        message: format!("Portal bind request failed: {error}"),
-                    },
-                );
+                if state_async.borrow().portal_generation == generation {
+                    portal_status(
+                        &state_async,
+                        "error",
+                        &format!("Portal bind request failed: {error}"),
+                        &label,
+                    );
+                }
                 return;
             }
         };
@@ -513,114 +643,255 @@ fn bind_shortcut(app: &gio::Application, state: &Rc<RefCell<DaemonState>>) {
             Ok(bound) => bound,
             Err(ashpd::Error::Response(ResponseError::Cancelled))
             | Err(ashpd::Error::Response(ResponseError::Other)) => {
-                set_shortcut_status(
-                    &state.borrow(),
-                    &ShortcutStatus {
-                        state: "refused".into(),
-                        trigger: PREFERRED_TRIGGER_LABEL.into(),
-                        message:
-                            "The shortcut binding was refused or cancelled in the portal dialog."
-                                .into(),
-                    },
-                );
+                if state_async.borrow().portal_generation == generation {
+                    portal_status(
+                        &state_async,
+                        "refused",
+                        "The shortcut binding was refused or cancelled in the portal dialog.",
+                        &label,
+                    );
+                }
                 return;
             }
             Err(error) => {
-                set_shortcut_status(
-                    &state.borrow(),
-                    &ShortcutStatus {
-                        state: "error".into(),
-                        trigger: PREFERRED_TRIGGER_LABEL.into(),
-                        message: format!("Portal bind failed: {error}"),
-                    },
-                );
+                if state_async.borrow().portal_generation == generation {
+                    portal_status(
+                        &state_async,
+                        "error",
+                        &format!("Portal bind failed: {error}"),
+                        &label,
+                    );
+                }
                 return;
             }
         };
-        let trigger = bound
+        if state_async.borrow().portal_generation != generation {
+            return;
+        }
+        let mut descriptions: Vec<String> = bound
             .shortcuts()
             .iter()
-            .find(|shortcut| shortcut.id() == SHORTCUT_ID)
-            .map(|shortcut| {
-                let description = shortcut.trigger_description();
-                if description.is_empty() {
-                    PREFERRED_TRIGGER_LABEL.to_string()
-                } else {
-                    description.to_string()
-                }
-            })
-            .unwrap_or_else(|| PREFERRED_TRIGGER_LABEL.to_string());
-        let runtime = Rc::new(ShortcutRuntime {
-            portal,
-            session,
-            trigger: trigger.clone(),
+            .map(|shortcut| shortcut.trigger_description().to_string())
+            .filter(|description| !description.is_empty())
+            .collect();
+        descriptions.sort();
+        descriptions.dedup();
+        let trigger_display = if descriptions.is_empty() {
+            label.clone()
+        } else {
+            descriptions.join(", ")
+        };
+        let runtime = Rc::new(PortalRuntime {
+            _portal: portal,
+            _session: session,
         });
-        state.borrow_mut().shortcut = Some(runtime.clone());
-        set_shortcut_status(
-            &state.borrow(),
-            &ShortcutStatus {
-                state: "bound".into(),
-                trigger: trigger.clone(),
-                message: "Global shortcut bound through the desktop portal.".into(),
-            },
-        );
-        let app_listener = app.clone();
-        let state_listener = state.clone();
+        {
+            let mut guard = state_async.borrow_mut();
+            guard.portal = Some(runtime.clone());
+            guard.runtime.portal_bound = desired
+                .iter()
+                .map(|(target, _, _)| target.clone())
+                .collect();
+            guard.runtime.portal_state = "bound".into();
+            guard.runtime.portal_message =
+                "Global shortcut bound through the desktop portal.".into();
+            guard.runtime.portal_trigger = trigger_display;
+            update_shortcut_actions(&guard);
+        }
+        let listener_state = state_async.clone();
         glib::spawn_future_local(async move {
             let _keep_alive = runtime;
             while let Some(event) = activated.next().await {
-                if event.shortcut_id() == SHORTCUT_ID {
-                    let request = LauncherRequest {
-                        timestamp_us: glib::monotonic_time(),
-                        activation_token: String::new(),
-                    };
-                    show_launcher(&state_listener, &request, true);
-                    let _ = &app_listener;
+                if listener_state.borrow().portal_generation != generation {
+                    break;
+                }
+                let id = event.shortcut_id();
+                let target = if id == Target::Launcher.portal_id() {
+                    Some(Target::Launcher)
+                } else if id == Target::Dashboard.portal_id() {
+                    Some(Target::Dashboard)
+                } else {
+                    None
+                };
+                if let Some(target) = target {
+                    activate_target(&listener_state, target);
                 }
             }
         });
     });
 }
 
-fn rebind_shortcut(app: &gio::Application, state: &Rc<RefCell<DaemonState>>) {
-    let Some(runtime) = state.borrow().shortcut.clone() else {
-        bind_shortcut(app, state);
+fn sync_x11(state: &Rc<RefCell<DaemonState>>) {
+    let desired: Vec<(String, Combo)> = state
+        .borrow()
+        .x11_desired
+        .iter()
+        .map(|(target, combo)| (target.clone(), combo.clone()))
+        .collect();
+    let mut guard = state.borrow_mut();
+    if desired.is_empty() {
+        if let Some(grab) = guard.x11.as_mut() {
+            grab.clear();
+        }
+        guard.x11 = None;
+        guard.runtime.x11_bound.clear();
+        guard.runtime.x11_message.clear();
+        update_shortcut_actions(&guard);
+        return;
+    }
+    if guard.x11.is_none() {
+        match X11Grab::connect() {
+            Ok(grab) => guard.x11 = Some(grab),
+            Err(error) => {
+                guard.runtime.x11_bound.clear();
+                guard.runtime.x11_message = error;
+                update_shortcut_actions(&guard);
+                return;
+            }
+        }
+    }
+    let mut bound = Vec::new();
+    let mut errors = Vec::new();
+    if let Some(grab) = guard.x11.as_mut() {
+        grab.clear();
+        for (target_str, combo) in &desired {
+            let Some(target) = Target::from_str(target_str) else {
+                continue;
+            };
+            match grab.grab(combo, target) {
+                Ok(()) => bound.push(target_str.clone()),
+                Err(error) => errors.push(format!("{target_str}: {error}")),
+            }
+        }
+    }
+    guard.runtime.x11_bound = bound;
+    guard.runtime.x11_message = errors.join("; ");
+    if guard.x11.is_some() && guard.x11_timer.is_none() {
+        let state_poll = state.clone();
+        let source = glib::timeout_add_local(Duration::from_millis(20), move || {
+            let pressed = {
+                let mut guard = state_poll.borrow_mut();
+                guard.x11.as_mut().map(X11Grab::poll).unwrap_or_default()
+            };
+            for target in pressed {
+                activate_target(&state_poll, target);
+            }
+            ControlFlow::Continue
+        });
+        guard.x11_timer = Some(source);
+    }
+    update_shortcut_actions(&guard);
+    if let Some(logger) = &guard.logger {
+        logger.info(&format!(
+            "shortcut x11 bound={} errors={}",
+            guard.runtime.x11_bound.len(),
+            guard.runtime.x11_message
+        ));
+    }
+}
+
+fn apply_stored_shortcuts(state: &Rc<RefCell<DaemonState>>) {
+    let settings = {
+        let guard = state.borrow();
+        load_settings(guard.paths.as_ref()).map(|(_, settings)| settings)
+    };
+    let Some(settings) = settings else {
         return;
     };
-    let state = state.clone();
-    glib::spawn_future_local(async move {
-        match runtime
-            .portal
-            .configure_shortcuts(&runtime.session, None, Default::default())
-            .await
-        {
-            Ok(()) => set_shortcut_status(
-                &state.borrow(),
-                &ShortcutStatus {
-                    state: "bound".into(),
-                    trigger: runtime.trigger.clone(),
-                    message: "Shortcut binding updated through the desktop portal.".into(),
-                },
-            ),
-            Err(ashpd::Error::Response(error)) => set_shortcut_status(
-                &state.borrow(),
-                &ShortcutStatus {
-                    state: "refused".into(),
-                    trigger: runtime.trigger.clone(),
-                    message: format!(
-                        "The desktop portal refused shortcut configuration ({error})."
-                    ),
-                },
-            ),
-            Err(error) => set_shortcut_status(
-                &state.borrow(),
-                &ShortcutStatus {
-                    state: "error".into(),
-                    trigger: runtime.trigger.clone(),
-                    message: format!("Portal configure failed: {error}"),
-                },
-            ),
+    {
+        let mut guard = state.borrow_mut();
+        for (target, stored) in [
+            (Target::Launcher, &settings.shortcut.launcher),
+            (Target::Dashboard, &settings.shortcut.dashboard),
+        ] {
+            if !stored.verified {
+                continue;
+            }
+            let Some(method) = Method::from_str(&stored.method) else {
+                continue;
+            };
+            let Ok(combo) = Combo::parse(&stored.binding) else {
+                continue;
+            };
+            match method {
+                Method::Portal => {
+                    guard.portal_desired.insert(
+                        target.as_str().to_string(),
+                        (combo.xdg_trigger(), combo.display()),
+                    );
+                }
+                Method::X11 => {
+                    guard.x11_desired.insert(target.as_str().to_string(), combo);
+                }
+                _ => {}
+            }
         }
+    }
+    sync_portal(state);
+    sync_x11(state);
+}
+
+fn schedule_startup_check(state: &Rc<RefCell<DaemonState>>) {
+    let state_tick = state.clone();
+    let attempts = Rc::new(RefCell::new(0u32));
+    let (tx, rx) = std::sync::mpsc::channel::<bool>();
+    let started = Rc::new(RefCell::new(false));
+    glib::timeout_add_local(Duration::from_millis(150), move || {
+        if !*started.borrow() {
+            ensure_once_started(&state_tick, &attempts, &tx, &started);
+        }
+        match rx.try_recv() {
+            Ok(needs_setup) => {
+                if needs_setup {
+                    crate::commands::spawn_shortcut_window(&["--auto"]);
+                }
+                ControlFlow::Break
+            }
+            Err(std::sync::mpsc::TryRecvError::Empty) => ControlFlow::Continue,
+            Err(std::sync::mpsc::TryRecvError::Disconnected) => ControlFlow::Break,
+        }
+    });
+}
+
+fn ensure_once_started(
+    state: &Rc<RefCell<DaemonState>>,
+    attempts: &Rc<RefCell<u32>>,
+    tx: &std::sync::mpsc::Sender<bool>,
+    started: &Rc<RefCell<bool>>,
+) {
+    let portal_state = state.borrow().runtime.portal_state.clone();
+    if portal_state == "binding" && *attempts.borrow() < 60 {
+        *attempts.borrow_mut() += 1;
+        return;
+    }
+    *started.borrow_mut() = true;
+    let paths = state.borrow().paths.clone();
+    let runtime = state.borrow().runtime.clone();
+    let tx = tx.clone();
+    std::thread::spawn(move || {
+        let Some(paths) = paths else {
+            let _ = tx.send(false);
+            return;
+        };
+        let store = SettingsStore::new(paths.settings_file());
+        let mut settings = store.load().unwrap_or_default();
+        let ctx = ShortcutContext::from_env();
+        let needs_setup = crate::shortcut_state::launcher_missing(&settings, Some(&runtime), &ctx);
+        let dashboard_missing =
+            crate::shortcut_state::dashboard_missing(&settings, Some(&runtime), &ctx);
+        let mut changed = false;
+        if settings.shortcut.launcher.verified && needs_setup {
+            settings.shortcut.launcher.verified = false;
+            changed = true;
+        }
+        if settings.shortcut.dashboard.verified && dashboard_missing {
+            settings.shortcut.dashboard.verified = false;
+            changed = true;
+        }
+        if changed {
+            let _ = store.save(&settings);
+        }
+        let _ = tx.send(needs_setup);
     });
 }
 
@@ -639,12 +910,17 @@ fn build_state(
     paths: Option<Paths>,
     list_running: gio::SimpleAction,
     shortcut_status: gio::SimpleAction,
+    shortcut_state: gio::SimpleAction,
 ) -> DaemonState {
     let logger = paths
         .as_ref()
         .map(|paths| Logger::from_env(paths.log_file()));
     let index = load_index_from_env();
     let query = Rc::new(RefCell::new(build_query_state(index, paths.as_ref())));
+    let started = ShortcutRuntimeState {
+        started_unix_ms: now_unix_ms(),
+        ..Default::default()
+    };
     DaemonState {
         _hold_guard: hold_guard,
         query,
@@ -652,9 +928,16 @@ fn build_state(
         logger,
         list_running,
         shortcut_status,
+        shortcut_state,
         launcher: None,
         tools: Vec::new(),
-        shortcut: None,
+        runtime: started,
+        portal: None,
+        portal_desired: HashMap::new(),
+        portal_generation: 0,
+        x11: None,
+        x11_desired: HashMap::new(),
+        x11_timer: None,
     }
 }
 
@@ -678,12 +961,19 @@ pub fn run() -> ExitCode {
             &shortcut_status_variant(&ShortcutStatus::idle()),
         );
         app.add_action(&shortcut_status);
+        let shortcut_state = gio::SimpleAction::new_stateful(
+            ACTION_SHORTCUT_STATE,
+            None,
+            &shortcut_runtime_state_variant(&ShortcutRuntimeState::default()),
+        );
+        app.add_action(&shortcut_state);
 
         let state = Rc::new(RefCell::new(build_state(
             hold_guard,
             paths,
             list_running,
             shortcut_status,
+            shortcut_state,
         )));
         {
             let guard = state.borrow();
@@ -716,6 +1006,7 @@ pub fn run() -> ExitCode {
                     timestamp_us: timestamp.0,
                     activation_token: timestamp.1,
                 };
+                record_toggle_signal(&state);
                 show_launcher(&state, &request, true);
             }
         });
@@ -739,8 +1030,10 @@ pub fn run() -> ExitCode {
         add_action(app, ACTION_OPEN_DASHBOARD, Some("s"), {
             let state = state.clone();
             move |_, parameter| {
-                let page = parameter.and_then(|value| value.str()).unwrap_or("tools");
-                open_dashboard_for(&state.borrow(), page);
+                let page = parameter.and_then(|value| value.str()).unwrap_or("home");
+                record_dashboard_signal(&state);
+                let guard = state.borrow();
+                open_dashboard_for(&guard, page);
             }
         });
         add_action(app, ACTION_LAUNCH_TOOL, Some("(sas)"), {
@@ -771,20 +1064,81 @@ pub fn run() -> ExitCode {
             let app = app.clone();
             move |_, _| app.quit()
         });
-        add_action(app, ACTION_BIND_SHORTCUT, None, {
-            let app = app.clone();
+        add_action(app, ACTION_SHORTCUT_APPLY_PORTAL, Some("(sss)"), {
             let state = state.clone();
-            move |_, _| bind_shortcut(&app, &state)
+            move |_, parameter| {
+                let Some((target, trigger, label)) =
+                    parameter.and_then(|value| value.get::<(String, String, String)>())
+                else {
+                    return;
+                };
+                let Some(target) = Target::from_str(&target) else {
+                    return;
+                };
+                state
+                    .borrow_mut()
+                    .portal_desired
+                    .insert(target.as_str().to_string(), (trigger, label));
+                ensure_autostart(&state);
+                sync_portal(&state);
+            }
+        });
+        add_action(app, ACTION_SHORTCUT_RELEASE_PORTAL, Some("s"), {
+            let state = state.clone();
+            move |_, parameter| {
+                if let Some(target) = parameter.and_then(|value| value.str()) {
+                    state.borrow_mut().portal_desired.remove(target);
+                    sync_portal(&state);
+                }
+            }
+        });
+        add_action(app, ACTION_SHORTCUT_APPLY_X11, Some("(ss)"), {
+            let state = state.clone();
+            move |_, parameter| {
+                let Some((target, binding)) =
+                    parameter.and_then(|value| value.get::<(String, String)>())
+                else {
+                    return;
+                };
+                let Some(target) = Target::from_str(&target) else {
+                    return;
+                };
+                let Ok(combo) = Combo::parse(&binding) else {
+                    return;
+                };
+                state
+                    .borrow_mut()
+                    .x11_desired
+                    .insert(target.as_str().to_string(), combo);
+                sync_x11(&state);
+            }
+        });
+        add_action(app, ACTION_SHORTCUT_RELEASE_X11, Some("s"), {
+            let state = state.clone();
+            move |_, parameter| {
+                if let Some(target) = parameter.and_then(|value| value.str()) {
+                    state.borrow_mut().x11_desired.remove(target);
+                    sync_x11(&state);
+                }
+            }
+        });
+        add_action(app, ACTION_BIND_SHORTCUT, None, {
+            let state = state.clone();
+            move |_, _| {
+                apply_stored_shortcuts(&state);
+                ensure_autostart(&state);
+            }
         });
         add_action(app, ACTION_REBIND_SHORTCUT, None, {
-            let app = app.clone();
             let state = state.clone();
-            move |_, _| rebind_shortcut(&app, &state)
+            move |_, _| {
+                apply_stored_shortcuts(&state);
+                ensure_autostart(&state);
+            }
         });
 
-        // Bind the default Ctrl+K shortcut when the desktop portal is present.
-        bind_shortcut(app, &state);
-        let _ = state;
+        apply_stored_shortcuts(&state);
+        schedule_startup_check(&state);
     });
     app.connect_activate(|_| {});
     ExitCode::from(app.run_with_args::<&str>(&[]).get())

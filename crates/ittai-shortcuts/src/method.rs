@@ -45,6 +45,7 @@ impl Method {
     }
 
     /// Parse a stable method name.
+    #[allow(clippy::should_implement_trait)]
     pub fn from_str(value: &str) -> Option<Self> {
         Some(match value {
             "portal" => Self::Portal,
@@ -134,6 +135,7 @@ impl Target {
     }
 
     /// Parse a stable target name.
+    #[allow(clippy::should_implement_trait)]
     pub fn from_str(value: &str) -> Option<Self> {
         match value {
             "launcher" => Some(Self::Launcher),

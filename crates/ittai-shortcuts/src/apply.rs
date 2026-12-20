@@ -299,11 +299,8 @@ fn prune_empty_keyfile_group(ctx: &ShortcutContext, schema: &str) {
     if !body.trim().is_empty() {
         return;
     }
-    let mut start = position;
-    if start > 0 {
-        // Drop the blank separator line before the section.
-        start -= 1;
-    }
+    // Drop the blank separator line before the section.
+    let start = position.saturating_sub(1);
     let mut updated = String::with_capacity(text.len());
     updated.push_str(&text[..start]);
     updated.push_str(&text[end..]);

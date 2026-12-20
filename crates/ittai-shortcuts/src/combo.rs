@@ -131,12 +131,11 @@ pub fn canonical_key(token: &str) -> Option<String> {
     if !named.is_empty() {
         return Some(named.to_string());
     }
-    if let Some(number) = lower.strip_prefix('f') {
-        if let Ok(index) = number.parse::<u8>() {
-            if (1..=24).contains(&index) {
-                return Some(format!("F{index}"));
-            }
-        }
+    if let Some(number) = lower.strip_prefix('f')
+        && let Ok(index) = number.parse::<u8>()
+        && (1..=24).contains(&index)
+    {
+        return Some(format!("F{index}"));
     }
     if trimmed
         .chars()
@@ -544,15 +543,12 @@ mod tests {
     #[test]
     fn rejects_bare_keys_and_shift_only() {
         for input in ["k", "F5", "space", "Shift+k", "Shift+Alt"] {
-            match Combo::parse(input) {
-                Ok(combo) => {
-                    if combo.key.is_empty() || input == "Shift+Alt" {
-                        assert!(!combo.is_global());
-                    } else {
-                        assert!(!combo.is_global(), "{input} should not be global");
-                    }
+            if let Ok(combo) = Combo::parse(input) {
+                if combo.key.is_empty() || input == "Shift+Alt" {
+                    assert!(!combo.is_global());
+                } else {
+                    assert!(!combo.is_global(), "{input} should not be global");
                 }
-                Err(_) => {}
             }
         }
         let shift_only = Combo::parse("Shift+K").unwrap();

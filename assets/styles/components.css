@@ -1447,6 +1447,44 @@ popover > contents {
   padding: 8px;
 }
 
+/* ------------------------------------------------------------- Shortcuts -- */
+
+button.ittai-shortcut-capture {
+  background-color: var(--surface-1);
+  color: var(--text);
+  border: 2px dashed var(--border);
+  border-radius: 16px;
+  padding: 28px 16px;
+  min-height: 92px;
+}
+
+button.ittai-shortcut-capture:focus,
+button.ittai-shortcut-capture:hover {
+  border-color: var(--ink);
+  box-shadow: 4px 4px 0 var(--shadow-hard);
+}
+
+.ittai-shortcut-capture-label {
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.ittai-shortcut-line {
+  font-family: monospace;
+  font-size: 0.95rem;
+  padding: 8px;
+  border-radius: 8px;
+  background-color: var(--surface-1);
+  border: 1px solid var(--border);
+}
+
+.ittai-shortcut-confirm {
+  padding: 8px;
+  border-radius: 8px;
+  border: 2px solid var(--ink);
+  background-color: var(--surface-1);
+}
+
 /* ---------------------------------------------------------------- Motion -- */
 
 @media (prefers-reduced-motion: reduce) {

@@ -16,8 +16,8 @@ use ittai_core::index::ToolIndex;
 use ittai_core::search::{ToolUsage, search};
 use ittai_core::theme::{ThemeMode, ThemeState};
 use ittai_core::tool::{ToolCategory, ToolSpec};
-use ittai_ipc::APP_ID_HOST;
-use ittai_storage::{Database, Paths, Settings, SettingsStore};
+use ittai_shortcuts::{Method, ShortcutContext, Target};
+use ittai_storage::{Database, Paths, Settings, SettingsStore, ShortcutBinding};
 use ittai_ui::{
     Motif, MotifKind, PatternBackground, PatternKind, ThemeManager, Toast, ToggleRow, brand_mark,
     empty_state, icon_name, riso_glyph,
@@ -94,7 +94,8 @@ struct DashState {
     recent_box: RefCell<gtk::FlowBox>,
     recent_section: RefCell<gtk::Box>,
     chip_buttons: RefCell<Vec<(Option<ToolCategory>, gtk::ToggleButton)>>,
-    shortcut_label: gtk::Label,
+    shortcut_launcher_label: RefCell<Option<gtk::Label>>,
+    shortcut_dashboard_label: RefCell<Option<gtk::Label>>,
     overlay: RefCell<gtk::Overlay>,
     window: RefCell<adw::ApplicationWindow>,
 }
@@ -969,56 +970,22 @@ fn build_settings_page(state: &Rc<RefCell<DashState>>) -> gtk::ScrolledWindow {
     );
     content.append(motion_row.widget());
 
-    let shortcut_title = gtk::Label::new(Some(&tr("Global shortcut")));
+    let shortcut_title = gtk::Label::new(Some(&tr("Shortcuts")));
     shortcut_title.add_css_class("ittai-section-title");
     shortcut_title.set_xalign(0.0);
     content.append(&shortcut_title);
-
-    let shortcut_box = gtk::Box::new(gtk::Orientation::Vertical, 8);
-    shortcut_box.add_css_class("ittai-setting-row");
-    let shortcut_desc = gtk::Label::new(Some(&tr(
-        "Default: Ctrl+K. The daemon shows the search bar over any window, even when the dashboard is closed.",
-    )));
-    shortcut_desc.add_css_class("ittai-setting-description");
-    shortcut_desc.set_xalign(0.0);
-    shortcut_desc.set_wrap(true);
-    shortcut_box.append(&shortcut_desc);
-    let shortcut_label = state.borrow().shortcut_label.clone();
-    shortcut_label.add_css_class("ittai-status");
-    shortcut_label.set_xalign(0.0);
-    shortcut_label.set_wrap(true);
-    shortcut_box.append(&shortcut_label);
-    let bind_button = gtk::Button::with_label(&tr("Bind Ctrl+K"));
-    bind_button.add_css_class("ittai-button");
-    bind_button.set_halign(gtk::Align::Start);
-    bind_button.update_property(&[gtk::accessible::Property::Label(&tr("Bind Ctrl+K"))]);
-    {
-        let state = state.clone();
-        bind_button.connect_clicked(move |_| {
-            let overlay = state.borrow().overlay.borrow().clone();
-            let shortcut_label = state.borrow().shortcut_label.clone();
-            let (tx, rx) = std::sync::mpsc::channel::<Result<(), String>>();
-            std::thread::spawn(move || {
-                let _ = tx.send(crate::commands::bind_shortcut());
-            });
-            gtk::glib::timeout_add_local(Duration::from_millis(30), move || match rx.try_recv() {
-                Ok(Ok(())) => {
-                    shortcut_label.set_text(&tr(
-                        "Shortcut binding requested. The desktop may ask you to confirm.",
-                    ));
-                    gtk::glib::ControlFlow::Break
-                }
-                Ok(Err(error)) => {
-                    Toast::show(&overlay, &error);
-                    gtk::glib::ControlFlow::Break
-                }
-                Err(std::sync::mpsc::TryRecvError::Empty) => gtk::glib::ControlFlow::Continue,
-                Err(std::sync::mpsc::TryRecvError::Disconnected) => gtk::glib::ControlFlow::Break,
-            });
-        });
-    }
-    shortcut_box.append(&bind_button);
-    content.append(&shortcut_box);
+    content.append(&build_shortcut_row(
+        state,
+        Target::Launcher,
+        &tr("Launcher shortcut"),
+        &tr("Shows or hides the search bar over any window."),
+    ));
+    content.append(&build_shortcut_row(
+        state,
+        Target::Dashboard,
+        &tr("Open dashboard"),
+        &tr("Opens the ittai dashboard window."),
+    ));
 
     let about_title = gtk::Label::new(Some(&tr("About")));
     about_title.add_css_class("ittai-section-title");
@@ -1158,13 +1125,209 @@ fn embedded_index() -> ToolIndex {
     })
 }
 
+fn binding_for(target: Target, settings: &Settings) -> &ShortcutBinding {
+    match target {
+        Target::Launcher => &settings.shortcut.launcher,
+        Target::Dashboard => &settings.shortcut.dashboard,
+    }
+}
+
+fn binding_summary(binding: &ShortcutBinding) -> String {
+    if binding.method.is_empty() || binding.binding.is_empty() {
+        return tr("Not set");
+    }
+    let method_label = Method::from_str(&binding.method)
+        .map(|method| method.label().to_string())
+        .unwrap_or_else(|| binding.method.clone());
+    let verified = if binding.verified {
+        tr("verified")
+    } else {
+        tr("not verified")
+    };
+    format!("{}: {method_label} ({verified})", binding.binding)
+}
+
+fn build_shortcut_row(
+    state: &Rc<RefCell<DashState>>,
+    target: Target,
+    title: &str,
+    description: &str,
+) -> gtk::Box {
+    let row = gtk::Box::new(gtk::Orientation::Vertical, 8);
+    row.add_css_class("ittai-setting-row");
+    let title_label = gtk::Label::new(Some(title));
+    title_label.add_css_class("ittai-setting-title");
+    title_label.set_xalign(0.0);
+    title_label.set_wrap(true);
+    row.append(&title_label);
+    let desc = gtk::Label::new(Some(description));
+    desc.add_css_class("ittai-setting-description");
+    desc.set_xalign(0.0);
+    desc.set_wrap(true);
+    row.append(&desc);
+    let summary = {
+        let state_ref = state.borrow();
+        let settings = state_ref.settings.borrow();
+        binding_summary(binding_for(target, &settings))
+    };
+    let status = gtk::Label::new(Some(&summary));
+    status.add_css_class("ittai-status");
+    status.set_xalign(0.0);
+    status.set_wrap(true);
+    row.append(&status);
+    {
+        let state_ref = state.borrow();
+        match target {
+            Target::Launcher => {
+                *state_ref.shortcut_launcher_label.borrow_mut() = Some(status.clone());
+            }
+            Target::Dashboard => {
+                *state_ref.shortcut_dashboard_label.borrow_mut() = Some(status.clone());
+            }
+        }
+    }
+    let buttons = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+    let change = gtk::Button::with_label(&tr("Change"));
+    change.add_css_class("ittai-button");
+    change.update_property(&[gtk::accessible::Property::Label(&tr("Change"))]);
+    {
+        change.connect_clicked(move |_| {
+            crate::commands::spawn_shortcut_window(&["--target", target.as_str()]);
+        });
+    }
+    let test = gtk::Button::with_label(&tr("Test"));
+    test.add_css_class("ittai-button");
+    test.update_property(&[gtk::accessible::Property::Label(&tr("Test"))]);
+    {
+        test.connect_clicked(move |_| {
+            crate::commands::spawn_shortcut_window(&["--test", "--target", target.as_str()]);
+        });
+    }
+    let remove = gtk::Button::with_label(&tr("Remove"));
+    remove.add_css_class("ittai-button");
+    remove.set_halign(gtk::Align::Start);
+    remove.update_property(&[gtk::accessible::Property::Label(&tr("Remove"))]);
+    {
+        let state_remove = state.clone();
+        remove.connect_clicked(move |_| {
+            let overlay = state_remove.borrow().overlay.borrow().clone();
+            let (tx, rx) = std::sync::mpsc::channel::<Result<bool, String>>();
+            std::thread::spawn(move || {
+                let _ = tx.send(crate::commands::remove_shortcut(target));
+            });
+            let state_poll = state_remove.clone();
+            gtk::glib::timeout_add_local(Duration::from_millis(30), move || match rx.try_recv() {
+                Ok(Ok(removed)) => {
+                    refresh_shortcut_labels(&state_poll);
+                    let text = if removed {
+                        tr("Shortcut removed.")
+                    } else {
+                        tr("No shortcut was set.")
+                    };
+                    Toast::show(&overlay, &text);
+                    gtk::glib::ControlFlow::Break
+                }
+                Ok(Err(error)) => {
+                    Toast::show(&overlay, &error);
+                    gtk::glib::ControlFlow::Break
+                }
+                Err(std::sync::mpsc::TryRecvError::Empty) => gtk::glib::ControlFlow::Continue,
+                Err(std::sync::mpsc::TryRecvError::Disconnected) => gtk::glib::ControlFlow::Break,
+            });
+        });
+    }
+    buttons.append(&change);
+    buttons.append(&test);
+    buttons.append(&remove);
+    row.append(&buttons);
+    row
+}
+
+fn apply_shortcut_settings(state: &Rc<RefCell<DashState>>, settings: Settings) {
+    let launcher_text = binding_summary(binding_for(Target::Launcher, &settings));
+    let dashboard_text = binding_summary(binding_for(Target::Dashboard, &settings));
+    let state_ref = state.borrow();
+    state_ref.settings.borrow_mut().shortcut = settings.shortcut;
+    if let Some(label) = state_ref.shortcut_launcher_label.borrow().as_ref() {
+        label.set_text(&launcher_text);
+    }
+    if let Some(label) = state_ref.shortcut_dashboard_label.borrow().as_ref() {
+        label.set_text(&dashboard_text);
+    }
+}
+
+fn refresh_shortcut_labels(state: &Rc<RefCell<DashState>>) {
+    let Some(store) = state.borrow().settings_store.clone() else {
+        return;
+    };
+    let (tx, rx) = std::sync::mpsc::channel::<Result<Settings, String>>();
+    std::thread::spawn(move || {
+        let _ = tx.send(store.load().map_err(|error| error.to_string()));
+    });
+    let state = state.clone();
+    gtk::glib::timeout_add_local(Duration::from_millis(30), move || match rx.try_recv() {
+        Ok(Ok(settings)) => {
+            apply_shortcut_settings(&state, settings);
+            gtk::glib::ControlFlow::Break
+        }
+        Ok(Err(_)) | Err(std::sync::mpsc::TryRecvError::Disconnected) => {
+            gtk::glib::ControlFlow::Break
+        }
+        Err(std::sync::mpsc::TryRecvError::Empty) => gtk::glib::ControlFlow::Continue,
+    });
+}
+
+fn schedule_shortcut_prompt(state: &Rc<RefCell<DashState>>) {
+    let (settings, store) = {
+        let state_ref = state.borrow();
+        (
+            state_ref.settings.borrow().clone(),
+            state_ref.settings_store.clone(),
+        )
+    };
+    let (tx, rx) = std::sync::mpsc::channel::<(bool, Settings)>();
+    std::thread::spawn(move || {
+        let ctx = ShortcutContext::from_env();
+        let needs_runtime = matches!(
+            Method::from_str(&settings.shortcut.launcher.method),
+            Some(Method::Portal | Method::X11)
+        );
+        let runtime = if needs_runtime {
+            crate::shortcut_state::live_runtime_state()
+        } else {
+            None
+        };
+        let original = settings.clone();
+        let mut updated = settings;
+        crate::shortcut_state::clear_stale_flags(&mut updated, runtime.as_ref(), &ctx);
+        let needs_setup = crate::shortcut_state::launcher_missing(&updated, runtime.as_ref(), &ctx);
+        if updated.shortcut != original.shortcut
+            && let Some(store) = store
+        {
+            let _ = store.save(&updated);
+        }
+        let _ = tx.send((needs_setup, updated));
+    });
+    let state = state.clone();
+    gtk::glib::timeout_add_local(Duration::from_millis(60), move || match rx.try_recv() {
+        Ok((needs_setup, updated)) => {
+            apply_shortcut_settings(&state, updated);
+            if needs_setup {
+                crate::commands::spawn_shortcut_window(&["--auto"]);
+            }
+            gtk::glib::ControlFlow::Break
+        }
+        Err(std::sync::mpsc::TryRecvError::Empty) => gtk::glib::ControlFlow::Continue,
+        Err(std::sync::mpsc::TryRecvError::Disconnected) => gtk::glib::ControlFlow::Break,
+    });
+}
+
 fn make_state(
     index: ToolIndex,
     theme: ThemeManager,
     settings: Settings,
     store: Option<SettingsStore>,
     window: &adw::ApplicationWindow,
-    shortcut_label: &gtk::Label,
     overlay: &gtk::Overlay,
 ) -> Rc<RefCell<DashState>> {
     Rc::new(RefCell::new(DashState {
@@ -1186,7 +1349,8 @@ fn make_state(
         recent_box: RefCell::new(gtk::FlowBox::new()),
         recent_section: RefCell::new(gtk::Box::new(gtk::Orientation::Vertical, 0)),
         chip_buttons: RefCell::new(Vec::new()),
-        shortcut_label: shortcut_label.clone(),
+        shortcut_launcher_label: RefCell::new(None),
+        shortcut_dashboard_label: RefCell::new(None),
         overlay: RefCell::new(overlay.clone()),
         window: RefCell::new(window.clone()),
     }))
@@ -1208,7 +1372,6 @@ fn build_window(
     window.add_css_class("ittai-window");
     theme_manager.attach_window(window.upcast_ref::<gtk::Window>());
 
-    let shortcut_label = gtk::Label::new(Some(&tr("Checking daemon...")));
     let overlay_placeholder = gtk::Overlay::new();
     let state = make_state(
         embedded_index(),
@@ -1216,42 +1379,21 @@ fn build_window(
         settings,
         store,
         &window,
-        &shortcut_label,
         &overlay_placeholder,
     );
     let show_page = build_ui(&window, &state);
     if with_window {
         load_user_data(&state, None);
-        refresh_shortcut_status(&state);
+        {
+            let state_focus = state.clone();
+            window.connect_notify_local(Some("is-active"), move |window, _| {
+                if window.is_active() {
+                    refresh_shortcut_labels(&state_focus);
+                }
+            });
+        }
     }
     (window, state, show_page)
-}
-
-fn refresh_shortcut_status(state: &Rc<RefCell<DashState>>) {
-    let label = state.borrow().shortcut_label.clone();
-    let (tx, rx) = std::sync::mpsc::channel::<String>();
-    std::thread::spawn(move || {
-        let text = if ittai_ipc::name_has_owner(APP_ID_HOST).unwrap_or(false) {
-            match ittai_ipc::shortcut_status(APP_ID_HOST) {
-                Ok(status) if !status.trigger.is_empty() => {
-                    format!("{}: {} ({})", status.trigger, status.state, status.message)
-                }
-                Ok(status) => format!("{}: {}", status.state, status.message),
-                Err(error) => format!("Cannot read shortcut status: {error}"),
-            }
-        } else {
-            tr("Daemon is not running. Start it with `ittai daemon`.")
-        };
-        let _ = tx.send(text);
-    });
-    gtk::glib::timeout_add_local(Duration::from_millis(30), move || match rx.try_recv() {
-        Ok(text) => {
-            label.set_text(&text);
-            gtk::glib::ControlFlow::Break
-        }
-        Err(std::sync::mpsc::TryRecvError::Empty) => gtk::glib::ControlFlow::Continue,
-        Err(std::sync::mpsc::TryRecvError::Disconnected) => gtk::glib::ControlFlow::Break,
-    });
 }
 
 /// Build and present a dashboard window with fixed theme and optional sample
@@ -1362,6 +1504,7 @@ fn run_dashboard_app(initial_page: Page) -> ExitCode {
                 })
                 .unwrap_or(Page::Home);
             show_page(page);
+            schedule_shortcut_prompt(&state);
 
             let state_close = state.clone();
             window.connect_close_request(move |_| {
