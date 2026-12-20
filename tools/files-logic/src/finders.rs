@@ -259,7 +259,7 @@ pub fn large_spec() -> ToolSpec {
         icon: "folder-size".into(),
         launch: LaunchTarget {
             binary: "ittai".into(),
-            args: vec!["run".into(), "large-file-finder".into()],
+            args: vec!["tool".into(), "large-file-finder".into()],
         },
         file_types: vec![],
         quick_actions: vec![],
@@ -284,7 +284,7 @@ pub fn old_spec() -> ToolSpec {
         icon: "clock".into(),
         launch: LaunchTarget {
             binary: "ittai".into(),
-            args: vec!["run".into(), "old-file-finder".into()],
+            args: vec!["tool".into(), "old-file-finder".into()],
         },
         file_types: vec![],
         quick_actions: vec![],

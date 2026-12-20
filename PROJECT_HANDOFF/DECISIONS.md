@@ -392,7 +392,8 @@ One entry per decision. Context, choice, alternatives, date.
 
 - **D-076 `ittai-index` crate and launcher providers.** New crate
   `crates/ittai-index` owns the file index, scan policy, ranking and launcher
-  providers. It adds `nucleo-matcher 0.3.1` (MIT) for launcher matching; other
-  crates (`gio`, `rusqlite`, `jiff`, `serde`) are already used in the
-  workspace. An optional memory-mapped design was dropped from the crate
-  dependencies; no benchmark comparison has been recorded yet.
+  providers. It uses only crates already in the workspace (`gio`, `rusqlite`,
+  `jiff`, `serde`, `serde_json`); `nucleo-matcher` was removed because the
+  crate does not use it (launcher ranking uses the index's own ranking module).
+  An optional memory-mapped design was dropped from the crate dependencies; no
+  benchmark comparison has been recorded yet.

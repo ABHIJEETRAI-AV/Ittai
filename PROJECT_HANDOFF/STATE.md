@@ -194,13 +194,15 @@ Home bento, All Tools grid, marked app icon reset-a, feel gates and smoke.
   delta scans from gio directory monitors with nice/ionice and policy checks.
 - Settings > Search section and new Large File Finder / Old File Finder tools.
 - Duplicate Finder reads size groups from a fresh index when available;
-  Folder Size has an index summary helper; Large/Old File Finder read the
-  index or walk when missing/stale. Folder Size UI index-paint wiring and the
-  fileops direct-update hook are not finished yet.
+  Folder Size paints index totals before the live scan; Large/Old File Finder
+  read the index or walk when missing/stale. File tools now call
+  `ittai_index::apply_file_changes` after a successful apply or undo so the
+  index stays current without a full rescan.
 - Checked: `cargo xtask check` passed fmt, clippy, workspace tests, cargo-deny
-  and marker scan. Smoke still fails for smart-organizer and system-monitor
-  under Xwayland :0 with "empty render node" (environment; not changed here).
+  and marker scan, including smoke for all 17 tools in light and dark. Feel
+  gates pass for both new finder tools (large-file-finder 156 ms, old-file-finder
+  133 ms, zero stalls).
 - Not done yet: index benchmark/ADR measurements, `docs/performance.md` and
   `perf-budget.toml` S2 rows, daemon PSS before/during/after, kill -9
-  integration test, Settings > Search visual review, feel-gate rows for the
-  two new tools.
+  integration test, Settings > Search visual review. `nucleo-matcher` removed
+  from `ittai-index` because the crate does not use it.
