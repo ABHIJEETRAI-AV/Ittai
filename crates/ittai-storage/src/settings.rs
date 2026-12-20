@@ -47,6 +47,85 @@ pub struct DashboardSettings {
     pub close_behavior: DashboardCloseBehavior,
 }
 
+/// One stored shortcut binding: method, binding, created entry and whether
+/// verification succeeded.
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ShortcutBinding {
+    /// Stable method name: portal, gnome, cinnamon, mate, kde, xfce, x11, sway,
+    /// hyprland or i3. Empty means not set.
+    pub method: String,
+    /// Canonical binding, for example `Ctrl+Alt+Space`.
+    pub binding: String,
+    /// Created entry id or path. Removal touches only this entry.
+    pub entry_id: String,
+    /// True only after the daemon received the real toggle signal.
+    pub verified: bool,
+}
+
+/// Shortcut bindings stored under `[shortcut]`.
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ShortcutSettings {
+    /// Shortcut that shows or hides the launcher.
+    pub launcher: ShortcutBinding,
+    /// Optional second shortcut that opens the dashboard.
+    pub dashboard: ShortcutBinding,
+}
+
+/// Search and index settings stored under `[search]`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct SearchSettings {
+    /// Include tools in launcher results.
+    pub tools: bool,
+    /// Include desktop apps in launcher results.
+    pub apps: bool,
+    /// Include settings panels in launcher results.
+    pub settings: bool,
+    /// Include indexed files in launcher results.
+    pub files: bool,
+    /// Include instant answers (math, units, time zones, lock, sleep).
+    pub answers: bool,
+    /// Folders to index. Empty means the default user folders then home.
+    pub include_folders: Vec<PathBuf>,
+    /// Folders to skip while indexing.
+    pub exclude_folders: Vec<PathBuf>,
+    /// Folders whose text content is indexed for content search. Empty means
+    /// no content indexing.
+    pub content_folders: Vec<PathBuf>,
+    /// Maximum file size in bytes for content indexing.
+    pub content_max_bytes: u64,
+    /// Pause background indexing.
+    pub paused: bool,
+    /// Skip background indexing while on battery.
+    pub pause_on_battery: bool,
+    /// Maximum CPU pressure in percent (0..=100) before the indexer waits.
+    pub max_cpu_percent: u8,
+    /// Indexer worker threads.
+    pub max_threads: u8,
+}
+
+impl Default for SearchSettings {
+    fn default() -> Self {
+        Self {
+            tools: true,
+            apps: true,
+            settings: true,
+            files: true,
+            answers: true,
+            include_folders: Vec::new(),
+            exclude_folders: Vec::new(),
+            content_folders: Vec::new(),
+            content_max_bytes: 256 * 1024,
+            paused: false,
+            pause_on_battery: true,
+            max_cpu_percent: 50,
+            max_threads: 1,
+        }
+    }
+}
+
 /// User settings stored in `settings.toml`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
@@ -57,6 +136,10 @@ pub struct Settings {
     pub reduce_motion: bool,
     /// Dashboard window closing behavior.
     pub dashboard: DashboardSettings,
+    /// Global shortcut bindings.
+    pub shortcut: ShortcutSettings,
+    /// Search and index settings.
+    pub search: SearchSettings,
 }
 
 impl Default for Settings {
@@ -65,6 +148,8 @@ impl Default for Settings {
             theme: ThemeMode::System,
             reduce_motion: false,
             dashboard: DashboardSettings::default(),
+            shortcut: ShortcutSettings::default(),
+            search: SearchSettings::default(),
         }
     }
 }
@@ -174,6 +259,8 @@ mod tests {
             dashboard: DashboardSettings {
                 close_behavior: DashboardCloseBehavior::Hide,
             },
+            shortcut: ShortcutSettings::default(),
+            search: SearchSettings::default(),
         };
         store.save(&settings).unwrap();
         let text = fs::read_to_string(store.path()).unwrap();

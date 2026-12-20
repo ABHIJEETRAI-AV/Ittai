@@ -369,3 +369,31 @@ One entry per decision. Context, choice, alternatives, date.
   and extracted-binary dashboard/launcher launches under Xvfb passed. The
   binary requires GTK 4.22 (`libgtk-4-1 >= 4.21.5` from shlibdeps) and glibc
   2.39, so install on Ubuntu 26.04 or newer. Published as release `v0.1.0`.
+
+## S1 shortcut setup (2026-12-20): shortcut library
+
+- **D-075 `ittai-shortcuts` crate and `x11rb`.** New GUI-free crate
+  `crates/ittai-shortcuts` owns key parsing/formatting, desktop detection,
+  conflict parsers and desktop writers. It depends on `x11rb 0.14.0`
+  (MIT OR Apache-2.0, default features off) for the X11 key grab in the
+  daemon; this is the only new third-party crate. Writers run desktop tools
+  through a `ShortcutContext` so tests use `GSETTINGS_BACKEND=keyfile` in a
+  temp directory, temp XDG directories and a fake `xfconf-query`; no test
+  touches the live desktop. KDE uses a command-shortcut desktop entry with
+  `X-KDE-GlobalAccel-CommandShortcut=true` plus the matching `[<id>.desktop]`
+  section in `kglobalshortcutsrc` (kwriteconfig6 is not required). XFCE uses
+  `/commands/custom/<Primary><Alt>key` in `xfce4-keyboard-shortcuts`.
+  GNOME uses custom-keybinding relocatable paths; Cinnamon uses `custom-list`
+  and `/org/cinnamon/desktop/keybindings/custom-keybindings/<id>/`; MATE uses
+  `org.mate.control-center.keybinding:/org/mate/desktop/keybindings/<id>/`.
+  Each writer edits only its own stored entry; config-file writers append a
+  marked two-line block after a timestamped `.bak-YYYYMMDD-HHMMSS` backup and
+  remove only that block.
+
+- **D-076 `ittai-index` crate and launcher providers.** New crate
+  `crates/ittai-index` owns the file index, scan policy, ranking and launcher
+  providers. It uses only crates already in the workspace (`gio`, `rusqlite`,
+  `jiff`, `serde`, `serde_json`); `nucleo-matcher` was removed because the
+  crate does not use it (launcher ranking uses the index's own ranking module).
+  An optional memory-mapped design was dropped from the crate dependencies; no
+  benchmark comparison has been recorded yet.

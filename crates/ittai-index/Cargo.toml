@@ -1,0 +1,20 @@
+[package]
+name = "ittai-index"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+gio = "0.22.11"
+ittai-core = { path = "../ittai-core" }
+ittai-storage = { path = "../ittai-storage" }
+jiff = { version = "1.1.1", default-features = false, features = ["std", "tz-system", "tzdb-zoneinfo"] }
+rusqlite = "0.44.0"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"

@@ -99,6 +99,16 @@ One earlier full run had a single 270 ms stall on `unit-converter`. Five
 direct reruns of that tool and the next full run were clean. That outlier was
 a host pause, not tool work.
 
+## S2 finder tools (2026-12-20)
+
+Environment: Ubuntu 26.04, debug build, `GSK_RENDERER=cairo`, isolated Xvfb
+display.
+
+| Tool id | Window visible ms | Stalls | Result |
+|---|---|---|---|
+| large-file-finder | 156 | 0 | pass |
+| old-file-finder | 133 | 0 | pass |
+
 ## Fixes made to pass the gate
 
 - **Telemetry watchdog**: the installed check used `return` inside a closure,

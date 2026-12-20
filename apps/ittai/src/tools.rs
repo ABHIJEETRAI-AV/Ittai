@@ -97,7 +97,12 @@ pub fn run_request(request: &RunRequest) -> ExitCode {
     #[cfg(feature = "tools-files")]
     if matches!(
         id,
-        "bulk-renamer" | "smart-organizer" | "duplicate-finder" | "folder-size"
+        "bulk-renamer"
+            | "smart-organizer"
+            | "duplicate-finder"
+            | "folder-size"
+            | "large-file-finder"
+            | "old-file-finder"
     ) {
         return ittai_tools_files::run_tool(request);
     }

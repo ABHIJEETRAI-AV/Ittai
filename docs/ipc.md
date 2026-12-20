@@ -15,6 +15,7 @@ only `glib`/`gio`; it never loads GTK.
 | Dashboard | `io.github.abhijeet-rai.Ittai` | `/io/github/abhijeet_rai/Ittai` |
 | Background host | `io.github.abhijeet-rai.Ittai.Host` | `/io/github/abhijeet_rai/Ittai/Host` |
 | Spawned launcher | `io.github.abhijeet-rai.Ittai.Launcher` | `/io/github/abhijeet_rai/Ittai/Launcher` |
+| Shortcut setup window | `io.github.abhijeet-rai.Ittai.Shortcut` | `/io/github/abhijeet_rai/Ittai/Shortcut` |
 | Tools (reserved) | `io.github.abhijeet-rai.Ittai.Tools.<Pack>.<Tool>` | derived the same way |
 
 The IDs use reverse-DNS under `io.github.abhijeet-rai.Ittai`. A GApplication
@@ -44,9 +45,14 @@ GTK at startup; GTK starts only when a resident launcher window is needed.
 | `list-running` | stateful, no parameter | State is JSON `RunningState`: `{ "protocol": 1, "tools": [{ "pid", "tool_id", "started_at" }] }`. Live tools only, oldest first. Read it with `Describe`. |
 | `reload-index` | none | Reloads the tool index (`ITTAI_INDEX_PATH` when set, else the embedded index) and usage data. |
 | `quit` | none | Quits the host gracefully. Open tool processes and a spawned launcher are not killed. |
-| `bind-shortcut` | none | Asks the GlobalShortcuts portal to bind `CTRL+ALT+space` and listens for activation. |
-| `rebind-shortcut` | none | Opens the portal shortcut configuration dialog for the bound session. |
-| `shortcut-status` | stateful, no parameter | State is JSON `ShortcutStatus`: `{ "state", "trigger", "message" }`. States: `idle`, `binding`, `bound`, `refused`, `unavailable`, `error`. |
+| `bind-shortcut` | none | Re-applies stored portal and X11 shortcuts from settings and ensures autostart. Kept for compatibility. |
+| `rebind-shortcut` | none | Same as `bind-shortcut`. |
+| `shortcut-status` | stateful, no parameter | Legacy JSON `ShortcutStatus`: `{ "state", "trigger", "message" }` for the portal state. |
+| `shortcut-state` | stateful, no parameter | State is JSON `ShortcutRuntimeState`: `{ "protocol", "portal_bound", "x11_bound", "last_toggle_unix_ms", "toggle_count", "last_dashboard_unix_ms", "dashboard_count", "portal_state", "portal_message", "portal_trigger", "x11_message", "autostart", "started_unix_ms" }`. `portal_bound` and `x11_bound` list `launcher` or `dashboard`. The setup window uses `toggle_count` and `dashboard_count` to verify a real signal. |
+| `shortcut-apply-portal` | `(sss)` target, portal trigger, display binding | Adds or replaces the target in the portal desired set, ensures autostart and binds through the GlobalShortcuts portal. Result is in `shortcut-state` (`binding`, `bound`, `refused`, `unavailable`, `error`). |
+| `shortcut-release-portal` | `s` target | Removes the target from the portal desired set and rebinds the rest. |
+| `shortcut-apply-x11` | `(ss)` target, display binding | Adds the target to the X11 grab set and grabs keys in the daemon. Errors go to `x11_message`. |
+| `shortcut-release-x11` | `s` target | Removes the target and regrabs the rest. |
 
 The launcher timestamp comes from `CLOCK_MONOTONIC` through
 `glib::monotonic_time()` and is sent by `ittai toggle`/`ittai launcher`. The
@@ -142,12 +148,24 @@ external tools.
 `settings.toml` (in `$XDG_CONFIG_HOME/ittai/`) has:
 
 ```toml
-[launcher]
-mode = "spawned"          # spawned (default) or resident
-
 [dashboard]
 close_behavior = "quit"   # quit (default) or hide
+
+[shortcut.launcher]
+method = "gnome"
+binding = "Super+K"
+entry_id = "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/ittai-toggle/"
+verified = true
+
+[shortcut.dashboard]
+method = ""
+binding = ""
+entry_id = ""
+verified = false
 ```
+
+`method` is one of `portal`, `gnome`, `cinnamon`, `mate`, `kde`, `xfce`, `x11`,
+`sway`, `hyprland` or `i3`. `entry_id` is the created entry id or path.
 
 Changing `launcher.mode` in Settings > General takes effect on the next host
 start; `ittai quit` then `ittai toggle` starts the host with the new mode.
@@ -161,10 +179,11 @@ dashboard process alive so `ittai dashboard` presents it again.
 tool as a separate process, `list-running` state, reaping after the tool
 exits, index reload, and `quit` leaving the tool alive.
 
-Untested on a real desktop session here: GlobalShortcuts portal confirmation
-and binding UI, Background portal autostart response, and layer-shell runtime
-positioning (no layer-shell compositor in this session). These are noted in
-`PROJECT_HANDOFF/STATE.md`.
+Shortcut setup, the real toggle signal check, GNOME native binding, autostart
+acceptance and removal were tested on the GNOME Wayland session; see
+`docs/shortcuts.md`. GlobalShortcuts portal bind completion was not reached
+within 20 seconds there, and KDE, XFCE, Cinnamon, MATE, Sway, Hyprland and i3
+are unit-tested only. These are noted in `PROJECT_HANDOFF/STATE.md`.
 
 > Note (reset session): the host, launcher, dashboard and CLI are now one
 > binary `ittai`. Start the daemon with `ittai daemon`; the service file runs

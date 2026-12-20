@@ -30,9 +30,53 @@ pub struct LauncherAction {
     pub arguments: Vec<String>,
 }
 
+/// Group a launcher result belongs to. Results are shown grouped in this order.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum ResultGroup {
+    /// Built-in and plugin tools.
+    #[default]
+    Tools,
+    /// Desktop applications and their actions.
+    Apps,
+    /// Desktop settings panels and ittai settings.
+    Settings,
+    /// Indexed files and folders.
+    Files,
+    /// Instant answers and system actions.
+    Answers,
+}
+
+impl ResultGroup {
+    /// Stable lower-case group name.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Tools => "tools",
+            Self::Apps => "apps",
+            Self::Settings => "settings",
+            Self::Files => "files",
+            Self::Answers => "answers",
+        }
+    }
+
+    /// Group heading shown in the launcher.
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Tools => "Tools",
+            Self::Apps => "Apps",
+            Self::Settings => "Settings",
+            Self::Files => "Files",
+            Self::Answers => "Answers",
+        }
+    }
+}
+
 /// One launcher result shown in the search list.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct LauncherResult {
+    /// Result group.
+    #[serde(default)]
+    pub group: ResultGroup,
     /// Stable tool or item id.
     pub id: String,
     /// Main line shown in the list.
@@ -133,6 +177,7 @@ impl ResultProvider for ToolIndexProvider {
             .map(|hit| {
                 let spec = hit.tool;
                 LauncherResult {
+                    group: ResultGroup::Tools,
                     id: spec.id.clone(),
                     title: spec.name.clone(),
                     subtitle: spec.short_description.clone(),
@@ -258,6 +303,7 @@ mod tests {
             fn query(&self, _text: &str, _limit: usize) -> Vec<LauncherResult> {
                 thread::sleep(Duration::from_millis(10));
                 vec![LauncherResult {
+                    group: ResultGroup::Tools,
                     id: "late".into(),
                     title: "Late".into(),
                     subtitle: "Too slow".into(),
@@ -286,6 +332,7 @@ mod tests {
             fn query(&self, _text: &str, _limit: usize) -> Vec<LauncherResult> {
                 (0..3)
                     .map(|index| LauncherResult {
+                        group: ResultGroup::Tools,
                         id: format!("item-{index}"),
                         title: "Item".into(),
                         subtitle: "Fast".into(),

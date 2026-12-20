@@ -38,8 +38,17 @@ Home bento, All Tools grid, marked app icon reset-a, feel gates and smoke.
   category chips, Favorites and Recent loaded from SQLite after the window maps
   and a 4-column card grid with mixed shapes/fills, category motif corner art,
   riso glyphs and star toggles. Plugin Store is a left-aligned empty state;
-  Settings keeps theme, reduce motion, shortcut bind and About. Clicking a card
-  or bento tile starts `ittai tool <id>`.
+  Settings keeps theme, reduce motion, Shortcuts (Launcher shortcut and Open
+  dashboard with Change, Test and Remove) and About. Clicking a card or bento
+  tile starts `ittai tool <id>`.
+- `crates/ittai-shortcuts`: GUI-free crate for key parsing (canonical
+  Ctrl+Alt+Shift+Super order), desktop detection, conflict parsers, native
+  desktop writers (GNOME, Cinnamon, MATE, KDE, XFCE), Sway/Hyprland/i3 config
+  lines and X11 grab via `x11rb`. `apps/ittai/src/shortcut_ui.rs` is the
+  standalone setup/test window (`ittai shortcut-window [--auto] [--test]
+  [--target launcher|dashboard]`); `apps/ittai/src/shortcut_state.rs` holds
+  the self-heal checks. The daemon owns portal sessions, X11 grabs, autostart
+  and real toggle/dashboard counters; see `docs/shortcuts.md`.
 - `apps/ittai/src/procs.rs`: `ittai ps` scans `/proc` for `ittai tool <id>`
   and ignores `--json`, the daemon and the dashboard.
 - Tool packs under `tools/*` are libraries with `specs()`, `run_tool()` and
@@ -127,6 +136,31 @@ Home bento, All Tools grid, marked app icon reset-a, feel gates and smoke.
   icon/license layout verified; extracted binary opened the dashboard and
   launcher under Xvfb without errors. Release `v0.1.0` carries the `.deb`.
 
+## Shortcut verification (2026-12-20, Ubuntu, GNOME Wayland)
+
+- `cargo test -p ittai -p ittai-ipc -p ittai-storage -p ittai-shortcuts`:
+  all pass (3 + 6 + 20 + 18 tests), including key parsing/normalization,
+  bare/Shift-only rejection, conflict parsers for GNOME/KDE/XFCE/Sway/
+  Hyprland/MATE fixtures, GNOME gsettings keyfile apply+remove byte-identical,
+  XFCE fake backend apply+remove byte-identical, Cinnamon/MATE fake backend,
+  KDE file roundtrip, Sway/Hyprland/i3 backup/self-heal/byte-identical, X11
+  keysym mapping, settings roundtrip and self-heal state units.
+- Live GNOME Wayland run with the debug binary and temporary XDG state:
+  daemon opened `ittai shortcut-window --auto`; Super+K was set. The setup
+  tried the GlobalShortcuts portal first (Background portal accepted
+  autostart), the portal did not reach `bound` in 20 seconds, and the window
+  fell back to the GNOME custom shortcut and verified on a real daemon toggle
+  signal. Stored method `gnome`, binding `Super+K`, verified `true`. Toggle
+  signals recorded launcher focus latency 181-199 ms (one 260 ms run);
+  `ittai ps` listed the started tool. `ittai shortcut remove --target launcher`
+  restored GNOME `custom-keybindings` to `@as []` and reset child keys to
+  empty defaults with normal user config env. Full log excerpts and manual
+  test steps are in `docs/shortcuts.md`.
+- Live desktop coverage: GNOME Wayland native shortcut tested; portal bind
+  completion not reached; KDE, XFCE, Cinnamon, MATE, Sway, Hyprland, i3 and
+  live X11 grab untested on real desktops (unit/fixture tests only).
+- Translation check and clippy `-D warnings` passed for the changed crates.
+
 ## Known gaps
 
 - `reference/` folder is missing; Home could not be compared with the
@@ -137,9 +171,38 @@ Home bento, All Tools grid, marked app icon reset-a, feel gates and smoke.
   still pending.
 - Emoji auto-paste stays disabled here (xdotool missing) and clipboard actions
   depend on a backend (none installed); the windows show these limits honestly.
-- Global shortcut binding through the GlobalShortcuts portal and launcher
-  toggle were not tested by hand.
+- Global shortcut setup: live GNOME native shortcut tested (see above).
+  GlobalShortcuts portal bind completion was not seen on this machine, and
+  KDE/XFCE/Cinnamon/MATE/Sway/Hyprland/i3/X11 grab need a live test on their
+  desktops.
 - Plugin Store is an empty state; plugin loading is a later step.
 - `launcher_toggle_latency_ms` and `install_size_bytes.total` are unmeasured.
 - `docs/performance.md` describes the pre-reset host/launcher measurements;
   current numbers are in `perf-budget.toml` and `docs/baseline.md`.
+
+## S2 universal search (in progress, 2026-12-20)
+
+- Added `crates/ittai-index`: SQLite file index with FTS5 trigram search,
+  atomic `index.build.db` -> `index.db` swap, pause/resume, delta scan,
+  exclusions, own-tool update path, ranking with prefix filters and frecency.
+- Providers: apps (GAppInfo plus desktop actions), settings panels from real
+  desktop entries, files from the index, answers (math, units, time zones,
+  lock/sleep). Launcher shows groups, streams file results from a worker
+  thread, and supports app/settings/file actions plus Quick Look.
+- Storage `[search]` settings, `Paths::index_dir()`, CLI `ittai index ...` and
+  short-lived `ittai indexer`; daemon schedules one build after a delay and
+  delta scans from gio directory monitors with nice/ionice and policy checks.
+- Settings > Search section and new Large File Finder / Old File Finder tools.
+- Duplicate Finder reads size groups from a fresh index when available;
+  Folder Size paints index totals before the live scan; Large/Old File Finder
+  read the index or walk when missing/stale. File tools now call
+  `ittai_index::apply_file_changes` after a successful apply or undo so the
+  index stays current without a full rescan.
+- Checked: `cargo xtask check` passed fmt, clippy, workspace tests, cargo-deny
+  and marker scan, including smoke for all 17 tools in light and dark. Feel
+  gates pass for both new finder tools (large-file-finder 156 ms, old-file-finder
+  133 ms, zero stalls).
+- Not done yet: index benchmark/ADR measurements, `docs/performance.md` and
+  `perf-budget.toml` S2 rows, daemon PSS before/during/after, kill -9
+  integration test, Settings > Search visual review. `nucleo-matcher` removed
+  from `ittai-index` because the crate does not use it.

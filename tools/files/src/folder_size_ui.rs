@@ -536,6 +536,42 @@ fn build_window(app: &adw::Application, prefill: Option<PathBuf>) -> adw::Applic
             let scanning = tr("Scanning...");
             ui.say(&scanning);
             preview.clear();
+            // Paint index totals immediately when the index is fresh and hidden
+            // files are not requested, so the user sees numbers before the live
+            // scan finishes.
+            if !options.include_hidden
+                && let Some(indexed) =
+                    ittai_files_logic::folder_size::index_summary(&folder_path, &options)
+            {
+                let text = format!(
+                    "{}: {}   {}: {}   {}: {}",
+                    tr("Total size"),
+                    format_size(indexed.total_size),
+                    tr("Files"),
+                    indexed.file_count,
+                    tr("Folders"),
+                    indexed.dir_count
+                );
+                summary_label.set_text(&text);
+                ui.say(&format!("{} ({})", text, tr("indexed")));
+                dirs_store.remove_all();
+                files_store.remove_all();
+                dirs_paths_clear(&dir_paths);
+                file_paths_clear(&file_paths);
+                for dir in &indexed.largest_dirs {
+                    let line = format!("{} — {}", format_size(dir.size), dir.path.display());
+                    dirs_store.append(&gtk::StringObject::new(&line));
+                    dir_paths.borrow_mut().push(dir.path.clone());
+                }
+                for file in &indexed.largest_files {
+                    let line = format!("{} — {}", format_size(file.size), file.path.display());
+                    files_store.append(&gtk::StringObject::new(&line));
+                    file_paths.borrow_mut().push(file.path.clone());
+                }
+                let root = indexed.root.clone();
+                *result_slot.borrow_mut() = Some(indexed);
+                draw_treemap(root);
+            }
             summary_label.set_text(&scanning);
             dirs_store.remove_all();
             files_store.remove_all();

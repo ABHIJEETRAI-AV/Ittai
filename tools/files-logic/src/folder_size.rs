@@ -112,6 +112,51 @@ pub struct FolderSizeSummary {
     pub include_hidden: bool,
 }
 
+/// Paint-ready totals from the fresh file index. Returns None when the index is
+/// missing, stale, or when hidden files are requested (the index skips them).
+pub fn index_summary(folder: &Path, options: &FolderSizeOptions) -> Option<FolderSizeSummary> {
+    if options.include_hidden {
+        return None;
+    }
+    let index = crate::index_support::open_fresh_index()?;
+    let totals = index.dir_totals(folder).ok()??;
+    let children = index.child_dirs(folder).ok()?;
+    let largest_dirs = children
+        .iter()
+        .take(TOP_DIRS)
+        .map(|child| DirStat {
+            path: child.path.clone(),
+            size: child.bytes,
+        })
+        .collect();
+    let mut dir_sizes = HashMap::new();
+    dir_sizes.insert(folder.to_path_buf(), totals.bytes);
+    for child in &children {
+        dir_sizes.insert(child.path.clone(), child.bytes);
+    }
+    let largest_files = index
+        .files_by_size(Some(folder), 1, TOP_FILES)
+        .ok()?
+        .into_iter()
+        .map(|record| FileStat {
+            path: record.path,
+            size: record.size,
+        })
+        .collect();
+    Some(FolderSizeSummary {
+        root: folder.to_path_buf(),
+        total_size: totals.bytes,
+        file_count: totals.files,
+        dir_count: totals.dirs + 1,
+        largest_dirs,
+        largest_files,
+        dir_sizes,
+        warnings: Vec::new(),
+        cancelled: false,
+        include_hidden: false,
+    })
+}
+
 /// Parallel scan of a folder. Never modifies anything.
 pub fn scan(
     folder: &Path,

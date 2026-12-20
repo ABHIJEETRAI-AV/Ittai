@@ -392,6 +392,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "gethostname"
+version = "1.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1bd49230192a3797a9a4d6abe9b3eed6f7fa4c8a8a4947977c6f80025f92cbd8"
+dependencies = [
+ "rustix",
+ "windows-link",
+]
+
+[[package]]
 name = "getrandom"
 version = "0.4.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -689,10 +699,13 @@ dependencies = [
  "glib-unix",
  "gtk4",
  "ittai-core",
+ "ittai-fileops",
+ "ittai-index",
  "ittai-ipc",
  "ittai-monitor",
  "ittai-platform",
  "ittai-portals",
+ "ittai-shortcuts",
  "ittai-storage",
  "ittai-tools-core",
  "ittai-tools-essentials",
@@ -754,12 +767,26 @@ dependencies = [
  "blake3",
  "ittai-core",
  "ittai-fileops",
+ "ittai-index",
  "ittai-storage",
  "jiff",
  "regex",
  "serde",
  "serde_json",
  "toml",
+]
+
+[[package]]
+name = "ittai-index"
+version = "0.1.0"
+dependencies = [
+ "gio",
+ "ittai-core",
+ "ittai-storage",
+ "jiff",
+ "rusqlite",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -841,6 +868,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "ittai-shortcuts"
+version = "0.1.0"
+dependencies = [
+ "x11rb",
+]
+
+[[package]]
 name = "ittai-storage"
 version = "0.1.0"
 dependencies = [
@@ -882,6 +916,7 @@ dependencies = [
  "gtk4",
  "ittai-fileops",
  "ittai-files-logic",
+ "ittai-index",
  "ittai-plugin-sdk",
  "libadwaita",
  "serde_json",
@@ -1724,6 +1759,23 @@ checksum = "8c3b93199df0ab874cdf0c6a94f0a0dc3423fe41f1cafb62b8bd7b1deb277aef"
 dependencies = [
  "memchr",
 ]
+
+[[package]]
+name = "x11rb"
+version = "0.14.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5a8885a854a8bfdf87a301e53e41b17c5f8f33639903131338b997b1eb614f44"
+dependencies = [
+ "gethostname",
+ "rustix",
+ "x11rb-protocol",
+]
+
+[[package]]
+name = "x11rb-protocol"
+version = "0.14.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "acf4d1bc32aa46eec18caa634ec3cf4c05bfa151f12b93b510b15190f69a1ca8"
 
 [[package]]
 name = "xtask"

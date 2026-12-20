@@ -50,7 +50,9 @@ Verification:
 ## External tools on this machine
 
 Clipboard backend: none (`wl-clipboard`, `xclip`, `xsel` not installed) at the
-last `ittai doctor` check. Global shortcut portal: status available from
-`ittai doctor` and the daemon. Emoji auto-paste is disabled when xdotool is
-missing. Smoke verification used a locally extracted Xvfb binary because
-`xvfb` is not installed system-wide; CI installs `xvfb`.
+last `ittai doctor` check. Global shortcut setup works end to end on GNOME
+Wayland (native custom shortcut, real toggle signal); portal bind completion
+and other desktops need live tests; see `docs/shortcuts.md`. Emoji auto-paste
+is disabled when xdotool is missing. Smoke verification used a locally
+extracted Xvfb binary because `xvfb` is not installed system-wide; CI installs
+`xvfb`.

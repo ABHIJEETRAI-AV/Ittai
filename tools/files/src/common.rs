@@ -231,7 +231,33 @@ pub fn attach_apply<W, F>(
                         cancel: &cancel,
                         progress: &mut progress_callback,
                     };
+                    // Collect every path touched by the plan so the file index
+                    // can be updated directly after a successful apply.
+                    let mut touched: Vec<PathBuf> = Vec::new();
+                    for op in &plan.operations {
+                        match op {
+                            ittai_fileops::Operation::Rename { from, to } => {
+                                touched.push(from.clone());
+                                touched.push(to.clone());
+                            }
+                            ittai_fileops::Operation::Move { from, to } => {
+                                touched.push(from.clone());
+                                touched.push(to.clone());
+                            }
+                            ittai_fileops::Operation::Trash { path } => {
+                                touched.push(path.clone());
+                            }
+                            ittai_fileops::Operation::CreateDir { path } => {
+                                touched.push(path.clone());
+                            }
+                        }
+                    }
                     let result = apply_plan(&plan, &mut options);
+                    if result.is_ok()
+                        && let Ok(index_dir) = ittai_index::default_index_dir()
+                    {
+                        let _ = ittai_index::apply_file_changes(&index_dir, &touched);
+                    }
                     let _ = sender_work.send(ApplyMessage::Done(result));
                 });
                 let ui_loop = ui_for_work.clone();
@@ -293,6 +319,8 @@ where
     let body = format!("{}: {} ({})", tr("Plan"), record.title, record.id);
     let undo_label = tr("Undo");
     let ui_clone = ui.clone();
+    let record_id = record.id;
+    let record_steps = record.steps.clone();
     let on_done = Rc::new(RefCell::new(Some(on_done)));
     let parent = parent.clone().upcast::<gtk::Window>();
     show_confirm(&parent, &heading, &body, &undo_label, move || {
@@ -310,18 +338,35 @@ where
         }
         let (sender, receiver) = std::sync::mpsc::channel::<UndoMessage>();
         let sender_work = sender.clone();
+        let touched: Vec<PathBuf> = record_steps
+            .iter()
+            .flat_map(|step| {
+                let mut paths = Vec::new();
+                paths.push(PathBuf::from(&step.from));
+                if !step.to.is_empty() {
+                    paths.push(PathBuf::from(&step.to));
+                }
+                paths
+            })
+            .collect();
         std::thread::spawn(move || {
+            let touched = touched.clone();
             let result = Journal::default_path()
                 .and_then(|path| Journal::open(&path))
                 .and_then(|journal| {
                     journal.undo(
-                        record.id,
+                        record_id,
                         &mut |update| {
                             let _ = sender_work.send(UndoMessage::Progress(update));
                         },
                         Some(&cancel),
                     )
                 });
+            if result.is_ok()
+                && let Ok(index_dir) = ittai_index::default_index_dir()
+            {
+                let _ = ittai_index::apply_file_changes(&index_dir, &touched);
+            }
             let _ = sender_work.send(UndoMessage::Done(result));
         });
         let ui_loop = ui_clone.clone();

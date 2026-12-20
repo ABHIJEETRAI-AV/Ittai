@@ -64,6 +64,11 @@ impl Paths {
     pub fn log_file(&self) -> PathBuf {
         self.state_dir.join("ittai.log")
     }
+
+    /// Directory of the file index (`$XDG_DATA_HOME/ittai/index`).
+    pub fn index_dir(&self) -> PathBuf {
+        self.data_dir.join("index")
+    }
 }
 
 #[cfg(test)]
