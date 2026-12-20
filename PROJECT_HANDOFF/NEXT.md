@@ -4,9 +4,11 @@ Ordered task list after the reset session.
 
 1. Put `reference/` into the workspace and compare `docs/screenshots/home-*.png`
    against it; adjust spacing and card density if needed.
-2. Test by hand on a real desktop: `ittai toggle` with the global shortcut
-   (portal bind or manual compositor bind, Ctrl+K), launcher focus on first
-   keypress, picking a result, `ittai ps`, closing the dashboard, theme
+2. Test by hand on the remaining desktops: KDE, XFCE, Cinnamon, MATE, Sway,
+   Hyprland, i3 and X11 sessions with the shortcut setup window (same numbered
+   test as `docs/shortcuts.md`); also retry the GlobalShortcuts portal bind
+   dialog on GNOME. On the tested GNOME session, launcher focus and `ittai ps`
+   were checked; still check picking a result, closing the dashboard, theme
    switching from Settings in a running tool, and the Memphis look on a live
    GL/Vulkan screen. F2 review used cairo under Xvfb.
 3. Measure launcher toggle latency and install size and fill the remaining

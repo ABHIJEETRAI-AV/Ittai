@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ittai 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 03:53+0530\n"
+"POT-Creation-Date: 2026-12-20 16:26+0530\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -63,7 +63,7 @@ msgstr ""
 msgid "AAA normal text"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:1023
+#: apps/ittai/src/dashboard.rs:990
 msgid "About"
 msgstr ""
 
@@ -81,6 +81,16 @@ msgstr ""
 msgid "Action"
 msgstr ""
 
+#: apps/ittai/src/shortcut_ui.rs:767
+msgid "Add Ctrl, Alt or Super to the key first."
+msgstr ""
+
+#: apps/ittai/src/shortcut_ui.rs:197
+msgid ""
+"Add Ctrl, Alt or Super to the key. Bare keys and Shift-only combinations are "
+"not global shortcuts."
+msgstr ""
+
 #: tools/essentials/src/world_clock_ui.rs:543
 msgid "Add a clock"
 msgstr ""
@@ -91,6 +101,10 @@ msgstr ""
 
 #: tools/quick/src/color_ui.rs:156
 msgid "Add current color"
+msgstr ""
+
+#: apps/ittai/src/shortcut_ui.rs:980
+msgid "Add it for me"
 msgstr ""
 
 #: tools/files/src/renamer_ui.rs:125
@@ -109,11 +123,11 @@ msgstr ""
 msgid "After"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:812 tools/quick/src/emoji_ui.rs:94
+#: apps/ittai/src/dashboard.rs:813 tools/quick/src/emoji_ui.rs:94
 msgid "All"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:49 apps/ittai/src/dashboard.rs:783
+#: apps/ittai/src/dashboard.rs:49 apps/ittai/src/dashboard.rs:784
 #: crates/ittai-core/src/i18n.rs:35
 msgid "All Tools"
 msgstr ""
@@ -122,7 +136,7 @@ msgstr ""
 msgid "All categories"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:859
+#: apps/ittai/src/dashboard.rs:860
 msgid "All tools"
 msgstr ""
 
@@ -142,7 +156,7 @@ msgstr ""
 msgid "Angle unit"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:914
+#: apps/ittai/src/dashboard.rs:915
 msgid "Appearance"
 msgstr ""
 
@@ -175,6 +189,10 @@ msgstr ""
 msgid "Auto-paste after copy"
 msgstr ""
 
+#: apps/ittai/src/shortcut_ui.rs:605
+msgid "Automatic setup failed."
+msgstr ""
+
 #: tools/essentials/src/notes_ui.rs:303
 msgid ""
 "Autosave runs at most every 700 ms and when the window closes. Deleted notes "
@@ -187,10 +205,6 @@ msgstr ""
 
 #: crates/ittai-ui/src/plan_preview.rs:166
 msgid "Before"
-msgstr ""
-
-#: apps/ittai/src/dashboard.rs:991 apps/ittai/src/dashboard.rs:994
-msgid "Bind Ctrl+K"
 msgstr ""
 
 #: tools/quick/src/qr_ui.rs:141
@@ -241,8 +255,8 @@ msgid ""
 "file and clipboard scanning work now."
 msgstr ""
 
-#: crates/ittai-ui/src/plan_preview.rs:280 tools/essentials/src/notes_ui.rs:753
-#: tools/essentials/src/pomodoro_ui.rs:559
+#: apps/ittai/src/shortcut_ui.rs:993 crates/ittai-ui/src/plan_preview.rs:280
+#: tools/essentials/src/notes_ui.rs:753 tools/essentials/src/pomodoro_ui.rs:559
 #: tools/essentials/src/text_toolbox_ui.rs:496 tools/files/src/common.rs:142
 #: tools/monitor/src/ui.rs:510
 msgid "Cancel"
@@ -342,12 +356,16 @@ msgstr ""
 msgid "Category"
 msgstr ""
 
+#: apps/ittai/src/dashboard.rs:1190 apps/ittai/src/dashboard.rs:1192
+msgid "Change"
+msgstr ""
+
 #: tools/essentials/src/text_toolbox_ui.rs:130
 msgid "Characters"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:1211
-msgid "Checking daemon..."
+#: apps/ittai/src/shortcut_ui.rs:917
+msgid "Checking existing shortcuts..."
 msgstr ""
 
 #: tools/quick/src/color_ui.rs:337
@@ -412,6 +430,7 @@ msgstr ""
 msgid "Clock added"
 msgstr ""
 
+#: apps/ittai/src/shortcut_ui.rs:524 apps/ittai/src/shortcut_ui.rs:800
 #: crates/ittai-ui/src/tool_support.rs:212 tools/files/src/duplicates_ui.rs:294
 #: tools/files/src/folder_size_ui.rs:516
 msgid "Close"
@@ -427,6 +446,10 @@ msgstr ""
 
 #: tools/quick/src/color_ui.rs:97 tools/quick/src/color_ui.rs:189
 msgid "Color dialog"
+msgstr ""
+
+#: apps/ittai/src/shortcut_ui.rs:995
+msgid "Confirm add"
 msgstr ""
 
 #: crates/ittai-ui/src/plan_preview.rs:174
@@ -461,6 +484,7 @@ msgstr ""
 msgid "Copied to clipboard"
 msgstr ""
 
+#: apps/ittai/src/shortcut_ui.rs:631 apps/ittai/src/shortcut_ui.rs:978
 #: tools/quick/src/color_ui.rs:123 tools/quick/src/qr_ui.rs:272
 msgid "Copy"
 msgstr ""
@@ -491,6 +515,10 @@ msgstr ""
 msgid "Copy text"
 msgstr ""
 
+#: apps/ittai/src/shortcut_ui.rs:676
+msgid "Copy the line yourself, or let ittai add it after you confirm."
+msgstr ""
+
 #: tools/monitor/src/ui.rs:328
 msgid "Core"
 msgstr ""
@@ -503,7 +531,7 @@ msgstr ""
 msgid "Create or choose a palette first"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:592
+#: apps/ittai/src/dashboard.rs:593
 msgid "Ctrl K"
 msgstr ""
 
@@ -518,10 +546,6 @@ msgstr ""
 msgid "DST"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:1243
-msgid "Daemon is not running. Start it with `ittai daemon`."
-msgstr ""
-
 #: tools/essentials/src/pomodoro_ui.rs:453
 msgid "Daily focus"
 msgstr ""
@@ -530,7 +554,7 @@ msgstr ""
 msgid "Daily focus minutes chart"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:920 tools/quick/src/emoji_ui.rs:90
+#: apps/ittai/src/dashboard.rs:921 tools/quick/src/emoji_ui.rs:90
 msgid "Dark"
 msgstr ""
 
@@ -552,12 +576,6 @@ msgstr ""
 
 #: tools/quick/src/emoji_ui.rs:85
 msgid "Default skin tone"
-msgstr ""
-
-#: apps/ittai/src/dashboard.rs:980
-msgid ""
-"Default: Ctrl+K. The daemon shows the search bar over any window, even when "
-"the dashboard is closed."
 msgstr ""
 
 #: tools/essentials/src/calculator_ui.rs:248
@@ -592,6 +610,7 @@ msgstr ""
 msgid "Disks"
 msgstr ""
 
+#: apps/ittai/src/shortcut_ui.rs:486 apps/ittai/src/shortcut_ui.rs:507
 #: tools/essentials/src/text_toolbox_ui.rs:230
 #: tools/essentials/src/text_toolbox_ui.rs:231
 msgid "Done"
@@ -719,13 +738,13 @@ msgstr ""
 msgid "Extension"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:1032
+#: apps/ittai/src/dashboard.rs:999
 msgid ""
 "Fast, private, lightweight, native. Offline, no accounts, no telemetry, no "
 "root."
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:849 tools/quick/src/emoji_ui.rs:94
+#: apps/ittai/src/dashboard.rs:850 tools/quick/src/emoji_ui.rs:94
 msgid "Favorites"
 msgstr ""
 
@@ -812,6 +831,10 @@ msgstr ""
 msgid "Formatting JSON..."
 msgstr ""
 
+#: apps/ittai/src/shortcut_ui.rs:255
+msgid "Free on this desktop:"
+msgstr ""
+
 #: tools/essentials/src/unit_converter_ui.rs:269
 msgid "From unit"
 msgstr ""
@@ -820,10 +843,6 @@ msgstr ""
 msgid ""
 "GTK 4 has no cross-desktop keep-above API. GNOME and X11 have no public API; "
 "wlr-layer-shell compositors can support it."
-msgstr ""
-
-#: apps/ittai/src/dashboard.rs:972
-msgid "Global shortcut"
 msgstr ""
 
 #: tools/quick/src/color_ui.rs:110
@@ -965,15 +984,19 @@ msgstr ""
 msgid "Launcher results"
 msgstr ""
 
+#: apps/ittai/src/dashboard.rs:980
+msgid "Launcher shortcut"
+msgstr ""
+
 #: tools/core/src/about_ui.rs:67
 msgid "License"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:1031
+#: apps/ittai/src/dashboard.rs:998
 msgid "License: MIT OR Apache-2.0"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:920 tools/quick/src/emoji_ui.rs:86
+#: apps/ittai/src/dashboard.rs:921 tools/quick/src/emoji_ui.rs:86
 msgid "Light"
 msgstr ""
 
@@ -1046,7 +1069,7 @@ msgstr ""
 msgid "Moved to trash"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:1115
+#: apps/ittai/src/dashboard.rs:1082
 msgid "NO ACCOUNT. NO CLOUD."
 msgstr ""
 
@@ -1133,18 +1156,38 @@ msgstr ""
 msgid "No palettes yet"
 msgstr ""
 
+#: apps/ittai/src/shortcut_ui.rs:807 apps/ittai/src/shortcut_ui.rs:819
+msgid "No shortcut is set."
+msgstr ""
+
+#: apps/ittai/src/dashboard.rs:1225
+msgid "No shortcut was set."
+msgstr ""
+
+#: apps/ittai/src/shortcut_ui.rs:520
+msgid "No signal arrived."
+msgstr ""
+
+#: apps/ittai/src/shortcut_ui.rs:252
+msgid "No suggestion is free. Press your own combination."
+msgstr ""
+
 #: crates/ittai-core/src/i18n.rs:36
 msgid "No tools"
 msgid_plural "No tools"
 msgstr[0] ""
 msgstr[1] ""
 
-#: apps/ittai/src/dashboard.rs:404
+#: apps/ittai/src/dashboard.rs:405
 msgid "No tools match your search."
 msgstr ""
 
 #: tools/quick/src/qr_ui.rs:527 tools/quick/src/qr_ui.rs:566
 msgid "No valid QR content yet"
+msgstr ""
+
+#: apps/ittai/src/dashboard.rs:1137
+msgid "Not set"
 msgstr ""
 
 #: crates/ittai-ui/src/plan_preview.rs:46
@@ -1167,7 +1210,7 @@ msgstr ""
 msgid "Notes"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:893
+#: apps/ittai/src/dashboard.rs:894
 msgid "Nothing here yet."
 msgstr ""
 
@@ -1200,7 +1243,7 @@ msgstr ""
 msgid "Number is too large"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:568
+#: apps/ittai/src/dashboard.rs:569
 msgid "OFFLINE FIRST / NO ACCOUNT"
 msgstr ""
 
@@ -1226,8 +1269,20 @@ msgstr ""
 msgid "Open"
 msgstr ""
 
+#: apps/ittai/src/shortcut_ui.rs:811 apps/ittai/src/shortcut_ui.rs:823
+msgid "Open Settings > Shortcuts to set one."
+msgstr ""
+
+#: apps/ittai/src/dashboard.rs:986
+msgid "Open dashboard"
+msgstr ""
+
 #: tools/files/src/folder_size_ui.rs:237
 msgid "Open in file manager"
+msgstr ""
+
+#: apps/ittai/src/dashboard.rs:987
+msgid "Opens the ittai dashboard window."
 msgstr ""
 
 #: crates/ittai-ui/src/plan_preview.rs:332
@@ -1246,7 +1301,7 @@ msgstr ""
 msgid "PID"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:1073
+#: apps/ittai/src/dashboard.rs:1040
 msgid "PRIVATE TOOLBOX"
 msgstr ""
 
@@ -1276,6 +1331,10 @@ msgstr ""
 
 #: tools/quick/src/color_ui.rs:95
 msgid "Pick from screen"
+msgstr ""
+
+#: apps/ittai/src/shortcut_ui.rs:874
+msgid "Pick your shortcut."
 msgstr ""
 
 #: tools/quick/src/color_ui.rs:316
@@ -1310,11 +1369,11 @@ msgstr ""
 msgid "Plugin"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:50 apps/ittai/src/dashboard.rs:887
+#: apps/ittai/src/dashboard.rs:50 apps/ittai/src/dashboard.rs:888
 msgid "Plugin Store"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:894
+#: apps/ittai/src/dashboard.rs:895
 msgid "Plugins will show up here when they are ready."
 msgstr ""
 
@@ -1336,6 +1395,41 @@ msgstr ""
 
 #: tools/files/src/renamer_ui.rs:108 tools/files/src/renamer_ui.rs:142
 msgid "Prefix"
+msgstr ""
+
+#: apps/ittai/src/shortcut_ui.rs:900
+msgid "Press a combination"
+msgstr ""
+
+#: apps/ittai/src/shortcut_ui.rs:760
+msgid "Press a key with Ctrl, Alt or Super first."
+msgstr ""
+
+#: apps/ittai/src/shortcut_ui.rs:886
+msgid ""
+"Press the keys that should open the dashboard. ittai sets the shortcut and "
+"checks that it works."
+msgstr ""
+
+#: apps/ittai/src/shortcut_ui.rs:890
+msgid ""
+"Press the keys that should show the search bar. ittai sets the shortcut and "
+"checks that it works."
+msgstr ""
+
+#: apps/ittai/src/shortcut_ui.rs:214 apps/ittai/src/shortcut_ui.rs:911
+msgid "Press the keys you want."
+msgstr ""
+
+#: apps/ittai/src/shortcut_ui.rs:441 apps/ittai/src/shortcut_ui.rs:831
+#: apps/ittai/src/shortcut_ui.rs:939
+msgid "Press your shortcut now."
+msgstr ""
+
+#: apps/ittai/src/shortcut_ui.rs:883
+msgid ""
+"Press your shortcut. ittai waits up to 20 seconds for the real signal from "
+"the daemon."
 msgstr ""
 
 #: tools/essentials/src/text_toolbox_ui.rs:89
@@ -1395,7 +1489,7 @@ msgstr ""
 msgid "Ready to focus."
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:855
+#: apps/ittai/src/dashboard.rs:856
 msgid "Recent"
 msgstr ""
 
@@ -1415,7 +1509,7 @@ msgstr ""
 msgid "Reclaimable"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:954
+#: apps/ittai/src/dashboard.rs:955
 msgid "Reduce motion"
 msgstr ""
 
@@ -1439,6 +1533,10 @@ msgstr ""
 
 #: tools/files/src/renamer_ui.rs:106
 msgid "Regular expression"
+msgstr ""
+
+#: apps/ittai/src/dashboard.rs:1206 apps/ittai/src/dashboard.rs:1209
+msgid "Remove"
 msgstr ""
 
 #: tools/essentials/src/world_clock_ui.rs:137
@@ -1474,7 +1572,7 @@ msgstr ""
 msgid "Restore defaults"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:755
+#: apps/ittai/src/dashboard.rs:756
 msgid "Results"
 msgstr ""
 
@@ -1595,12 +1693,12 @@ msgstr ""
 msgid "Search notes"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:591 apps/ittai/src/dashboard.rs:797
+#: apps/ittai/src/dashboard.rs:592 apps/ittai/src/dashboard.rs:798
 #: apps/ittai/src/launcher_ui.rs:109
 msgid "Search tools"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:794
+#: apps/ittai/src/dashboard.rs:795
 msgid "Search tools, for example rename or QR"
 msgstr ""
 
@@ -1633,12 +1731,32 @@ msgstr ""
 msgid "Sentences"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:51 apps/ittai/src/dashboard.rs:909
+#: apps/ittai/src/shortcut_ui.rs:932 apps/ittai/src/shortcut_ui.rs:935
+msgid "Set shortcut"
+msgstr ""
+
+#: apps/ittai/src/dashboard.rs:51 apps/ittai/src/dashboard.rs:910
 msgid "Settings"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:1007
-msgid "Shortcut binding requested. The desktop may ask you to confirm."
+#: apps/ittai/src/shortcut_ui.rs:497
+msgid "Shortcut is set."
+msgstr ""
+
+#: apps/ittai/src/shortcut_ui.rs:907
+msgid "Shortcut key capture"
+msgstr ""
+
+#: apps/ittai/src/dashboard.rs:1223
+msgid "Shortcut removed."
+msgstr ""
+
+#: apps/ittai/src/shortcut_ui.rs:480
+msgid "Shortcut works."
+msgstr ""
+
+#: apps/ittai/src/dashboard.rs:973
+msgid "Shortcuts"
 msgstr ""
 
 #: tools/essentials/src/world_clock_ui.rs:363
@@ -1657,8 +1775,17 @@ msgstr ""
 msgid "Show the full equation under the result."
 msgstr ""
 
+#: apps/ittai/src/dashboard.rs:981
+msgid "Shows or hides the search bar over any window."
+msgstr ""
+
 #: tools/files/src/folder_size_ui.rs:579
 msgid "Size"
+msgstr ""
+
+#: apps/ittai/src/shortcut_ui.rs:611 apps/ittai/src/shortcut_ui.rs:780
+#: apps/ittai/src/shortcut_ui.rs:1007 apps/ittai/src/shortcut_ui.rs:1010
+msgid "Skip"
 msgstr ""
 
 #: tools/files/src/organizer_ui.rs:209
@@ -1735,7 +1862,7 @@ msgstr ""
 msgid "Swap used:"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:920
+#: apps/ittai/src/dashboard.rs:921
 msgid "System"
 msgstr ""
 
@@ -1743,8 +1870,16 @@ msgstr ""
 msgid "System Monitor"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:949
+#: apps/ittai/src/dashboard.rs:950
 msgid "System follows the desktop light or dark preference."
+msgstr ""
+
+#: apps/ittai/src/dashboard.rs:1198 apps/ittai/src/dashboard.rs:1200
+msgid "Test"
+msgstr ""
+
+#: apps/ittai/src/shortcut_ui.rs:872
+msgid "Test your shortcut."
 msgstr ""
 
 #: tools/quick/src/qr_ui.rs:78 tools/quick/src/qr_ui.rs:105
@@ -1789,13 +1924,21 @@ msgid ""
 "HEX entry and the color dialog still work."
 msgstr ""
 
+#: apps/ittai/src/shortcut_ui.rs:484
+msgid "The desktop sent a real signal to the ittai daemon."
+msgstr ""
+
+#: apps/ittai/src/shortcut_ui.rs:505
+msgid "The desktop sent a real toggle signal to the ittai daemon."
+msgstr ""
+
 #: tools/essentials/src/pomodoro_ui.rs:556
 msgid ""
 "The timer process can keep the countdown and notify you at the end of each "
 "phase while this window is closed."
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:928 apps/ittai/src/dashboard.rs:948
+#: apps/ittai/src/dashboard.rs:929 apps/ittai/src/dashboard.rs:949
 msgid "Theme"
 msgstr ""
 
@@ -1836,7 +1979,7 @@ msgstr ""
 msgid "To unit"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:312 apps/ittai/src/dashboard.rs:313
+#: apps/ittai/src/dashboard.rs:313 apps/ittai/src/dashboard.rs:314
 #: tools/quick/src/emoji_ui.rs:162
 msgid "Toggle favorite"
 msgstr ""
@@ -1892,7 +2035,7 @@ msgstr ""
 msgid "Trimming lines..."
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:955
+#: apps/ittai/src/dashboard.rs:956
 msgid "Turn off transitions and other non-essential motion."
 msgstr ""
 
@@ -1967,6 +2110,12 @@ msgstr ""
 msgid "Use a monospace font for the text editor."
 msgstr ""
 
+#: apps/ittai/src/shortcut_ui.rs:609
+msgid ""
+"Use these manual steps. Copy the text into your desktop settings or config "
+"file."
+msgstr ""
+
 #: tools/essentials/src/text_toolbox_ui.rs:471
 msgid "Validate JSON"
 msgstr ""
@@ -1989,6 +2138,10 @@ msgstr ""
 
 #: tools/quick/src/color_ui.rs:180
 msgid "WCAG contrast checker"
+msgstr ""
+
+#: apps/ittai/src/shortcut_ui.rs:447
+msgid "Waiting up to 20 seconds for the ittai daemon to receive the shortcut."
 msgstr ""
 
 #: tools/quick/src/qr_ui.rs:204
@@ -2080,7 +2233,7 @@ msgstr ""
 msgid "fail"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:587
+#: apps/ittai/src/dashboard.rs:588
 msgid "find a tool"
 msgstr ""
 
@@ -2103,6 +2256,10 @@ msgstr ""
 
 #: tools/essentials/src/pomodoro_ui.rs:207
 msgid "minutes in"
+msgstr ""
+
+#: apps/ittai/src/dashboard.rs:1145
+msgid "not verified"
 msgstr ""
 
 #: tools/essentials/src/notes_ui.rs:390
@@ -2141,7 +2298,7 @@ msgstr ""
 msgid "to"
 msgstr ""
 
-#: apps/ittai/src/dashboard.rs:575
+#: apps/ittai/src/dashboard.rs:576
 msgid "tools"
 msgstr ""
 
@@ -2163,4 +2320,8 @@ msgstr ""
 
 #: tools/monitor/src/ui.rs:382
 msgid "up"
+msgstr ""
+
+#: apps/ittai/src/dashboard.rs:1143
+msgid "verified"
 msgstr ""
